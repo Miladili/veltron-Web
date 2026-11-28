@@ -1,4 +1,4 @@
-# Veltron Commerce v7.3.0 — Developer & Store Administrator Documentation
+# Veltron Commerce v7.9.0 — Developer & Store Administrator Documentation
 
 Complete reference for installing, configuring, customizing, and extending **Veltron Commerce** (`veltron-commerce`).
 
@@ -19,6 +19,11 @@ Complete reference for installing, configuring, customizing, and extending **Vel
    - [3.9 Growth Intelligence: Recommendations, Price Alerts, Back-in-Stock Waitlist, Second Purchase & Contacts](#39-growth-intelligence)
    - [3.10 Product Reviews & Media Hub (`wsp-reviews-media`)](#310-product-reviews--media-hub)
    - [3.11 Commercial Conversion Suite: Checkout Builder, Order Bumps, Bundles, Abandoned Cart, Live Search & ROI](#311-commercial-conversion-suite)
+   - [3.12 AI Sales Layer: Hub, Semantic Search, Concierge, Live Chat, Copywriter & RFM](#312-ai-sales-layer)
+   - [3.13 Growth Automation: Flow Builder, 1-Click Upsell, Dynamic Pricing, A/B Testing & Webhook Hub](#313-growth-automation)
+   - [3.14 Store Experience: Header, Stories, Quiz, Spin & Win, Size Guide, Social Proof & Promo Bar](#314-store-experience)
+   - [3.15 Customers & Orders: Store Credit, Customizer, Pre-Order, Wholesale & Order Tracking](#315-customers--orders)
+   - [3.16 Performance & SEO: Funnel Analytics, Asset Optimizer, Structured Data & Merchant Feeds](#316-performance--seo)
 4. [Global Dashboard Overrides & Sync](#4-global-dashboard-overrides--sync)
 5. [Security & Diagnostics](#5-security--diagnostics)
 6. [Shortcodes & Elementor Slugs Reference](#6-shortcodes--elementor-slugs-reference)
@@ -29,7 +34,7 @@ Complete reference for installing, configuring, customizing, and extending **Vel
 
 ## 1. Installation & Quick Start
 1. Ensure WordPress **6.0+**, PHP **7.4+** (8.1+ recommended), and **WooCommerce 7.0+** are active.
-2. Upload `veltron-commerce-7.3.0.zip` via **Plugins -> Add New -> Upload Plugin** and activate **Veltron Commerce**.
+2. Upload `veltron-commerce-7.9.0.zip` via **Plugins -> Add New -> Upload Plugin** and activate **Veltron Commerce**.
 3. Open **Veltron Commerce -> Dashboard & Modules** (`admin.php?page=wsp-dashboard`) to inspect the **Environment & Dependency Readiness Advisor**, toggle individual modules/widgets, run the **Magic Setup Wizard** (`wsp-setup-wizard`), and set your **Store Brand Display Name**.
 4. All modules, presets, Loop Builder widgets, Smart Cart, Showcase, Filter Suite, Loyalty Engine, and Growth features are 100% unlocked out of the box with no license keys required.
 5. Note: **Template Takeover is OFF by default** on every surface (`single_product`, `shop_archive`, `cart`, `checkout`, `my_account`), ensuring your current store layout stays untouched until explicitly enabled.
@@ -42,6 +47,11 @@ All screens inside **Veltron Commerce** share a unified 2-tier categorized navig
 | Category | Screens |
 |---|---|
 | **Overview & Setup** | `Dashboard & Modules` (`wsp-dashboard`), `Magic Setup Wizard` (`wsp-setup-wizard`), `Template Takeover` (`wsp-template-takeover`) |
+| **AI** | `AI Hub` (`wsp-ai-hub`), `AI Concierge` (`wsp-ai-concierge-settings`), `AI Search` (`wsp-ai-search-settings`), `Copywriter` (`wsp-ai-copywriter`), `Live Chat` (`wsp-ai-live-chat`), `RFM & Risk Guard` (`wsp-ai-rfm`) |
+| **Growth Automation** | `Flow Builder` (`wsp-flow-builder`), `1-Click Upsell` (`wsp-upsell-oneclick`), `Dynamic Pricing` (`wsp-dynamic-pricing`), `A/B Testing` (`wsp-ab-testing`), `Webhook Hub` (`wsp-webhook-hub`) |
+| **Store Experience** | `Header & Mega Menu` (`wsp-header-builder`), `Stories & Lookbook` (`wsp-stories`), `Quiz Finder` (`wsp-quiz-finder`), `Spin & Win` (`wsp-spin-win`), `Size Guide` (`wsp-size-guide`), `Social Proof` (`wsp-social-proof`), `Promo Bar` (`wsp-promo-bar`) |
+| **Customers & Orders** | `Store Credit` (`wsp-store-credit`), `Product Customizer` (`wsp-product-customizer`), `Pre-Order & ETA` (`wsp-preorder-eta`), `Wholesale Portal` (`wsp-wholesale`), `Order Tracking` (`wsp-order-tracking`) |
+| **Performance & SEO** | `Funnel Analytics` (`wsp-funnel-analytics`), `Asset Optimizer` (`wsp-asset-optimizer`), `SEO & Merchant Feeds` (`wsp-seo-feeds`) |
 | **Storefront Builders** | `Product Page Design` (`wsp-product-design`), `Smart Filter & Indexer` (`wsp-smart-suite`), `Product Showcase` (`wsp-luxury-showcase`), `Smart Cart` (`wsp-luxury-cart`), `Account Dashboard` (`wsp-account-dashboard`) |
 | **Growth & Loyalty** | `Loyalty & Points` (`wsp-loyalty-points`), `Points Holders` (`wsp-loyalty-points-awarded`), `Recommendations` (`wsp-recommendations`), `Price Alerts & Wishlist` (`wsp-price-alerts`), `Second Purchase` (`wsp-second-purchase`), `Contacts & Messaging` (`wsp-contacts-messaging`), `Gift Wrapping & Cards` (`wsp-gift-wrapping`), `Reviews & Media` (`wsp-reviews-media`) |
 | **Docs & Diagnostics** | `Docs & Guides` (`wsp-docs`), `Security & Diagnostics` (`wsp-diagnostics`) |
@@ -115,6 +125,64 @@ Foreign third-party `admin_notices` are automatically quarantined on all Hub scr
 - **Instant SKU Live Search & Native Compare Drawer (`wsp_live_search`, `[veltron_live_search]`)**: Cached Polylang-aware live product/SKU dropdown and theme-agnostic floating Compare Dock & Differences-Only Matrix.
 - **Revenue Attribution & ROI Analytics (`wsp-roi-analytics`)**: `{prefix}wsp_attribution_ledger` tracking attributed orders and revenue per growth module alongside the Dashboard ROI banner.
 
+### 3.12 AI Sales Layer
+
+All six AI screens live under the **AI** tab and share one settings store (`wsp_ai_settings`): provider, model, API key, temperature and the per-module on/off switches. A connection test writes its result to the `wsp_ai_last_test` transient. Usage is rolled up in `{prefix}wsp_ai_usage_log`, so token spend is visible per module.
+
+| Module | Class | What it does |
+|---|---|---|
+| **AI Hub** | `class-ai-hub.php` | Central settings + connection test + usage rollup. |
+| **AI Catalog** | `class-ai-catalog.php` | Builds the semantic index (`wsp_ai_catalog_idx_*` transients, `wsp_ai_catalog_rev` version) and provides `index()`, `card()` and `cart_complements()`. Variable products are never marked addable from a card. |
+| **AI Search** | `class-ai-search.php` | `[veltron_ai_search]` + the `wsp_ai_search` Elementor widget. Natural-language → product matches. |
+| **AI Concierge** | `class-ai-concierge.php` | `[veltron_ai_concierge]` conversational product finder with a floating launcher. |
+| **AI Live Chat** | `class-ai-live-chat.php` | Visitor ↔ agent desk over `{prefix}wsp_ai_chat_sessions` / `wsp_ai_chat_messages`, with AI drafts and polling. |
+| **AI Copywriter** | `class-ai-copywriter.php` | Generates product titles/descriptions and stores the result as `_wsp_seo_title` / `_wsp_seo_description`. |
+| **AI RFM** | `class-ai-rfm.php` | Scores every customer into `{prefix}wsp_ai_rfm` (R/F/M quintiles, segment, churn risk, second-purchase likelihood, COD risk) and sends win-back mail. |
+
+**Behaviour to know:** every module is off until an API key is saved, and each one is feature-flagged in the Dashboard. `AI_RFM` fires `wsp_rfm_segment_changed( $email, $old, $new )` only when a customer actually moves segment (previous segment is cached 45 days), so Webhook Hub flows do not fire on every re-score.
+
+### 3.13 Growth Automation
+
+| Module | Option | Storage | Notes |
+|---|---|---|---|
+| **Flow Builder** | `wsp_flows` | `{prefix}wsp_flow_runs` | Visual nodes: condition → action → wait → end. Cron `wsp_flows_tick` advances waiting runs. Fires `wsp_flow_run_completed` on **both** the explicit `end` node and the fall-through path. |
+| **1-Click Upsell** | `wsp_upsell_config` | order meta `_wsp_upsell_*` | Post-purchase offer charged to the saved card. Fires `wsp_upsell_accepted`. |
+| **Dynamic Pricing** | `wsp_pricing_rules` | — | Bulk / role / BOGO / cart-total / scheduled rules. |
+| **A/B Testing** | `wsp_ab_tests` | cookies `wsp_ab`, `wsp_ab_uid` | Assignment is deterministic (`crc32(uid|test_id)`), never random — a visitor always sees the same variant. A winner is only declared at ≥95 % confidence **and** ≥30 orders. |
+| **Webhook Hub** | `wsp_webhooks` | `{prefix}wsp_webhook_log` (200 rows) | Outbound HMAC `sha256=`, retries at 60/300/1800 s. Inbound endpoint `?wsp_webhook=<token>`. |
+
+### 3.14 Store Experience
+
+| Module | Option / storage | Public surface |
+|---|---|---|
+| **Header Builder** | `wsp_header_config` | Replaces/pads the site header; cookie `wsp_hb_hide` remembers a collapsed mobile bar. |
+| **Stories & Lookbook** | CPT `wsp_story`, meta `_wsp_slides` (≤12) | `[veltron_stories]`; AJAX `wsp_story_add_to_cart` (variable products redirect to the product page). |
+| **Quiz Finder** | `wsp_quizzes` | `[veltron_quiz]`; answers scored against the catalog, ≤6 simple in-stock suggestions, e-mail captured to `wsp_quiz_lead_{md5}`. |
+| **Spin & Win** | `wsp_spin_config` | `[veltron_spin_win]`; the winner is drawn **server-side** (`draw()` weighted), replay blocked by `wsp_spin_{md5(fingerprint)}`. |
+| **Size Guide** | `wsp_size_guides` + `wsp_size_guides_cfg` | `[veltron_size_guide]`; ring-size and bracelet-size templates, cm/mm/inch conversion, JSON payload in `data-wsp-size`. |
+| **Social Proof** | `wsp_social_proof` | `.wsp-sp` block carrying `data-product`; viewers = distinct 15-minute `product_view` sessions + `viewer_base`; low-stock and bestseller (`total_sales` ≥ 20) nudges. |
+| **Promo Bar** | `wsp_promo_config` | `[veltron_countdown to="..."]` / `[wsp_countdown]`; dismissal cookie `wsp_promo_hide` (7 days); sticky CTA below 900 px. |
+
+### 3.15 Customers & Orders
+
+| Module | Option | What it adds |
+|---|---|---|
+| **Store Credit** | `wsp_credit_config` | Ledger `{prefix}wsp_credit_ledger` (schema `wsp_credit_db`). HMAC customer keys, checkout redemption capped by `max_percent` of the subtotal, refund-to-credit, My Account `wsp-credit` endpoint, `[veltron_store_credit]`. Fires `wsp_store_credit_adjusted`. |
+| **Product Customizer** | `wsp_customizer_config` | Field builder (text / textarea / select / checkbox / file ≤10) targeted by product or category — **both empty means every product**. Fee added in `woocommerce_before_calculate_totals`; the guard is request-local on purpose, so the price never reverts between requests. Values land on the order line as `_wsp_custom_{key}`. |
+| **Pre-Order & ETA** | `wsp_preorder_config` | Status `wc-wsp-preordered`, release date `_wsp_release_date`, hourly cron `wsp_preorder_release`, scope `dates` or `out_of_stock` (+14-day fallback), quantity cap, e-mail note. |
+| **Wholesale Portal** | `wsp_wholesale_config` | Role `wsp_wholesale`, three tiers (default 20/30/40 % at 6/12/24 units), per-product `_wsp_wholesale_price` wins over the tier, min-qty and min-order-value validation, `[veltron_wholesale_list]` / `[veltron_wholesale_apply]`. |
+| **Order Tracking** | `wsp_tracking_config` | Guest lookup by order number + billing e-mail (or a signed `key`), step timeline from real status, up to 6 parcels per order (`_wsp_shipments`) with carrier deep links, `[veltron_order_tracking]`. |
+
+### 3.16 Performance & SEO
+
+| Module | Option | What it does |
+|---|---|---|
+| **Funnel Analytics** | `wsp_funnel_config` | Records `funnel_product_view` → `funnel_add_to_cart` → `funnel_checkout_start` → `funnel_order_placed` in `{prefix}wsp_events`, deduplicated by an anonymous visitor id (cookie `wsp_vid`, 90 days), first-touch channel in `wsp_src`. Order meta `_wsp_source` / `_wsp_visitor`. Honours `DNT: 1`. |
+| **Asset Optimizer** | `wsp_asset_config` | Defer / emoji / embed / jQuery-Migrate / cart-fragments / LCP preload / lazy iframes / head cleanup, plus a **measured** loopback report (scripts, styles, inline CSS, local asset bytes, images without alt). jQuery, WooCommerce and checkout handles are never deferred. |
+| **SEO & Merchant Feeds** | `wsp_seo_config` | JSON-LD graph (`Organization`, `WebSite` + `SearchAction`, `Product`, `AggregateOffer`, `BreadcrumbList`) that **replaces** WooCommerce's duplicate, visible breadcrumbs, robots.txt rules, and three feeds: `?wsp_feed=google` (RSS + `g:`), `?wsp_feed=meta` (CSV), `?wsp_feed=bing` (TSV). Cached `wsp_feed_cache_*`, rebuilt on product save. |
+
+**Operational note:** the three feeds are public URLs by design (merchant centres must fetch them unauthenticated). They expose product title, price, stock, SKU and image URL — nothing customer-related.
+
 ---
 
 ## 4. Global Dashboard Overrides & Sync
@@ -146,6 +214,9 @@ When **Enforce Global Override** is active on **Product Page Design** (`wsp-prod
   - Account Dashboard: `[veltron_dashboard]`, `[veltron_account]` (aliases: `[likadeo_dashboard]`, `[wsp_account_dashboard]`)
   - Loyalty: `[veltron_loyalty_account]`, `[veltron_loyalty_card]`, `[veltron_cart_loyalty_bar]` (aliases: `[wsp_loyalty_account]`, `[wsp_loyalty_dashboard_card]`, `[wsp_cart_loyalty_bar]`, `[wsp_cart_progress_bar]`)
   - Growth & Utility: `[wsp_personalized_carousel]`, `[wsp_price_alert_button]`, `[wsp_second_purchase]`, `[wsp_contact_form]`
+  - AI (v7.9.0): `[veltron_ai_search]`, `[veltron_ai_concierge]`
+  - Store Experience (v7.9.0): `[veltron_stories]`, `[wsp_stories]`, `[veltron_quiz]`, `[wsp_quiz]`, `[veltron_spin_win]`, `[wsp_spin_win]`, `[veltron_size_guide]`, `[wsp_size_guide]`, `[veltron_countdown to=""]`, `[wsp_countdown to=""]`
+  - Customers & Orders (v7.9.0): `[veltron_store_credit]`, `[wsp_store_credit]`, `[veltron_wholesale_list]`, `[veltron_wholesale_apply]`, `[veltron_order_tracking]`, `[wsp_order_tracking]`
 - **Backward-Compatible Elementor Widget Slugs**:
   - `wsp_full_product` + 14 `wsp_*` modular slugs + 8 `wsp_loop_*` Loop Builder slugs + `wsp_personalized_carousel`
   - `likadeo_account_dashboard`, `likadeo_luxury_cart`, `likadeo_ultimate_products`
@@ -157,6 +228,12 @@ When **Enforce Global Override** is active on **Product Page Design** (`wsp-prod
 - `wsp_loyalty_send_sms` — Hook custom SMS provider transport (`$phone, $message, $event, $lang, $user_id`).
 - `aurashop_before_filter_query` / `aurashop_after_filter_query` — Customize filtered product queries.
 - `wsp_cart_smart_strings` — Filter Smart Cart multilingual UI string dictionary.
+- `wsp_flow_run_completed` — `(int $run_id, string $flow_id, array $context)`; fired when a flow run finishes.
+- `wsp_rfm_segment_changed` — `(string $email, string $old, string $new)`; fired only on a real segment move.
+- `wsp_store_credit_adjusted` — `(int $user_id, float $amount, string $reason, float $balance)`.
+- `wsp_wholesale_application` — `(int $user_id, array $fields)` after a B2B application is submitted.
+- `wsp_upsell_accepted` — `(\WC_Order $order, \WC_Product $product)`.
+- `wsp_asset_lcp_image` / `wsp_asset_protected_handles` — Override the preloaded LCP image and the never-defer script list.
 
 ---
 
@@ -170,3 +247,15 @@ Run the included verification suites from the plugin root directory:
   ```bash
   python3 tests/verify-all.py
   ```
+
+The release gate used for v7.9.0 also includes:
+
+```bash
+# PHP 7.4 compatibility (the plugin's floor)
+php -l <file>            # or an AST pass over all 160 files
+# Every front-end script
+for f in assets/js/*.js; do node --check "$f"; done
+```
+
+Expected at v7.9.0: **18/18 verify-all checks PASS**, 160 PHP files with 0 syntax errors,
+0 PHP 7.4 parse failures, 35 JS files with 0 errors, and 0 missing assets referenced from PHP.
