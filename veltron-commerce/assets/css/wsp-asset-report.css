@@ -1,0 +1,43 @@
+/**
+ * Asset optimizer — measured report panel.
+ *
+ * @package WSP_Elementor_Product
+ */
+
+.wsp-ar { margin-top: 12px; border: 1px solid #f0e8dc; border-radius: 12px; overflow: hidden; background: #fff; }
+
+.wsp-ar-head {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 12px;
+	background: #faf6ef;
+	font-size: 10px;
+	text-transform: uppercase;
+	letter-spacing: .07em;
+	color: #8a6524;
+	font-weight: 600;
+}
+
+.wsp-ar-head span:last-child { text-transform: none; letter-spacing: 0; color: #9a938a; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
+
+.wsp-ar-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 12px;
+	border-block-end: 1px solid #f6f0e6;
+	font-size: 12px;
+}
+
+.wsp-ar-row:last-child { border-block-end: 0; }
+.wsp-ar-row span { color: #6f6860; }
+.wsp-ar-row strong { font-variant-numeric: tabular-nums; font-weight: 600; color: #1f1d1b; }
+.wsp-ar-row.is-warn strong { color: #b4453f; }
+.wsp-ar-row.is-ok strong { color: #2f7d54; }
+
+.wsp-ar-wait,
+.wsp-ar-error { margin: 0; padding: 12px; font-size: 12.5px; }
+.wsp-ar-wait { color: #8a6524; }
+.wsp-ar-error { color: #b4453f; }

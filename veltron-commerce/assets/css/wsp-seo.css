@@ -1,0 +1,46 @@
+/**
+ * SEO & feeds — feed URL list, breadcrumbs.
+ *
+ * @package WSP_Elementor_Product
+ */
+
+.wsp-seo-feed {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 11px 13px;
+	border: 1px solid #f0e8dc;
+	border-radius: 11px;
+	background: #fff;
+	margin-bottom: 8px;
+	flex-wrap: wrap;
+}
+
+.wsp-seo-feed strong { font-size: 12.5px; }
+.wsp-seo-feed code { font-size: 11px; color: #8a6524; }
+.wsp-seo-feed-actions { display: flex; gap: 6px; }
+
+/* ------------------------------------------------------------ breadcrumbs */
+
+.wsp-seo-crumbs {
+	margin: 0 0 18px;
+	font-size: 12px;
+	color: #6f6860;
+}
+
+.wsp-seo-crumbs ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.wsp-seo-crumbs li { display: inline-flex; align-items: center; gap: 6px; }
+.wsp-seo-crumbs li + li::before { content: "›"; color: #c9c0b4; }
+.wsp-seo-crumbs a { color: #6f6860; text-decoration: none; }
+.wsp-seo-crumbs a:hover { color: #ad8348; text-decoration: underline; text-underline-offset: 3px; }
+.wsp-seo-crumbs span[aria-current] { color: #1f1d1b; font-weight: 600; }

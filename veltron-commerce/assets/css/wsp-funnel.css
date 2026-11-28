@@ -1,0 +1,97 @@
+/**
+ * Funnel analytics — stage bars and trend chart.
+ *
+ * @package WSP_Elementor_Product
+ */
+
+.wsp-fn { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+
+.wsp-fn-row { position: relative; }
+
+.wsp-fn-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-height: 40px;
+	padding: 0 14px;
+	border-radius: 10px;
+	background: linear-gradient(90deg, #1f1d1b, #443c33);
+	color: #fff;
+	font-size: 12.5px;
+	transition: width .35s ease;
+	min-width: 130px;
+}
+
+.wsp-fn-row:nth-child(2) .wsp-fn-bar { background: linear-gradient(90deg, #6b5636, #ad8348); }
+.wsp-fn-row:nth-child(3) .wsp-fn-bar { background: linear-gradient(90deg, #8f6d3b, #c79a5c); }
+.wsp-fn-row:nth-child(4) .wsp-fn-bar { background: linear-gradient(90deg, #a8814a, #d8b077); color: #241d14; }
+
+.wsp-fn-label { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wsp-fn-value { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.wsp-fn-drop {
+	position: absolute;
+	inset-inline-end: 0;
+	inset-block-start: 50%;
+	transform: translateY(-50%);
+	font-size: 10.5px;
+	font-weight: 600;
+	color: #b4453f;
+	background: #fdf3f1;
+	border: 1px solid #f3d9d4;
+	border-radius: 999px;
+	padding: 1px 7px;
+}
+
+.wsp-fn-chart {
+	position: relative;
+	height: 150px;
+	margin-top: 8px;
+	display: flex;
+	align-items: flex-end;
+	gap: 3px;
+	padding-top: 8px;
+	border-block-start: 1px solid #f0e8dc;
+}
+
+.wsp-fn-col {
+	flex: 1 1 0;
+	min-width: 3px;
+	border-radius: 3px 3px 0 0;
+	background: #e9dcc6;
+	transition: background .15s ease, transform .15s ease;
+	position: relative;
+}
+
+.wsp-fn-col:hover { background: #ad8348; }
+
+.wsp-fn-col.is-empty { background: #f2ece2; }
+
+.wsp-fn-tip {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	transform: translateX(-50%);
+	background: #1f1d1b;
+	color: #fff;
+	font-size: 10.5px;
+	line-height: 1.4;
+	padding: 5px 9px;
+	border-radius: 7px;
+	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .12s ease;
+	z-index: 5;
+}
+
+.wsp-fn-col:hover .wsp-fn-tip { opacity: 1; }
+
+.wsp-fn-axis {
+	display: flex;
+	justify-content: space-between;
+	font-size: 10px;
+	color: #9a938a;
+	margin-top: 6px;
+}
