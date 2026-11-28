@@ -1,0 +1,989 @@
+<?php
+/**
+ * Veltron Live Chat Desk — real-time human + AI customer conversations.
+ *
+ * A refresh-free admin inbox (long-poll / cursor based) with:
+ *  - sound + desktop notifications for new customer messages and handoffs,
+ *  - a live product picker inside the reply composer (image cards, add-to-chat),
+ *  - "AI suggest" button that drafts a grounded answer for the agent,
+ *  - AI product recommendations embedded into the outbound message,
+ *  - visitor info panel (language, device, page, orders, RFM segment),
+ *  - agent assignment, quick canned replies and conversation closing.
+ *
+ * Storage: `{prefix}wsp_ai_chat_sessions` + `{prefix}wsp_ai_chat_messages`.
+ *
+ * @package WSP_Elementor_Product
+ */
+
+namespace WSP_Elementor_Product;
+
+defined( 'ABSPATH' ) || exit;
+
+final class AI_Live_Chat {
+
+	const MENU_SLUG      = 'wsp-ai-live-chat';
+	const NONCE_ADMIN    = 'wsp_ai_chat_admin_nonce';
+	const NONCE_VISITOR  = 'wsp_ai_chat_visitor_nonce';
+
+	// Admin endpoints.
+	const AJAX_ADMIN_POLL   = 'wsp_ai_chat_admin_poll';
+	const AJAX_ADMIN_SEND   = 'wsp_ai_chat_admin_send';
+	const AJAX_ADMIN_STATE  = 'wsp_ai_chat_admin_state';
+	const AJAX_ADMIN_SEARCH = 'wsp_ai_chat_product_search';
+	const AJAX_ADMIN_AI     = 'wsp_ai_chat_ai_draft';
+	const AJAX_ADMIN_CLOSE  = 'wsp_ai_chat_close';
+	const AJAX_ADMIN_READ   = 'wsp_ai_chat_mark_read';
+
+	// Visitor endpoints.
+	const AJAX_VISITOR_POLL = 'wsp_ai_chat_visitor_poll';
+	const AJAX_VISITOR_SEND = 'wsp_ai_chat_visitor_send';
+	const AJAX_VISITOR_OPEN = 'wsp_ai_chat_visitor_open';
+
+	/**
+	 * Register hooks.
+	 */
+	public static function init(): void {
+		if ( is_admin() ) {
+			add_action( 'admin_menu', array( __CLASS__, 'register_submenu' ), 30 );
+			foreach ( array( self::AJAX_ADMIN_POLL, self::AJAX_ADMIN_SEND, self::AJAX_ADMIN_STATE, self::AJAX_ADMIN_SEARCH, self::AJAX_ADMIN_AI, self::AJAX_ADMIN_CLOSE, self::AJAX_ADMIN_READ ) as $action ) {
+				add_action( 'wp_ajax_' . $action, array( __CLASS__, 'route_admin_ajax' ) );
+			}
+		}
+		foreach ( array( self::AJAX_VISITOR_POLL, self::AJAX_VISITOR_SEND, self::AJAX_VISITOR_OPEN ) as $action ) {
+			add_action( 'wp_ajax_' . $action, array( __CLASS__, 'route_visitor_ajax' ) );
+			add_action( 'wp_ajax_nopriv_' . $action, array( __CLASS__, 'route_visitor_ajax' ) );
+		}
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 22 );
+	}
+
+	/**
+	 * Enabled?
+	 */
+	public static function is_enabled(): bool {
+		if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) && ! Admin_Hub::is_feature_enabled( 'ai_live_chat' ) ) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Module config.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function config(): array {
+		$saved = get_option( 'wsp_ai_livechat_config', array() );
+		$defs  = array(
+			'enabled'           => 'yes',
+			'agent_name'        => '',
+			'agent_avatar'      => '',
+			'working_hours'     => '24/7',
+			'offline_message'   => '',
+			'poll_interval'     => 3,
+			'notify_sound'      => 'yes',
+			'notify_desktop'    => 'yes',
+			'auto_ai_first'     => 'yes',
+			'ai_greeting'       => '',
+			'visitor_typing'    => 'yes',
+			'quick_replies'     => array(),
+			'retention_days'    => 90,
+			'allow_attachments' => 'no',
+			'email_transcript'  => 'no',
+		);
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
+		}
+		foreach ( $saved as $k => $v ) {
+			if ( array_key_exists( $k, $defs ) ) {
+				$defs[ $k ] = $v;
+			}
+		}
+		if ( '' === (string) $defs['offline_message'] ) {
+			$defs['offline_message'] = __( 'We are currently away. Leave a message and we will reply by email.', 'wsp-elementor-product' );
+		}
+		if ( empty( $defs['quick_replies'] ) ) {
+			$defs['quick_replies'] = array(
+				__( 'Hi! How can I help you today?', 'wsp-elementor-product' ),
+				__( 'Thank you! Your order ships within 24 hours.', 'wsp-elementor-product' ),
+				__( 'Could you share your order number, please?', 'wsp-elementor-product' ),
+				__( 'We accept returns within 30 days.', 'wsp-elementor-product' ),
+			);
+		}
+		return $defs;
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Schema helpers
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Sessions table.
+	 */
+	public static function table_sessions(): string {
+		return AI_Core::sessions_table();
+	}
+
+	/**
+	 * Messages table.
+	 */
+	public static function table_messages(): string {
+		return AI_Core::messages_table();
+	}
+
+	/**
+	 * Create (or resume) a visitor session and optionally store the first message.
+	 *
+	 * @param array<string, mixed> $args Session args (name,email,lang,channel,message,page_url).
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	public static function create_session( array $args ) {
+		global $wpdb;
+		$email = sanitize_email( (string) ( $args['email'] ?? '' ) );
+		$name  = sanitize_text_field( (string) ( $args['name'] ?? '' ) );
+		$lang  = sanitize_key( (string) ( $args['lang'] ?? 'en' ) );
+		$chan  = sanitize_key( (string) ( $args['channel'] ?? 'livechat' ) );
+		$page  = esc_url_raw( (string) ( $args['page_url'] ?? '' ) );
+
+		// Reuse an open session for the same email + channel within 12 hours.
+		$existing = null;
+		if ( '' !== $email ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$existing = $wpdb->get_row(
+				$wpdb->prepare(
+					'SELECT * FROM ' . self::table_sessions() . " WHERE customer_email = %s AND status = 'open' AND created_at > %s ORDER BY id DESC LIMIT 1",
+					$email,
+					gmdate( 'Y-m-d H:i:s', time() - 12 * HOUR_IN_SECONDS )
+				),
+				ARRAY_A
+			);
+		}
+
+		if ( $existing ) {
+			$session_id = (int) $existing['id'];
+			$token      = (string) $existing['token'];
+		} else {
+			$token = wp_generate_password( 40, false, false );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			$wpdb->insert(
+				self::table_sessions(),
+				array(
+					'token'          => $token,
+					'user_id'        => get_current_user_id(),
+					'customer_name'  => $name,
+					'customer_email' => $email,
+					'customer_phone' => sanitize_text_field( (string) ( $args['phone'] ?? '' ) ),
+					'lang'           => $lang,
+					'channel'        => $chan,
+					'status'         => 'open',
+					'last_message_at' => gmdate( 'Y-m-d H:i:s' ),
+					'page_url'       => $page,
+					'created_at'     => gmdate( 'Y-m-d H:i:s' ),
+				),
+				array( '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
+			);
+			$session_id = (int) $wpdb->insert_id;
+			if ( $session_id <= 0 ) {
+				return new \WP_Error( 'wsp_chat_insert_failed', __( 'Could not start the conversation.', 'wsp-elementor-product' ) );
+			}
+			do_action( 'wsp_ai_chat_session_opened', $session_id, $args );
+		}
+
+		$first = isset( $args['message'] ) ? sanitize_textarea_field( (string) $args['message'] ) : '';
+		if ( '' !== $first ) {
+			self::add_message(
+				$session_id,
+				'user',
+				$first,
+				array(
+					'lang'       => $lang,
+					'page_url'   => $page,
+					'user_agent' => isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_USER_AGENT'] ) ) : '',
+				)
+			);
+		}
+
+		return array(
+			'id'    => $session_id,
+			'token' => $token,
+		);
+	}
+
+	/**
+	 * Insert a message row.
+	 *
+	 * @param int                       $session_id Session.
+	 * @param string                    $role       user|agent|ai|system.
+	 * @param string                    $content    Text.
+	 * @param array<string, mixed>      $meta       Extra meta.
+	 * @param array<int, array<string,mixed>> $products Product cards to attach.
+	 * @return int Inserted ID.
+	 */
+	public static function add_message( int $session_id, string $role, string $content, array $meta = array(), array $products = array() ): int {
+		global $wpdb;
+		$role = in_array( $role, array( 'user', 'agent', 'ai', 'system' ), true ) ? $role : 'user';
+
+		// Critical: sanitise hard, never trust markup from the client.
+		$content = wp_kses_post( $content );
+		$content = wp_check_invalid_utf8( $content );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->insert(
+			self::table_messages(),
+			array(
+				'session_id' => $session_id,
+				'role'       => $role,
+				'content'    => $content,
+				'products'   => empty( $products ) ? null : wp_json_encode( $products ),
+				'agent_id'   => 'agent' === $role ? get_current_user_id() : 0,
+				'lang'       => sanitize_key( (string) ( $meta['lang'] ?? '' ) ),
+				'meta'       => empty( $meta ) ? null : wp_json_encode( $meta ),
+				'created_at' => gmdate( 'Y-m-d H:i:s' ),
+			),
+			array( '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s' )
+		);
+		$id = (int) $wpdb->insert_id;
+
+		$unread_col = 'user' === $role ? 'unread_for_admin' : 'unread_for_user';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE ' . self::table_sessions() . " SET {$unread_col} = {$unread_col} + 1, last_message_at = %s WHERE id = %d",
+				gmdate( 'Y-m-d H:i:s' ),
+				$session_id
+			)
+		);
+
+		do_action( 'wsp_ai_chat_message_added', $id, $session_id, $role, $content );
+		return $id;
+	}
+
+	/**
+	 * Fetch text messages for a session after a cursor.
+	 *
+	 * @param int $session_id Session.
+	 * @param int $after_id   Last seen message ID.
+	 * @param int $limit      Max rows.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function messages( int $session_id, int $after_id = 0, int $limit = 80 ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT id, role, content, products, agent_id, lang, meta, created_at FROM ' . self::table_messages() . ' WHERE session_id = %d AND id > %d ORDER BY id ASC LIMIT %d',
+				$session_id,
+				$after_id,
+				$limit
+			),
+			ARRAY_A
+		);
+		$out = array();
+		foreach ( (array) $rows as $r ) {
+			$products = null;
+			if ( ! empty( $r['products'] ) ) {
+				$decoded = json_decode( (string) $r['products'], true );
+				if ( is_array( $decoded ) ) {
+					$products = array();
+					foreach ( $decoded as $pid ) {
+						$card = is_array( $pid ) ? $pid : AI_Catalog::card( (int) $pid );
+						if ( ! empty( $card ) ) {
+							$products[] = $card;
+						}
+					}
+				}
+			}
+			$out[] = array(
+				'id'       => (int) $r['id'],
+				'role'     => (string) $r['role'],
+				'content'  => (string) $r['content'],
+				'products' => $products,
+				'agent_id' => (int) $r['agent_id'],
+				'lang'     => (string) $r['lang'],
+				'meta'     => ! empty( $r['meta'] ) ? json_decode( (string) $r['meta'], true ) : null,
+				'time'     => mysql2date( 'H:i', (string) $r['created_at'], false ),
+				'iso'      => (string) $r['created_at'],
+			);
+		}
+		return $out;
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Admin UI
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Number of open conversations that contain unread customer messages.
+	 */
+	public static function count_waiting(): int {
+		global $wpdb;
+		$table = self::table_sessions();
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'open' AND unread_for_admin > 0" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Register the submenu.
+	 */
+	public static function register_submenu(): void {
+		if ( ! class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$cap = current_user_can( 'manage_woocommerce' ) ? 'manage_woocommerce' : 'manage_options';
+		add_submenu_page(
+			Admin_Hub::MENU_SLUG,
+			__( 'AI Live Chat Desk', 'wsp-elementor-product' ),
+			__( 'AI Live Chat Desk', 'wsp-elementor-product' ),
+			$cap,
+			self::MENU_SLUG,
+			array( __CLASS__, 'render_admin_page' )
+		);
+	}
+
+	/**
+	 * Register admin + frontend assets.
+	 */
+	public static function register_assets(): void {
+		if ( ! self::is_enabled() ) {
+			return;
+		}
+		$ver = WSP_VERSION . '.1';
+		wp_register_style( 'wsp-ai-chat', WSP_PLUGIN_URL . 'assets/css/wsp-ai-chat.css', array(), $ver );
+		wp_register_script( 'wsp-ai-chat', WSP_PLUGIN_URL . 'assets/js/wsp-ai-chat.js', array(), $ver, true );
+	}
+
+	/**
+	 * Render the admin chat desk.
+	 */
+	public static function render_admin_page(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to view this page.', 'wsp-elementor-product' ) );
+		}
+		$cfg   = self::config();
+		$ver   = WSP_VERSION . '.1';
+		wp_enqueue_style( 'wsp-ai-chat', WSP_PLUGIN_URL . 'assets/css/wsp-ai-chat.css', array(), $ver );
+		wp_enqueue_script( 'wsp-ai-chat', WSP_PLUGIN_URL . 'assets/js/wsp-ai-chat.js', array(), $ver, true );
+		global $wpdb;
+		$sessions_table = self::table_sessions();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$open_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$sessions_table} WHERE status = 'open'" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$unread_total = (int) $wpdb->get_var( "SELECT COALESCE(SUM(unread_for_admin),0) FROM {$sessions_table} WHERE status = 'open'" );
+
+		$payload = array(
+			'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
+			'nonce'       => wp_create_nonce( self::NONCE_ADMIN ),
+			'actions'     => array(
+				'poll'    => self::AJAX_ADMIN_POLL,
+				'send'    => self::AJAX_ADMIN_SEND,
+				'state'   => self::AJAX_ADMIN_STATE,
+				'search'  => self::AJAX_ADMIN_SEARCH,
+				'ai'      => self::AJAX_ADMIN_AI,
+				'close'   => self::AJAX_ADMIN_CLOSE,
+				'read'    => self::AJAX_ADMIN_READ,
+			),
+			'pollInterval' => max( 2, (int) $cfg['poll_interval'] ) * 1000,
+			'sound'        => 'yes' === $cfg['notify_sound'],
+			'desktop'      => 'yes' === $cfg['notify_desktop'],
+			'quick'        => array_values( (array) $cfg['quick_replies'] ),
+			'me'           => wp_get_current_user()->display_name,
+			'openCount'    => $open_count,
+			'unreadTotal'  => $unread_total,
+			'strings'      => array(
+				'empty'        => __( 'No conversations yet. New chats from the storefront concierge appear here instantly.', 'wsp-elementor-product' ),
+				'select'       => __( 'Select a conversation to start replying.', 'wsp-elementor-product' ),
+				'placeholder'  => __( 'Write a reply… (Shift + Enter for a new line)', 'wsp-elementor-product' ),
+				'send'         => __( 'Send', 'wsp-elementor-product' ),
+				'aiDraft'      => __( 'AI draft', 'wsp-elementor-product' ),
+				'productPick'  => __( 'Attach products', 'wsp-elementor-product' ),
+				'searchProd'   => __( 'Search products by name, SKU, description…', 'wsp-elementor-product' ),
+				'attach'       => __( 'Attach', 'wsp-elementor-product' ),
+				'close'        => __( 'Close chat', 'wsp-elementor-product' ),
+				'reopen'       => __( 'Reopen', 'wsp-elementor-product' ),
+				'newMsg'       => __( 'New message from', 'wsp-elementor-product' ),
+				'handoff'      => __( 'Visitor requested a human', 'wsp-elementor-product' ),
+				'online'       => __( 'Live', 'wsp-elementor-product' ),
+				'closed'       => __( 'Closed', 'wsp-elementor-product' ),
+				'typing'       => __( 'typing…', 'wsp-elementor-product' ),
+				'noProducts'   => __( 'No matching products.', 'wsp-elementor-product' ),
+				'order'        => __( 'Orders', 'wsp-elementor-product' ),
+				'spent'        => __( 'Lifetime value', 'wsp-elementor-product' ),
+				'segment'      => __( 'AI segment', 'wsp-elementor-product' ),
+				'aiThinking'   => __( 'Drafting with AI…', 'wsp-elementor-product' ),
+				'copied'       => __( 'Copied', 'wsp-elementor-product' ),
+				'guest'        => __( 'Guest', 'wsp-elementor-product' ),
+				'email'        => __( 'Email', 'wsp-elementor-product' ),
+				'phone'        => __( 'Phone', 'wsp-elementor-product' ),
+				'recent'       => __( 'Recent orders', 'wsp-elementor-product' ),
+				'started'      => __( 'Started', 'wsp-elementor-product' ),
+				'open'         => __( 'Open', 'wsp-elementor-product' ),
+				'unread'       => __( 'unread', 'wsp-elementor-product' ),
+				'error'        => __( 'Something went wrong. Please retry.', 'wsp-elementor-product' ),
+			),
+			'orderUrl' => admin_url( 'post.php?post=' ),
+		);
+		?>
+		<div class="wrap wsp-ai-chat-admin" id="wsp-ai-chat-app"
+			data-wsp-chat="<?php echo esc_attr( (string) wp_json_encode( $payload ) ); ?>"
+			dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
+			<?php if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) : ?>
+				<?php Admin_Hub::render_hub_header( self::MENU_SLUG ); ?>
+			<?php endif; ?>
+			<div class="wac-shell">
+				<aside class="wac-sidebar">
+					<div class="wac-sidebar-head">
+						<h2><?php esc_html_e( 'Conversations', 'wsp-elementor-product' ); ?></h2>
+						<span class="wac-live-dot" title="<?php esc_attr_e( 'Live', 'wsp-elementor-product' ); ?>"></span>
+						<span class="wac-counts"></span>
+					</div>
+					<div class="wac-filter">
+						<input type="search" class="wac-filter-input" placeholder="<?php esc_attr_e( 'Search name, email, message…', 'wsp-elementor-product' ); ?>" />
+						<select class="wac-filter-status">
+							<option value="open"><?php esc_html_e( 'Open', 'wsp-elementor-product' ); ?></option>
+							<option value="closed"><?php esc_html_e( 'Closed', 'wsp-elementor-product' ); ?></option>
+							<option value="all"><?php esc_html_e( 'All', 'wsp-elementor-product' ); ?></option>
+						</select>
+					</div>
+					<div class="wac-list" aria-live="polite"></div>
+				</aside>
+				<section class="wac-main">
+					<div class="wac-empty"><?php esc_html_e( 'Select a conversation to start replying.', 'wsp-elementor-product' ); ?></div>
+					<div class="wac-thread" hidden>
+						<header class="wac-thread-head">
+							<div class="wac-visitor">
+								<strong class="wac-visitor-name"></strong>
+								<span class="wac-visitor-meta"></span>
+							</div>
+							<div class="wac-thread-actions">
+								<button type="button" class="button wac-close-btn"><?php esc_html_e( 'Close chat', 'wsp-elementor-product' ); ?></button>
+							</div>
+						</header>
+						<div class="wac-messages" role="log" aria-live="polite"></div>
+						<div class="wac-compose">
+							<div class="wac-quick"></div>
+							<textarea class="wac-input" rows="3" placeholder="<?php esc_attr_e( 'Write a reply…', 'wsp-elementor-product' ); ?>"></textarea>
+							<div class="wac-compose-bar">
+								<button type="button" class="button wac-ai-btn">
+									<span class="dashicons dashicons-superhero"></span> <?php esc_html_e( 'AI draft', 'wsp-elementor-product' ); ?>
+								</button>
+								<button type="button" class="button wac-pick-btn">
+									<span class="dashicons dashicons-products"></span> <?php esc_html_e( 'Attach products', 'wsp-elementor-product' ); ?>
+								</button>
+								<span class="wac-attached"></span>
+								<button type="button" class="button button-primary wac-send"><?php esc_html_e( 'Send', 'wsp-elementor-product' ); ?></button>
+							</div>
+							<div class="wac-picker" hidden>
+								<input type="search" class="wac-picker-input" placeholder="<?php esc_attr_e( 'Search products…', 'wsp-elementor-product' ); ?>" />
+								<div class="wac-picker-results"></div>
+							</div>
+						</div>
+					</div>
+					<aside class="wac-context" hidden>
+						<h3><?php esc_html_e( 'Visitor', 'wsp-elementor-product' ); ?></h3>
+						<dl class="wac-context-list"></dl>
+					</aside>
+				</section>
+			</div>
+		</div>
+		<?php
+	}
+
+	/* ---------------------------------------------------------------------
+	 * AJAX routing
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Route admin AJAX actions with a single nonce + capability gate.
+	 */
+	public static function route_admin_ajax(): void {
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( (string) $_REQUEST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		check_ajax_referer( self::NONCE_ADMIN, 'nonce' );
+		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'wsp-elementor-product' ) ), 403 );
+		}
+		switch ( $action ) {
+			case self::AJAX_ADMIN_POLL:
+				self::ajax_admin_poll();
+				break;
+			case self::AJAX_ADMIN_SEND:
+				self::ajax_admin_send();
+				break;
+			case self::AJAX_ADMIN_STATE:
+				self::ajax_admin_state();
+				break;
+			case self::AJAX_ADMIN_SEARCH:
+				self::ajax_admin_product_search();
+				break;
+			case self::AJAX_ADMIN_AI:
+				self::ajax_admin_ai_draft();
+				break;
+			case self::AJAX_ADMIN_CLOSE:
+				self::ajax_admin_close();
+				break;
+			case self::AJAX_ADMIN_READ:
+				self::ajax_admin_mark_read();
+				break;
+			default:
+				wp_send_json_error( array( 'message' => 'unknown_action' ), 400 );
+		}
+	}
+
+	/**
+	 * Route visitor AJAX actions (token-based auth, no WP user required).
+	 */
+	public static function route_visitor_ajax(): void {
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( (string) $_REQUEST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// Visitor endpoints authenticate through the session token, so they accept
+		// both nonce-protected widget calls and token-only calls from injected tabs.
+		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['nonce'] ) ) : '';
+		if ( '' !== $nonce && ! wp_verify_nonce( $nonce, self::NONCE_VISITOR ) ) {
+			wp_send_json_error( array( 'message' => 'invalid_nonce' ), 403 );
+		}
+		switch ( $action ) {
+			case self::AJAX_VISITOR_OPEN:
+				self::ajax_visitor_open();
+				break;
+			case self::AJAX_VISITOR_POLL:
+				self::ajax_visitor_poll();
+				break;
+			case self::AJAX_VISITOR_SEND:
+				self::ajax_visitor_send();
+				break;
+			default:
+				wp_send_json_error( array( 'message' => 'unknown_action' ), 400 );
+		}
+	}
+
+	/**
+	 * Validate a visitor token to a session row.
+	 *
+	 * @param string $token Session token.
+	 * @return array<string, mixed>|null
+	 */
+	private static function session_from_token( string $token ): ?array {
+		if ( strlen( $token ) < 20 ) {
+			return null;
+		}
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT * FROM ' . self::table_sessions() . ' WHERE token = %s LIMIT 1',
+				$token
+			),
+			ARRAY_A
+		);
+		return $row ? $row : null;
+	}
+
+	/**
+	 * Admin: poll the session list + active thread.
+	 */
+	private static function ajax_admin_poll(): void {
+		global $wpdb;
+		$status   = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( (string) $_POST['status'] ) ) : 'open';
+		$search   = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['search'] ) ) : '';
+		$active   = absint( $_POST['active'] ?? 0 );
+		$cursor   = absint( $_POST['cursor'] ?? 0 );
+		$table    = self::table_sessions();
+		$where    = array( '1=1' );
+		$params   = array();
+		if ( 'open' === $status || 'closed' === $status ) {
+			$where[]  = 'status = %s';
+			$params[] = $status;
+		}
+		if ( '' !== $search ) {
+			$like     = '%' . $wpdb->esc_like( $search ) . '%';
+			$where[]  = '(customer_name LIKE %s OR customer_email LIKE %s)';
+			$params[] = $like;
+			$params[] = $like;
+		}
+		$sql = 'SELECT * FROM ' . $table . ' WHERE ' . implode( ' AND ', $where ) . ' ORDER BY COALESCE(last_message_at, created_at) DESC LIMIT 60';
+		if ( ! empty( $params ) ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$sql = $wpdb->prepare( $sql, $params );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
+
+		$sessions = array();
+		foreach ( (array) $rows as $r ) {
+			$last = '';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$last = (string) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT content FROM ' . self::table_messages() . ' WHERE session_id = %d ORDER BY id DESC LIMIT 1',
+					(int) $r['id']
+				)
+			);
+			$sessions[] = array(
+				'id'            => (int) $r['id'],
+				'name'          => (string) ( $r['customer_name'] ? $r['customer_name'] : __( 'Guest', 'wsp-elementor-product' ) ),
+				'email'         => (string) $r['customer_email'],
+				'lang'          => (string) $r['lang'],
+				'channel'       => (string) $r['channel'],
+				'status'        => (string) $r['status'],
+				'unread'        => (int) $r['unread_for_admin'],
+				'last'          => wp_trim_words( wp_strip_all_tags( $last ), 14, '…' ),
+				'last_at'       => (string) $r['last_message_at'],
+				'ago'           => human_time_diff( strtotime( (string) $r['last_message_at'] . ' UTC' ) ),
+			);
+		}
+
+		$messages = array();
+		$session  = null;
+		if ( $active > 0 ) {
+			$session = self::session_row( $active );
+			$messages = self::messages( $active, $cursor );
+		}
+
+		wp_send_json_success(
+			array(
+				'sessions' => $sessions,
+				'messages' => $messages,
+				'session'  => $session ? self::session_payload( $session ) : null,
+				'time'     => time(),
+			)
+		);
+	}
+
+	/**
+	 * Full session row by id.
+	 *
+	 * @param int $id Session ID.
+	 * @return array<string, mixed>|null
+	 */
+	private static function session_row( int $id ): ?array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$row = $wpdb->get_row(
+			$wpdb->prepare( 'SELECT * FROM ' . self::table_sessions() . ' WHERE id = %d', $id ),
+			ARRAY_A
+		);
+		return $row ? $row : null;
+	}
+
+	/**
+	 * Hydrate a session with visitor context (orders, RFM, page, device).
+	 *
+	 * @param array<string, mixed> $r Session row.
+	 * @return array<string, mixed>
+	 */
+	private static function session_payload( array $r ): array {
+		$email = (string) $r['customer_email'];
+		$orders = 0;
+		$spent  = 0.0;
+		$recent = array();
+		if ( '' !== $email && function_exists( 'wc_get_orders' ) ) {
+			$list = wc_get_orders(
+				array(
+					'billing_email' => $email,
+					'limit'         => 5,
+					'orderby'       => 'date',
+					'order'         => 'DESC',
+				)
+			);
+			foreach ( (array) $list as $o ) {
+				$orders++;
+				$spent += (float) $o->get_total();
+				$recent[] = array(
+					'id'     => $o->get_id(),
+					'status' => wc_get_order_status_name( $o->get_status() ),
+					'total'  => wp_strip_all_tags( $o->get_formatted_order_total() ),
+					'date'   => $o->get_date_created() ? $o->get_date_created()->date_i18n( 'Y-m-d' ) : '',
+				);
+			}
+		}
+		$rfm = class_exists( __NAMESPACE__ . '\\AI_RFM' ) ? AI_RFM::segment_for_email( $email ) : array();
+
+		return array(
+			'id'       => (int) $r['id'],
+			'name'     => (string) $r['customer_name'],
+			'email'    => $email,
+			'phone'    => (string) $r['customer_phone'],
+			'lang'     => (string) $r['lang'],
+			'status'   => (string) $r['status'],
+			'channel'  => (string) $r['channel'],
+			'page'     => (string) $r['page_url'],
+			'created'  => (string) $r['created_at'],
+			'orders'   => $orders,
+			'spent'    => wc_price( $spent ) ? wp_strip_all_tags( wc_price( $spent ) ) : '',
+			'recent'   => $recent,
+			'segment'  => (string) ( $rfm['segment'] ?? '' ),
+			'rfm'      => $rfm,
+		);
+	}
+
+	/**
+	 * Admin: send a message (with optional attached products).
+	 */
+	private static function ajax_admin_send(): void {
+		$session_id = absint( $_POST['session'] ?? 0 );
+		$content    = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST['message'] ) ) : '';
+		$products   = isset( $_POST['products'] ) && is_array( $_POST['products'] ) ? array_map( 'absint', wp_unslash( $_POST['products'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		if ( $session_id <= 0 ) {
+			wp_send_json_error( array( 'message' => 'invalid_session' ), 400 );
+		}
+		if ( '' === trim( $content ) && empty( $products ) ) {
+			wp_send_json_error( array( 'message' => __( 'Write a message or attach a product.', 'wsp-elementor-product' ) ), 400 );
+		}
+		$session = self::session_row( $session_id );
+		if ( ! $session ) {
+			wp_send_json_error( array( 'message' => 'session_not_found' ), 404 );
+		}
+		$cards = array();
+		foreach ( array_slice( $products, 0, 6 ) as $pid ) {
+			$card = AI_Catalog::card( (int) $pid );
+			if ( $card ) {
+				$cards[] = $card;
+			}
+		}
+		$id = self::add_message(
+			$session_id,
+			'agent',
+			$content,
+			array(
+				'agent_name' => wp_get_current_user()->display_name,
+				'lang'       => (string) $session['lang'],
+			),
+			$cards
+		);
+		do_action( 'wsp_ai_chat_agent_replied', $session_id, $id, $content );
+		wp_send_json_success( array( 'id' => $id ) );
+	}
+
+	/**
+	 * Admin: session payload refresh.
+	 */
+	private static function ajax_admin_state(): void {
+		$session_id = absint( $_POST['session'] ?? 0 );
+		$session    = self::session_row( $session_id );
+		if ( ! $session ) {
+			wp_send_json_error( array( 'message' => 'session_not_found' ), 404 );
+		}
+		wp_send_json_success( array( 'session' => self::session_payload( $session ) ) );
+	}
+
+	/**
+	 * Admin: live product search for the picker.
+	 */
+	private static function ajax_admin_product_search(): void {
+		$q = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['q'] ) ) : '';
+		$items = AI_Catalog::suggest( $q, 14 );
+		wp_send_json_success(
+			array(
+				'items' => array_map(
+					static function ( $c ) {
+						return array(
+							'id'    => (int) $c['id'],
+							'title' => (string) $c['title'],
+							'image' => (string) $c['image'],
+							'price' => wp_strip_all_tags( (string) $c['price_html'] ),
+							'stock' => ! empty( $c['in_stock'] ),
+						);
+					},
+					$items
+				),
+			)
+		);
+	}
+
+	/**
+	 * Admin: draft a reply with AI using the whole conversation as context.
+	 */
+	private static function ajax_admin_ai_draft(): void {
+		$session_id = absint( $_POST['session'] ?? 0 );
+		$session    = self::session_row( $session_id );
+		if ( ! $session ) {
+			wp_send_json_error( array( 'message' => 'session_not_found' ), 404 );
+		}
+		$history = self::messages( $session_id, 0, 40 );
+		$last    = '';
+		$transcript = array();
+		foreach ( $history as $m ) {
+			$transcript[] = array(
+				'role'    => 'user' === $m['role'] ? 'user' : 'assistant',
+				'content' => $m['content'],
+			);
+			if ( 'user' === $m['role'] ) {
+				$last = $m['content'];
+			}
+		}
+		$cards = array();
+		if ( '' !== $last ) {
+			$res   = AI_Catalog::search( $last, array( 'limit' => 6 ) );
+			$cards = $res['items'];
+		}
+		$lang = (string) ( $session['lang'] ? $session['lang'] : wsp_detect_lang() );
+
+		$internal = static function () use ( $last, $cards, $lang ) {
+			$name = __( 'Hi!', 'wsp-elementor-product' );
+			if ( empty( $cards ) ) {
+				return array( 'text' => __( 'Thanks for reaching out — could you tell me a bit more so I can help precisely?', 'wsp-elementor-product' ) );
+			}
+			$lines = array( $name );
+			foreach ( array_slice( $cards, 0, 3 ) as $c ) {
+				$lines[] = '• ' . $c['title'] . ' — ' . wp_strip_all_tags( (string) $c['price_html'] );
+			}
+			return array( 'text' => implode( "\n", $lines ) );
+		};
+
+		$llm = AI_Core::complete(
+			array(
+				'module'      => 'chat_agent',
+				'system'      => AI_Core::store_system_prompt(
+					$lang,
+					'You are drafting a reply for a HUMAN support agent. Write the exact message the agent can send. Be concise (max 60 words), warm, professional, no markdown, no placeholders. Only cite products from the catalog below.',
+					true
+				),
+				'messages'    => $transcript,
+				'prompt'      => 'Catalog candidates you may cite:' . "\n" . AI_Catalog::grounding( $cards ),
+				'max_tokens'  => 260,
+				'temperature' => 0.4,
+				'cache_ttl'   => 0,
+				'internal'    => $internal,
+			)
+		);
+		$text = ! empty( $llm['ok'] ) ? trim( wp_strip_all_tags( (string) $llm['text'] ) ) : '';
+		if ( '' === $text ) {
+			$text = (string) ( call_user_func( $internal )['text'] ?? '' );
+		}
+		wp_send_json_success(
+			array(
+				'draft'    => $text,
+				'products' => array_slice( $cards, 0, 3 ),
+				'mode'     => (string) ( $llm['mode'] ?? 'internal' ),
+			)
+		);
+	}
+
+	/**
+	 * Admin: close a conversation.
+	 */
+	private static function ajax_admin_close(): void {
+		global $wpdb;
+		$session_id = absint( $_POST['session'] ?? 0 );
+		$status     = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( (string) $_POST['status'] ) ) : 'closed';
+		$status     = in_array( $status, array( 'open', 'closed' ), true ) ? $status : 'closed';
+		if ( $session_id <= 0 ) {
+			wp_send_json_error( array( 'message' => 'invalid_session' ), 400 );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->update( self::table_sessions(), array( 'status' => $status ), array( 'id' => $session_id ), array( '%s' ), array( '%d' ) );
+		self::add_message( $session_id, 'system', 'closed' === $status ? __( 'Conversation closed.', 'wsp-elementor-product' ) : __( 'Conversation reopened.', 'wsp-elementor-product' ) );
+		wp_send_json_success( array( 'status' => $status ) );
+	}
+
+	/**
+	 * Admin: mark the active thread as read.
+	 */
+	private static function ajax_admin_mark_read(): void {
+		global $wpdb;
+		$session_id = absint( $_POST['session'] ?? 0 );
+		if ( $session_id <= 0 ) {
+			wp_send_json_error( array( 'message' => 'invalid_session' ), 400 );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->update( self::table_sessions(), array( 'unread_for_admin' => 0 ), array( 'id' => $session_id ), array( '%d' ), array( '%d' ) );
+		wp_send_json_success( array( 'ok' => true ) );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Visitor endpoints
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Visitor: open a session (from the chat widget).
+	 */
+	private static function ajax_visitor_open(): void {
+		if ( ! AI_Search::rate_limit_ok( 'chat_open', 8, 300 ) ) {
+			wp_send_json_error( array( 'message' => __( 'Too many chats. Please wait a few minutes.', 'wsp-elementor-product' ) ), 429 );
+		}
+		$email   = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( (string) $_POST['email'] ) ) : '';
+		$name    = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['name'] ) ) : '';
+		$message = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST['message'] ) ) : '';
+		$session = self::create_session(
+			array(
+				'name'     => $name,
+				'email'    => $email,
+				'lang'     => wsp_detect_lang(),
+				'channel'  => 'livechat',
+				'message'  => $message,
+				'page_url' => isset( $_POST['page_url'] ) ? esc_url_raw( wp_unslash( (string) $_POST['page_url'] ) ) : '',
+			)
+		);
+		if ( is_wp_error( $session ) ) {
+			wp_send_json_error( array( 'message' => $session->get_error_message() ), 500 );
+		}
+		wp_send_json_success( $session );
+	}
+
+	/**
+	 * Visitor: long-poll for agent replies.
+	 */
+	private static function ajax_visitor_poll(): void {
+		$token    = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['token'] ) ) : '';
+		$cursor   = absint( $_POST['cursor'] ?? 0 );
+		$session  = self::session_from_token( $token );
+		if ( ! $session ) {
+			wp_send_json_error( array( 'message' => 'invalid_token' ), 403 );
+		}
+		$messages = self::messages( (int) $session['id'], $cursor );
+		wp_send_json_success(
+			array(
+				'messages' => $messages,
+				'status'   => (string) $session['status'],
+			)
+		);
+	}
+
+	/**
+	 * Visitor: send a message.
+	 */
+	private static function ajax_visitor_send(): void {
+		$token   = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['token'] ) ) : '';
+		$content = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST['message'] ) ) : '';
+		$session = self::session_from_token( $token );
+		if ( ! $session ) {
+			wp_send_json_error( array( 'message' => 'invalid_token' ), 403 );
+		}
+		if ( 'closed' === (string) $session['status'] ) {
+			wp_send_json_error( array( 'message' => 'session_closed' ), 409 );
+		}
+		if ( ! AI_Search::rate_limit_ok( 'chat_send_' . (int) $session['id'], 30, 120 ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please slow down a little.', 'wsp-elementor-product' ) ), 429 );
+		}
+		$content = mb_substr( trim( $content ), 0, 1200 );
+		if ( '' === $content ) {
+			wp_send_json_error( array( 'message' => 'empty' ), 400 );
+		}
+		$id = self::add_message(
+			(int) $session['id'],
+			'user',
+			$content,
+			array( 'lang' => (string) $session['lang'] )
+		);
+		wp_send_json_success( array( 'id' => $id ) );
+	}
+
+	/**
+	 * Scheduled cleanup (hooked to wsp_ai_session_cleanup).
+	 */
+	public static function cleanup_stale_sessions(): void {
+		global $wpdb;
+		$cfg  = self::config();
+		$days = max( 7, (int) $cfg['retention_days'] );
+		$cut  = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
+		$sess = self::table_sessions();
+		$msg  = self::table_messages();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$sess} WHERE created_at < %s LIMIT 500", $cut ) );
+		foreach ( (array) $ids as $sid ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			$wpdb->delete( $msg, array( 'session_id' => (int) $sid ), array( '%d' ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			$wpdb->delete( $sess, array( 'id' => (int) $sid ), array( '%d' ) );
+		}
+	}
+}

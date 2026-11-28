@@ -1,0 +1,70 @@
+/**
+ * Story set editor — slide rows.
+ *
+ * @package WSP_Elementor_Product
+ */
+
+#wsp-slides .wsp-slide {
+	display: grid;
+	grid-template-columns: 150px 1fr auto;
+	gap: 16px;
+	align-items: start;
+	border: 1px solid #e7e0d5;
+	border-radius: 12px;
+	background: #fdfcf9;
+	padding: 14px;
+	margin-bottom: 12px;
+}
+
+#wsp-slides .wsp-slide-image {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	align-items: flex-start;
+}
+
+#wsp-slides .wsp-slide-preview {
+	width: 100%;
+	aspect-ratio: 9 / 16;
+	max-height: 190px;
+	object-fit: cover;
+	border-radius: 9px;
+	background: #f1ece4;
+}
+
+#wsp-slides .wsp-slide-preview[hidden] { display: none; }
+
+#wsp-slides .wsp-slide-fields p { margin: 0 0 8px; }
+
+#wsp-slides .wsp-slide-fields label {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: #6f6860;
+	font-weight: 600;
+}
+
+#wsp-slides .wsp-slide-fields input,
+#wsp-slides .wsp-slide-fields select {
+	font-size: 13px;
+	padding: 5px 8px;
+	border-radius: 7px;
+	border: 1px solid #e7e0d5;
+	text-transform: none;
+	letter-spacing: 0;
+	font-weight: 400;
+	color: #1f1d1b;
+}
+
+#wsp-slides .wsp-slide-remove {
+	align-self: start;
+	color: #b4453f;
+}
+
+@media (max-width: 782px) {
+	#wsp-slides .wsp-slide { grid-template-columns: 1fr; }
+	#wsp-slides .wsp-slide-preview { max-height: 140px; }
+}

@@ -1,0 +1,149 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Veltron Smart Filter Suite 7.0.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Smart Filter Suite"
+msgstr ""
+
+msgid "Filters"
+msgstr ""
+
+msgid "All Filters"
+msgstr ""
+
+msgid "Filter Products"
+msgstr ""
+
+msgid "Clear All"
+msgstr ""
+
+msgid "Reset All Filters"
+msgstr ""
+
+msgid "Apply Filters"
+msgstr ""
+
+msgid "Show Products"
+msgstr ""
+
+msgid "Search products..."
+msgstr ""
+
+msgid "Quick search..."
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid "All Categories"
+msgstr ""
+
+msgid "Brands"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Price Range"
+msgstr ""
+
+msgid "Min"
+msgstr ""
+
+msgid "Max"
+msgstr ""
+
+msgid "Availability & Deals"
+msgstr ""
+
+msgid "In Stock Only"
+msgstr ""
+
+msgid "On Sale"
+msgstr ""
+
+msgid "Featured"
+msgstr ""
+
+msgid "Customer Rating"
+msgstr ""
+
+msgid "Active Filters:"
+msgstr ""
+
+msgid "Showing %1$s–%2$s of %3$s products"
+msgstr ""
+
+msgid "Showing 1 product"
+msgstr ""
+
+msgid "No matching products found"
+msgstr ""
+
+msgid "Try adjusting or clearing some of your selected filters."
+msgstr ""
+
+msgid "Show:"
+msgstr ""
+
+msgid "Default sorting"
+msgstr ""
+
+msgid "Sort by popularity"
+msgstr ""
+
+msgid "Sort by average rating"
+msgstr ""
+
+msgid "Sort by latest"
+msgstr ""
+
+msgid "Sort by price: low to high"
+msgstr ""
+
+msgid "Sort by price: high to low"
+msgstr ""
+
+msgid "Add to Cart"
+msgstr ""
+
+msgid "Added to Cart"
+msgstr ""
+
+msgid "Select Options"
+msgstr ""
+
+msgid "View Product"
+msgstr ""
+
+msgid "Sold Out"
+msgstr ""
+
+msgid "Quick View"
+msgstr ""
+
+msgid "Add to Wishlist"
+msgstr ""
+
+msgid "Compare"
+msgstr ""
+
+msgid "New"
+msgstr ""
+
+msgid "Sale"
+msgstr ""
+
+msgid "Load More Products"
+msgstr ""
+
+msgid "Loading..."
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "View Full Details"
+msgstr ""
+

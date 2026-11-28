@@ -1,0 +1,192 @@
+/**
+ * Header builder — announcement bar, sticky header, mobile utility bar.
+ *
+ * @package WSP_Elementor_Product
+ */
+
+/* ------------------------------------------------------------- announcement */
+
+.wsp-hb-bar {
+	--wsp-hb-bar-bg: #1f1d1b;
+	--wsp-hb-bar-fg: #f4e9d6;
+	position: relative;
+	z-index: 9998;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 36px;
+	padding: 7px 44px;
+	background: var(--wsp-hb-bar-bg);
+	color: var(--wsp-hb-bar-fg);
+	font-size: 12.5px;
+	letter-spacing: .02em;
+	line-height: 1.45;
+	text-align: center;
+	transition: max-height .3s ease, opacity .25s ease, padding .3s ease;
+	max-height: 92px;
+	overflow: hidden;
+}
+
+.wsp-hb-bar.is-hidden {
+	max-height: 0;
+	opacity: 0;
+	padding-block: 0;
+	pointer-events: none;
+}
+
+.wsp-hb-bar-track {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 100%;
+	max-width: 940px;
+}
+
+.wsp-hb-msg {
+	grid-area: 1 / 1;
+	display: none;
+	color: inherit;
+	text-decoration: none;
+	border-block-end: 1px solid transparent;
+}
+
+.wsp-hb-msg.is-on {
+	display: block;
+	animation: wsp-hb-fade .42s ease;
+}
+
+a.wsp-hb-msg:hover,
+a.wsp-hb-msg:focus-visible {
+	color: inherit;
+	border-block-end-color: currentColor;
+}
+
+@keyframes wsp-hb-fade {
+	from { opacity: 0; transform: translateY(3px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+.wsp-hb-dismiss {
+	position: absolute;
+	inset-inline-end: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 24px;
+	height: 24px;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	opacity: .55;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+	transition: opacity .15s ease, background .15s ease;
+}
+
+.wsp-hb-dismiss:hover { opacity: 1; background: rgba(255, 255, 255, .13); }
+
+/* ------------------------------------------------------------------ sticky */
+
+.wsp-hb-sticky .site-header.wsp-hb-stuck,
+.wsp-hb-sticky header#masthead.wsp-hb-stuck,
+.wsp-hb-sticky .whb-header.wsp-hb-stuck {
+	position: fixed;
+	inset-block-start: 0;
+	inset-inline: 0;
+	z-index: 9997;
+	background: var(--wsp-hb-sticky-bg, rgba(255, 253, 249, .97));
+	color: var(--wsp-hb-sticky-fg, inherit);
+}
+
+.wsp-hb-sticky .wsp-hb-stuck {
+	animation: wsp-hb-slide .28s ease;
+}
+
+@keyframes wsp-hb-slide {
+	from { transform: translateY(-100%); }
+	to { transform: translateY(0); }
+}
+
+/* Never double-stick Elementor Pro headers that already handle it. */
+.elementor-sticky--effects.wsp-hb-stuck { position: relative; }
+
+/* ---------------------------------------------------------------- utility */
+
+.wsp-hb-util {
+	display: none;
+}
+
+@media (max-width: 780px) {
+	.wsp-hb-mobile .wsp-hb-util {
+		position: fixed;
+		inset-block-end: 0;
+		inset-inline: 0;
+		z-index: 9996;
+		display: flex;
+		justify-content: space-around;
+		align-items: stretch;
+		background: rgba(255, 253, 249, .97);
+		-webkit-backdrop-filter: blur(14px);
+		backdrop-filter: blur(14px);
+		border-block-start: 1px solid rgba(31, 29, 27, .09);
+		box-shadow: 0 -12px 30px -22px rgba(31, 29, 27, .5);
+		padding-block-end: env(safe-area-inset-bottom, 0);
+	}
+
+	.wsp-hb-mobile .wsp-hb-util-item {
+		flex: 1 1 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 2px;
+		padding: 9px 4px 8px;
+		font-size: 10.5px;
+		letter-spacing: .03em;
+		text-decoration: none;
+		color: #1f1d1b;
+		position: relative;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.wsp-hb-util-item svg {
+		width: 21px;
+		height: 21px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.wsp-hb-util-item:active { opacity: .65; }
+
+	.wsp-hb-count {
+		position: absolute;
+		inset-block-start: 4px;
+		inset-inline-start: 50%;
+		margin-inline-start: 5px;
+		min-width: 16px;
+		height: 16px;
+		padding: 0 4px;
+		border-radius: 999px;
+		background: #ad8348;
+		color: #fff;
+		font-size: 9.5px;
+		line-height: 16px;
+		text-align: center;
+		font-weight: 600;
+	}
+
+	/* Keep the last content above the fixed bar. */
+	body.wsp-hb-mobile {
+		padding-block-end: calc(58px + env(safe-area-inset-bottom, 0));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wsp-hb-bar, .wsp-hb-stuck, .wsp-hb-msg { transition: none; animation: none; }
+}
