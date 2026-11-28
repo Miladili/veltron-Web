@@ -22699,3 +22699,195 @@ msgstr ""
 
 msgid "The concierge is offline."
 msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "A round chat button in the corner of every storefront page."
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Avatar URL"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Chat is OFF"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Chat is ON"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Chat with us"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Conversations"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Display name"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Enable live chat"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Greeting shown when the chat opens"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Hello! Ask about a product, sizing, delivery or your order."
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Hide on cart & checkout"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Keeps the payment flow free of distractions."
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Live chat settings saved."
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid ""
+"Master switch. When off, no widget, no bubble and no AJAX endpoints are "
+"exposed."
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Minimise"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Offline message"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Open live chat"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Plays a short tone on this desk when a visitor writes."
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Refresh interval (seconds)"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Replies during %s"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Save live chat settings"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Search name, email, message…"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Search products…"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Sending…"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Show the floating bubble"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Sound on new message"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Start the chat"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "The chat also works without the bubble: place"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "This conversation is closed. Refresh to start a new one."
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Visitor"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "We reply during"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Widget settings — turn the storefront chat on/off"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Working hours"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Write a reply…"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Write your message…"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "You do not have permission to do this."
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "Your name"
+msgstr ""
+
+#. AI Live Chat widget
+#: includes/class-ai-live-chat.php
+msgid "anywhere to embed an inline panel."
+msgstr ""

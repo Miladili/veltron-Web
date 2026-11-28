@@ -243,7 +243,7 @@ final class Admin_AI_Hub {
 					<header><h3><?php esc_html_e( 'Engine', 'wsp-elementor-product' ); ?></h3></header>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wai-form">
 						<input type="hidden" name="action" value="wsp_ai_save_settings" />
-						<?php wp_nonce_field( WSP_AI_ADMIN_NONCE ); ?>
+						<?php wp_nonce_field( AI_Core::NONCE_ADMIN ); ?>
 
 						<div class="wai-modes">
 							<?php
@@ -368,7 +368,7 @@ final class Admin_AI_Hub {
 					<p class="wai-hint"><?php esc_html_e( 'Sends one short prompt to the selected provider and reports real latency and token usage.', 'wsp-elementor-product' ); ?></p>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="wsp_ai_test_provider" />
-						<?php wp_nonce_field( WSP_AI_ADMIN_NONCE ); ?>
+						<?php wp_nonce_field( AI_Core::NONCE_ADMIN ); ?>
 						<button type="submit" class="button"><?php esc_html_e( 'Test connection now', 'wsp-elementor-product' ); ?></button>
 					</form>
 					<?php

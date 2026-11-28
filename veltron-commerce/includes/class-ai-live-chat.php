@@ -45,6 +45,7 @@ final class AI_Live_Chat {
 	public static function init(): void {
 		if ( is_admin() ) {
 			add_action( 'admin_menu', array( __CLASS__, 'register_submenu' ), 30 );
+			add_action( 'admin_post_wsp_livechat_save', array( __CLASS__, 'handle_save' ) );
 			foreach ( array( self::AJAX_ADMIN_POLL, self::AJAX_ADMIN_SEND, self::AJAX_ADMIN_STATE, self::AJAX_ADMIN_SEARCH, self::AJAX_ADMIN_AI, self::AJAX_ADMIN_CLOSE, self::AJAX_ADMIN_READ ) as $action ) {
 				add_action( 'wp_ajax_' . $action, array( __CLASS__, 'route_admin_ajax' ) );
 			}
@@ -54,6 +55,9 @@ final class AI_Live_Chat {
 			add_action( 'wp_ajax_nopriv_' . $action, array( __CLASS__, 'route_visitor_ajax' ) );
 		}
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 22 );
+		add_shortcode( 'veltron_live_chat', array( __CLASS__, 'shortcode' ) );
+		add_shortcode( 'wsp_live_chat', array( __CLASS__, 'shortcode' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'render_floating_widget' ), 70 );
 	}
 
 	/**
@@ -88,6 +92,8 @@ final class AI_Live_Chat {
 			'quick_replies'     => array(),
 			'retention_days'    => 90,
 			'allow_attachments' => 'no',
+			'floating'          => 'no',
+			'hide_on_cart_checkout' => 'yes',
 			'email_transcript'  => 'no',
 		);
 		if ( ! is_array( $saved ) ) {
@@ -430,6 +436,89 @@ final class AI_Live_Chat {
 			<?php if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) : ?>
 				<?php Admin_Hub::render_hub_header( self::MENU_SLUG ); ?>
 			<?php endif; ?>
+
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$saved = isset( $_GET['wsp_saved'] ) ? sanitize_key( wp_unslash( (string) $_GET['wsp_saved'] ) ) : '';
+			if ( 'chat' === $saved ) {
+				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Live chat settings saved.', 'wsp-elementor-product' ) . '</p></div>';
+			}
+			?>
+			<details class="wac-settings"<?php echo 'yes' !== (string) $cfg['enabled'] ? ' open' : ''; ?>>
+				<summary>
+					<span class="dashicons dashicons-admin-generic" aria-hidden="true"></span>
+					<?php esc_html_e( 'Widget settings — turn the storefront chat on/off', 'wsp-elementor-product' ); ?>
+					<span class="wac-state-pill <?php echo 'yes' === (string) $cfg['enabled'] ? 'is-on' : 'is-off'; ?>">
+						<?php echo 'yes' === (string) $cfg['enabled'] ? esc_html__( 'Chat is ON', 'wsp-elementor-product' ) : esc_html__( 'Chat is OFF', 'wsp-elementor-product' ); ?>
+					</span>
+				</summary>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wac-settings-form">
+					<input type="hidden" name="action" value="wsp_livechat_save" />
+					<?php wp_nonce_field( 'wsp_livechat_nonce' ); ?>
+
+					<div class="wac-settings-grid">
+						<label class="wac-toggle">
+							<input type="checkbox" name="enabled" value="yes" <?php checked( 'yes', (string) $cfg['enabled'] ); ?> />
+							<span><strong><?php esc_html_e( 'Enable live chat', 'wsp-elementor-product' ); ?></strong>
+							<em><?php esc_html_e( 'Master switch. When off, no widget, no bubble and no AJAX endpoints are exposed.', 'wsp-elementor-product' ); ?></em></span>
+						</label>
+
+						<label class="wac-toggle">
+							<input type="checkbox" name="floating" value="yes" <?php checked( 'yes', (string) $cfg['floating'] ); ?> />
+							<span><strong><?php esc_html_e( 'Show the floating bubble', 'wsp-elementor-product' ); ?></strong>
+							<em><?php esc_html_e( 'A round chat button in the corner of every storefront page.', 'wsp-elementor-product' ); ?></em></span>
+						</label>
+
+						<label class="wac-toggle">
+							<input type="checkbox" name="hide_on_cart_checkout" value="yes" <?php checked( 'yes', (string) $cfg['hide_on_cart_checkout'] ); ?> />
+							<span><strong><?php esc_html_e( 'Hide on cart & checkout', 'wsp-elementor-product' ); ?></strong>
+							<em><?php esc_html_e( 'Keeps the payment flow free of distractions.', 'wsp-elementor-product' ); ?></em></span>
+						</label>
+
+						<label class="wac-toggle">
+							<input type="checkbox" name="notify_sound" value="yes" <?php checked( 'yes', (string) $cfg['notify_sound'] ); ?> />
+							<span><strong><?php esc_html_e( 'Sound on new message', 'wsp-elementor-product' ); ?></strong>
+							<em><?php esc_html_e( 'Plays a short tone on this desk when a visitor writes.', 'wsp-elementor-product' ); ?></em></span>
+						</label>
+					</div>
+
+					<div class="wac-settings-fields">
+						<p>
+							<label for="wac-agent-name"><?php esc_html_e( 'Display name', 'wsp-elementor-product' ); ?></label>
+							<input type="text" id="wac-agent-name" name="agent_name" value="<?php echo esc_attr( (string) $cfg['agent_name'] ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" />
+						</p>
+						<p>
+							<label for="wac-agent-avatar"><?php esc_html_e( 'Avatar URL', 'wsp-elementor-product' ); ?></label>
+							<input type="url" id="wac-agent-avatar" name="agent_avatar" value="<?php echo esc_attr( (string) $cfg['agent_avatar'] ); ?>" placeholder="https://" />
+						</p>
+						<p>
+							<label for="wac-hours"><?php esc_html_e( 'Working hours', 'wsp-elementor-product' ); ?></label>
+							<input type="text" id="wac-hours" name="working_hours" value="<?php echo esc_attr( (string) $cfg['working_hours'] ); ?>" placeholder="24/7" />
+						</p>
+						<p>
+							<label for="wac-poll"><?php esc_html_e( 'Refresh interval (seconds)', 'wsp-elementor-product' ); ?></label>
+							<input type="number" min="3" max="20" id="wac-poll" name="poll_interval" value="<?php echo esc_attr( (string) $cfg['poll_interval'] ); ?>" />
+						</p>
+						<p class="is-wide">
+							<label for="wac-greeting"><?php esc_html_e( 'Greeting shown when the chat opens', 'wsp-elementor-product' ); ?></label>
+							<textarea id="wac-greeting" name="ai_greeting" rows="2" placeholder="<?php esc_attr_e( 'Hello! Ask about a product, sizing, delivery or your order.', 'wsp-elementor-product' ); ?>"><?php echo esc_textarea( (string) $cfg['ai_greeting'] ); ?></textarea>
+						</p>
+						<p class="is-wide">
+							<label for="wac-offline"><?php esc_html_e( 'Offline message', 'wsp-elementor-product' ); ?></label>
+							<textarea id="wac-offline" name="offline_message" rows="2"><?php echo esc_textarea( (string) $cfg['offline_message'] ); ?></textarea>
+						</p>
+					</div>
+
+					<p class="wac-settings-note">
+						<?php esc_html_e( 'The chat also works without the bubble: place', 'wsp-elementor-product' ); ?>
+						<code>[veltron_live_chat]</code>
+						<?php esc_html_e( 'anywhere to embed an inline panel.', 'wsp-elementor-product' ); ?>
+					</p>
+
+					<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Save live chat settings', 'wsp-elementor-product' ); ?></button></p>
+				</form>
+			</details>
+
 			<div class="wac-shell">
 				<aside class="wac-sidebar">
 					<div class="wac-sidebar-head">
@@ -985,5 +1074,170 @@ final class AI_Live_Chat {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 			$wpdb->delete( $sess, array( 'id' => (int) $sid ), array( '%d' ) );
 		}
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Storefront widget
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Is the floating bubble allowed on this request?
+	 */
+	private static function should_float(): bool {
+		$cfg = self::config();
+		if ( 'yes' !== (string) $cfg['enabled'] || 'yes' !== (string) $cfg['floating'] ) {
+			return false;
+		}
+		if ( ! self::is_enabled() ) {
+			return false;
+		}
+		if ( 'yes' === (string) $cfg['hide_on_cart_checkout']
+			&& function_exists( 'is_cart' ) && ( is_cart() || ( function_exists( 'is_checkout' ) && is_checkout() ) ) ) {
+			return false;
+		}
+		// Do not double up when the shortcode already put a widget on the page.
+		return ! did_action( 'wsp_ai_livechat_rendered' );
+	}
+
+	/**
+	 * Floating bubble in the footer.
+	 */
+	public static function render_floating_widget(): void {
+		if ( is_admin() || ! self::should_float() ) {
+			return;
+		}
+		self::render_widget( true );
+	}
+
+	/**
+	 * Shortcode: [veltron_live_chat] — an inline chat panel.
+	 *
+	 * @param array<string, mixed> $atts Attributes.
+	 */
+	public static function shortcode( $atts = array() ): string {
+		$cfg = self::config();
+		if ( 'yes' !== (string) $cfg['enabled'] || ! self::is_enabled() ) {
+			return '';
+		}
+		$atts = shortcode_atts( array( 'inline' => 'yes', 'title' => '' ), (array) $atts, 'veltron_live_chat' );
+		ob_start();
+		self::render_widget( false, (string) $atts['title'] );
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Markup for the visitor widget.
+	 *
+	 * @param bool   $floating Floating bubble (bottom corner) or inline panel.
+	 * @param string $title    Optional title override.
+	 */
+	public static function render_widget( bool $floating = true, string $title = '' ): void {
+		$cfg = self::config();
+
+		$ver = WSP_VERSION . '.1';
+		wp_enqueue_style( 'wsp-ai-chat-front', WSP_PLUGIN_URL . 'assets/css/wsp-ai-chat-front.css', array(), $ver );
+		wp_enqueue_script( 'wsp-ai-chat-front', WSP_PLUGIN_URL . 'assets/js/wsp-ai-chat-front.js', array(), $ver, true );
+
+		$heading = '' !== $title ? $title : ( '' !== (string) $cfg['agent_name'] ? (string) $cfg['agent_name'] : get_bloginfo( 'name' ) );
+
+		$payload = array(
+			'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+			'nonce'    => wp_create_nonce( self::NONCE_VISITOR ),
+			'actions'  => array(
+				'open' => self::AJAX_VISITOR_OPEN,
+				'poll' => self::AJAX_VISITOR_POLL,
+				'send' => self::AJAX_VISITOR_SEND,
+			),
+			'poll'     => max( 3, min( 20, (int) $cfg['poll_interval'] ) ) * 1000,
+			'greeting' => (string) $cfg['ai_greeting'],
+			'offline'  => (string) $cfg['offline_message'],
+			'hours'    => (string) $cfg['working_hours'],
+			'requireEmail' => 'yes' === (string) $cfg['require_email_handoff'],
+			'pageUrl'  => home_url( add_query_arg( array() ) ),
+			'lang'     => wsp_detect_lang(),
+			'strings'  => array(
+				'title'       => $heading,
+				'avatar'      => (string) $cfg['agent_avatar'],
+				'open'        => __( 'Chat with us', 'wsp-elementor-product' ),
+				'placeholder' => __( 'Write your message…', 'wsp-elementor-product' ),
+				'send'        => __( 'Send', 'wsp-elementor-product' ),
+				'intro'       => __( 'Hello! Ask about a product, sizing, delivery or your order.', 'wsp-elementor-product' ),
+				'name'        => __( 'Your name', 'wsp-elementor-product' ),
+				'email'       => __( 'Your e-mail', 'wsp-elementor-product' ),
+				'start'       => __( 'Start the chat', 'wsp-elementor-product' ),
+				'close'       => __( 'Close', 'wsp-elementor-product' ),
+				'minimize'    => __( 'Minimise', 'wsp-elementor-product' ),
+				'sending'     => __( 'Sending…', 'wsp-elementor-product' ),
+				'error'       => __( 'Something went wrong. Please try again.', 'wsp-elementor-product' ),
+				'ended'       => __( 'This conversation is closed. Refresh to start a new one.', 'wsp-elementor-product' ),
+				'hours'       => __( 'We reply during', 'wsp-elementor-product' ),
+			),
+		);
+
+		do_action( 'wsp_ai_livechat_rendered' );
+		?>
+		<div class="wsp-lc<?php echo $floating ? ' is-floating' : ' is-inline'; ?>"
+			id="wsp-lc-<?php echo $floating ? 'float' : 'inline'; ?>"
+			data-wsp-lc="<?php echo esc_attr( (string) wp_json_encode( $payload ) ); ?>">
+			<?php if ( $floating ) : ?>
+				<button type="button" class="wsp-lc-bubble" aria-label="<?php esc_attr_e( 'Open live chat', 'wsp-elementor-product' ); ?>">
+					<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>
+					<span class="wsp-lc-bubble-dot" aria-hidden="true"></span>
+				</button>
+			<?php endif; ?>
+			<div class="wsp-lc-panel" role="dialog" aria-modal="false" aria-label="<?php echo esc_attr( $heading ); ?>" <?php echo $floating ? 'hidden' : ''; ?>>
+				<header class="wsp-lc-head">
+					<?php if ( '' !== (string) $cfg['agent_avatar'] ) : ?>
+						<img class="wsp-lc-avatar" src="<?php echo esc_url( (string) $cfg['agent_avatar'] ); ?>" alt="" width="34" height="34" />
+					<?php else : ?>
+						<span class="wsp-lc-avatar is-initial" aria-hidden="true"><?php echo esc_html( mb_substr( $heading, 0, 1 ) ); ?></span>
+					<?php endif; ?>
+					<div class="wsp-lc-who">
+						<strong><?php echo esc_html( $heading ); ?></strong>
+						<small><?php echo esc_html( sprintf( /* translators: %s: hours */ __( 'Replies during %s', 'wsp-elementor-product' ), (string) $cfg['working_hours'] ) ); ?></small>
+					</div>
+					<button type="button" class="wsp-lc-min" aria-label="<?php esc_attr_e( 'Minimise', 'wsp-elementor-product' ); ?>">−</button>
+				</header>
+				<div class="wsp-lc-log" aria-live="polite"></div>
+				<form class="wsp-lc-start">
+					<p class="wsp-lc-intro"><?php esc_html_e( 'Hello! Ask about a product, sizing, delivery or your order.', 'wsp-elementor-product' ); ?></p>
+					<input type="text" name="name" placeholder="<?php esc_attr_e( 'Your name', 'wsp-elementor-product' ); ?>" autocomplete="name" />
+					<input type="email" name="email" placeholder="<?php esc_attr_e( 'Your e-mail', 'wsp-elementor-product' ); ?>" autocomplete="email" />
+					<button type="submit"><?php esc_html_e( 'Start the chat', 'wsp-elementor-product' ); ?></button>
+				</form>
+				<form class="wsp-lc-form" hidden>
+					<textarea class="wsp-lc-input" rows="1" maxlength="1200" placeholder="<?php esc_attr_e( 'Write your message…', 'wsp-elementor-product' ); ?>"></textarea>
+					<button type="submit" class="wsp-lc-send" aria-label="<?php esc_attr_e( 'Send', 'wsp-elementor-product' ); ?>">
+						<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z" fill="currentColor"/></svg>
+					</button>
+				</form>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Save the widget settings.
+	 */
+	public static function handle_save(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'wsp-elementor-product' ) );
+		}
+		check_admin_referer( 'wsp_livechat_nonce' );
+
+		$cfg = self::config();
+		foreach ( array( 'enabled', 'floating', 'hide_on_cart_checkout', 'notify_sound', 'notify_desktop', 'auto_ai_first', 'visitor_typing', 'email_transcript', 'allow_attachments' ) as $flag ) {
+			$cfg[ $flag ] = empty( $_POST[ $flag ] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		}
+		$cfg['agent_name']      = sanitize_text_field( wp_unslash( (string) ( $_POST['agent_name'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['agent_avatar']    = esc_url_raw( wp_unslash( (string) ( $_POST['agent_avatar'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['working_hours']   = sanitize_text_field( wp_unslash( (string) ( $_POST['working_hours'] ?? '24/7' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['poll_interval']   = max( 3, min( 20, absint( $_POST['poll_interval'] ?? 3 ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['ai_greeting']     = sanitize_textarea_field( wp_unslash( (string) ( $_POST['ai_greeting'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['offline_message'] = sanitize_textarea_field( wp_unslash( (string) ( $_POST['offline_message'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		update_option( 'wsp_ai_livechat_config', $cfg );
+		wp_safe_redirect( add_query_arg( 'wsp_saved', 'chat', admin_url( 'admin.php?page=' . self::MENU_SLUG ) ) );
+		exit;
 	}
 }

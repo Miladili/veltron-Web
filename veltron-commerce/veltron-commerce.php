@@ -4,7 +4,7 @@
  * Plugin URI:        https://veltroncommerce.com/
  * Description:       Elementor + WooCommerce commerce suite (single product builder, cart, account, auth studio, filters, loyalty) compatible with every WordPress theme.
  * Compatibility:     Legacy wsp_*, likadeo_*, and aurashop_* shortcodes, widget slugs, options, meta keys, and DB tables are preserved.
- * Version:           7.9.1
+ * Version:           7.9.2
  * Author:            Veltron Commerce
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WSP_VERSION', '7.9.1' );
+define( 'WSP_VERSION', '7.9.2' );
 define( 'WSP_PLUGIN_FILE', __FILE__ );
 define( 'WSP_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'WSP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );

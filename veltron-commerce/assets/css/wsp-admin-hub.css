@@ -3122,3 +3122,76 @@ body.wsp-wiz-modal-open {
 
 
 
+
+/* ---------------------------------------------------------------- nav tabs
+ * The header is a dark panel, but WordPress core paints <a> inside .wrap with
+ * its own link colour and several themes / admin colour schemes set a near-white
+ * one. That made the inactive tabs invisible against the gradient until they were
+ * hovered. Pin the colour explicitly, with enough specificity to beat core
+ * (.wrap a:focus inside .wsp-hub-header) and keep a visible idle state.
+ */
+.wsp-hub-header .wsp-hub-nav .wsp-hub-tab,
+.wsp-hub-header .wsp-hub-cat-nav .wsp-hub-tab,
+.wsp-hub-header .wsp-hub-cat-nav .wsp-hub-cat-group > a.wsp-hub-tab,
+.wsp-hub-header .wsp-hub-cat-group > .wsp-hub-tab {
+	color: rgba(255, 255, 255, 0.92) !important;
+	background: rgba(255, 255, 255, 0.07);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+
+.wsp-hub-header .wsp-hub-nav .wsp-hub-tab .dashicons,
+.wsp-hub-header .wsp-hub-cat-nav .wsp-hub-tab .dashicons,
+.wsp-hub-header .wsp-hub-cat-group > .wsp-hub-tab .dashicons {
+	color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.wsp-hub-header .wsp-hub-nav .wsp-hub-tab:hover,
+.wsp-hub-header .wsp-hub-nav .wsp-hub-tab:focus,
+.wsp-hub-header .wsp-hub-cat-nav .wsp-hub-tab:hover,
+.wsp-hub-header .wsp-hub-cat-nav .wsp-hub-tab:focus,
+.wsp-hub-header .wsp-hub-cat-group > .wsp-hub-tab:hover,
+.wsp-hub-header .wsp-hub-cat-group > .wsp-hub-tab:focus {
+	color: #ffffff !important;
+	background: rgba(255, 255, 255, 0.16);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.wsp-hub-header .wsp-hub-nav .wsp-hub-tab.is-active,
+.wsp-hub-header .wsp-hub-cat-nav .wsp-hub-tab.is-active,
+.wsp-hub-header .wsp-hub-cat-group > .wsp-hub-tab.is-active {
+	color: #1f1d1b !important;
+	background: #f6f2ea;
+	box-shadow: none;
+}
+
+.wsp-hub-header .wsp-hub-nav .wsp-hub-tab.is-active .dashicons,
+.wsp-hub-header .wsp-hub-cat-nav .wsp-hub-tab.is-active .dashicons,
+.wsp-hub-header .wsp-hub-cat-group > .wsp-hub-tab.is-active .dashicons {
+	color: #ad8348 !important;
+}
+
+/* Keep the caret readable in every state. */
+.wsp-hub-header .wsp-cat-caret { color: currentColor !important; }
+
+/* Dropdown items sit on white, so they must not inherit the light header colour. */
+.wsp-hub-header .wsp-hub-dropdown .wsp-hub-dd-item,
+.wsp-hub-dropdown .wsp-hub-dd-item {
+	color: #1f1d1b !important;
+	background: transparent;
+}
+
+.wsp-hub-header .wsp-hub-dropdown .wsp-hub-dd-item:hover,
+.wsp-hub-header .wsp-hub-dropdown .wsp-hub-dd-item:focus,
+.wsp-hub-dropdown .wsp-hub-dd-item:hover,
+.wsp-hub-dropdown .wsp-hub-dd-item:focus,
+.wsp-hub-dropdown .wsp-hub-dd-item.is-active {
+	color: #1f1d1b !important;
+	background: #faf6ef;
+}
+
+.wsp-hub-dropdown .wsp-hub-dd-item .dashicons { color: #6f6860 !important; }
+.wsp-hub-dropdown .wsp-hub-dd-item.is-active .dashicons { color: #ad8348 !important; }
+
+/* The hub header sits directly after .wrap, so pull its own margin back in. */
+.wsp-hub-wrap + .wsp-hub-header,
+.wrap > .wsp-hub-header { background-clip: padding-box; }

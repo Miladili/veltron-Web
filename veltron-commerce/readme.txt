@@ -4,7 +4,7 @@ Tags: woocommerce, elementor, woodmart, wcboost, variation swatches, single prod
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 7.9.1
+Stable tag: 7.9.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,13 @@ Complete open-source WooCommerce & Elementor commerce suite: Full Single Product
 3. Visit **Veltron Commerce -> Dashboard & Modules** (`admin.php?page=wsp-dashboard`) to inspect the **Environment & Dependency Advisor**, run the **Magic Setup Wizard**, or configure modules, shortcodes, and diagnostics.
 
 == Changelog ==
+
+= 7.9.2 =
+* **Fixed — AI Hub white screen**: `wp_nonce_field()` was called with `WSP_AI_ADMIN_NONCE`, a constant that never existed, so `admin.php?page=wsp-ai-hub` fatalled with *Undefined constant*. Both calls now use `AI_Core::NONCE_ADMIN`, which is the nonce `AI_Core` actually verifies — the hub opens and saving engine settings works.
+* **Fixed — invisible hub tabs**: the shared dark header's tab links inherited WordPress' link colour and disappeared on white until hovered. `wsp-admin-hub.css` now pins the tab colour, icon colour, hover and active state, and keeps dropdown items dark on their white panel, across all 25 screens.
+* **Added — the storefront live chat that was missing**: the live chat previously had an admin desk and visitor AJAX endpoints but **no visitor-facing UI**. A floating bubble (`wp_footer`) and an inline panel (`[veltron_live_chat]`) are now available, with name/e-mail handshake, localStorage session resume, cursor-diff polling, product cards and an Enter-to-send composer. Off by default.
+* **Added — live chat settings screen**: master switch, floating bubble, hide on cart/checkout, sound, display name, avatar, working hours, refresh interval, greeting and offline message.
+* **Fixed — translations**: all 734 new 7.9.0 strings, plus 56 never-filled legacy strings, are translated into **Persian, German and French**. `fa_IR`, `de_DE` and `fr_FR` are at 6713/6713 entries with 0 empty and verified placeholders; the compiled `.mo` files are what make the new admin screens readable in Persian.
 
 = 7.9.1 =
 * **Fixed — broken storefront on activation**: the Asset Optimizer shipped **on** with `defer`, which deferred Elementor's and WoodMart's scripts and broke every page. `enabled`/`defer` now default to off, and `defer` never touches Elementor, WooCommerce, theme or page-builder assets (by handle and by source path). The Header Builder announcement/sticky/mobile bars, Promo Bar, AI Concierge and AI Live Chat now also default to off instead of appearing on every page unannounced.

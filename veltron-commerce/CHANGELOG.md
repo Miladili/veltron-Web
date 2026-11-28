@@ -4,6 +4,48 @@ All notable changes to **Veltron Commerce** are documented in this file.
 
 ---
 
+## [7.9.2] — 2026-11-28
+
+### Fixed — AI Hub white screen
+- **`Undefined constant "WSP_AI_ADMIN_NONCE"`** fatalled the AI Hub page at
+  `includes/class-ai-hub.php:246` and `:371`. The constant never existed; the real one is
+  `AI_Core::NONCE_ADMIN` (`'wsp_ai_admin_nonce'`), which is what `AI_Core::handle_save()` verifies
+  through `check_admin_referer()`. Both `wp_nonce_field()` calls now use it, so **Veltron → AI Hub
+  opens and saving engine settings works**.
+
+### Fixed — Invisible hub navigation
+- The admin header (`.wsp-hub-header`) that every Veltron screen shares is a dark panel, but the
+  tab links inherited WordPress' own link colour, so **the inactive tabs were invisible on white
+  until hovered**. `assets/css/wsp-admin-hub.css` now pins the tab colour, background, icon colour
+  and active state explicitly (with enough specificity to beat core's `.wrap a`), keeps the caret
+  readable, and stops the dropdown items from inheriting the light header colour. This applies to
+  all 25 new screens at once.
+
+### Added — Storefront live chat widget (it did not exist)
+- **The live chat had no visitor-facing UI at all.** `AI_Live_Chat` only registered the admin desk;
+  the visitor AJAX endpoints (`wsp_ai_chat_visitor_open|poll|send`) were reachable but nothing drew
+  a widget. Now there is one:
+  - a **floating bubble** in the corner of every storefront page (`wp_footer`, opt-in),
+  - an **inline panel** via `[veltron_live_chat]` / `[wsp_live_chat]`,
+  - a real conversation flow: name/e-mail handshake → token kept in `localStorage` → polling thread
+    with cursor diffs → product cards → composer that sends on Enter,
+  - `assets/js/wsp-ai-chat-front.js` + `assets/css/wsp-ai-chat-front.css`, RTL-aware, mobile
+    full-height, `prefers-reduced-motion` honoured.
+- **Widget settings screen** added to the Live Chat Desk page: master on/off, floating bubble,
+  hide on cart/checkout, sound, display name, avatar, working hours, refresh interval, greeting and
+  offline message, with a save handler (`admin_post_wsp_livechat_save`, nonce-checked).
+- The chat still ships **off by default**, so upgrading changes nothing on the storefront until the
+  switch is turned on.
+
+### Fixed — Translations
+- **All 734 new 7.9.0 strings are now translated into Persian, German and French**, and the 56
+  strings that had never been filled in the Persian catalog were completed too.
+  `fa_IR`, `de_DE` and `fr_FR` are at **6713/6713 entries, 0 empty**, verified for placeholder
+  integrity (`%s`, `%1$d`, `%%`) across all 20,139 translated strings.
+- The `.pot` gained the 38 strings introduced by the new chat widget.
+- Compiling the `.mo` files is what makes the new admin screens appear in Persian; previously the
+  compiled catalogs stopped at 5941 entries.
+
 ## [7.9.1] — 2026-11-28
 
 ### Fixed — Storefront Breaking on Activation (Blank/Broken Pages)
