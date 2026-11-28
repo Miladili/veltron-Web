@@ -60,8 +60,8 @@ final class AI_Concierge {
 	public static function config(): array {
 		$saved = get_option( self::OPTION_CONFIG, array() );
 		$defs  = array(
-			'enabled'          => 'yes',
-			'floating'         => 'yes',
+			'enabled'          => 'no',
+			'floating'         => 'no',
 			'position'         => 'right',   // right|left.
 			'bubble_style'     => 'aurora',  // aurora|minimal|obsidian|glass.
 			'accent'           => '#ad8348',

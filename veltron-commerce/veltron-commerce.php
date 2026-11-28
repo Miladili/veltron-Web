@@ -4,7 +4,7 @@
  * Plugin URI:        https://veltroncommerce.com/
  * Description:       Elementor + WooCommerce commerce suite (single product builder, cart, account, auth studio, filters, loyalty) compatible with every WordPress theme.
  * Compatibility:     Legacy wsp_*, likadeo_*, and aurashop_* shortcodes, widget slugs, options, meta keys, and DB tables are preserved.
- * Version:           7.9.0
+ * Version:           7.9.1
  * Author:            Veltron Commerce
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WSP_VERSION', '7.9.0' );
+define( 'WSP_VERSION', '7.9.1' );
 define( 'WSP_PLUGIN_FILE', __FILE__ );
 define( 'WSP_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'WSP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -28,6 +28,26 @@ define( 'WSP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'WSP_MIN_ELEMENTOR_VERSION', '3.5.0' );
 define( 'WSP_MIN_PHP_VERSION', '7.4' );
 define( 'WSP_AI_DB_VERSION', '1.0.0' );
+
+/**
+ * Emergency kill switch.
+ *
+ * Add this to wp-config.php to load the plugin with every storefront module
+ * disabled, without losing settings or data:
+ *
+ *     define( 'WSP_SAFE_MODE', true );
+ *
+ * Also honoured: ?wsp_safe_mode=1 for a logged-in administrator, which is the
+ * fastest way back into wp-admin when a front-end module breaks the theme.
+ */
+if ( ! defined( 'WSP_SAFE_MODE' ) ) {
+	$wsp_safe_mode = false;
+	if ( isset( $_GET['wsp_safe_mode'] ) && '1' === (string) $_GET['wsp_safe_mode'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$wsp_safe_mode = function_exists( 'current_user_can' ) && current_user_can( 'manage_options' );
+	}
+	define( 'WSP_SAFE_MODE', (bool) $wsp_safe_mode );
+	unset( $wsp_safe_mode );
+}
 
 /**
  * Capture genuine fatal PHP errors occurring on product pages or inside Veltron Commerce
@@ -252,6 +272,7 @@ function wsp_bootstrap_plugin() {
 	require_once WSP_PLUGIN_DIR . 'includes/class-ai-copywriter.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-ai-rfm.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-ai-settings.php';
+	require_once WSP_PLUGIN_DIR . 'includes/class-recovery.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-suite-util.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-flow-builder.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-oneclick-upsell.php';
@@ -312,27 +333,38 @@ function wsp_bootstrap_plugin() {
 	\WSP_Elementor_Product\AI_Copywriter::init();
 	\WSP_Elementor_Product\AI_RFM::init();
 	\WSP_Elementor_Product\AI_Settings::init();
-	\WSP_Elementor_Product\Suite_Util::init();
-	\WSP_Elementor_Product\Flow_Builder::init();
-	\WSP_Elementor_Product\Oneclick_Upsell::init();
-	\WSP_Elementor_Product\Dynamic_Pricing::init();
-	\WSP_Elementor_Product\AB_Testing::init();
-	\WSP_Elementor_Product\Webhook_Hub::init();
-	\WSP_Elementor_Product\Header_Builder::init();
-	\WSP_Elementor_Product\Stories::init();
-	\WSP_Elementor_Product\Quiz_Finder::init();
-	\WSP_Elementor_Product\Spin_Win::init();
-	\WSP_Elementor_Product\Size_Guide::init();
-	\WSP_Elementor_Product\Social_Proof::init();
-	\WSP_Elementor_Product\Promo_Bar::init();
-	\WSP_Elementor_Product\Store_Credit::init();
-	\WSP_Elementor_Product\Product_Customizer::init();
-	\WSP_Elementor_Product\Preorder_ETA::init();
-	\WSP_Elementor_Product\Wholesale::init();
-	\WSP_Elementor_Product\Order_Tracking::init();
-	\WSP_Elementor_Product\Funnel_Analytics::init();
-	\WSP_Elementor_Product\Asset_Optimizer::init();
-	\WSP_Elementor_Product\SEO_Feeds::init();
+	\WSP_Elementor_Product\Recovery::init();
+		// ------------------------------------------------------------------
+		// Storefront modules — the ones that can change what the theme renders.
+		// They are skipped entirely in safe mode (WSP_SAFE_MODE, or
+		// ?wsp_safe_mode=1 for a logged-in administrator) so a broken site can
+		// always be recovered from wp-admin without touching files.
+		// ------------------------------------------------------------------
+		$wsp_storefront = ! defined( 'WSP_SAFE_MODE' ) || ! WSP_SAFE_MODE;
+
+		if ( $wsp_storefront ) {
+			\WSP_Elementor_Product\Suite_Util::init();
+			\WSP_Elementor_Product\Flow_Builder::init();
+			\WSP_Elementor_Product\Oneclick_Upsell::init();
+			\WSP_Elementor_Product\Dynamic_Pricing::init();
+			\WSP_Elementor_Product\AB_Testing::init();
+			\WSP_Elementor_Product\Webhook_Hub::init();
+			\WSP_Elementor_Product\Header_Builder::init();
+			\WSP_Elementor_Product\Stories::init();
+			\WSP_Elementor_Product\Quiz_Finder::init();
+			\WSP_Elementor_Product\Spin_Win::init();
+			\WSP_Elementor_Product\Size_Guide::init();
+			\WSP_Elementor_Product\Social_Proof::init();
+			\WSP_Elementor_Product\Promo_Bar::init();
+			\WSP_Elementor_Product\Store_Credit::init();
+			\WSP_Elementor_Product\Product_Customizer::init();
+			\WSP_Elementor_Product\Preorder_ETA::init();
+			\WSP_Elementor_Product\Wholesale::init();
+			\WSP_Elementor_Product\Order_Tracking::init();
+			\WSP_Elementor_Product\Funnel_Analytics::init();
+			\WSP_Elementor_Product\Asset_Optimizer::init();
+			\WSP_Elementor_Product\SEO_Feeds::init();
+		}
 	\WSP_Elementor_Product\Plugin::instance();
 	\WSP_Elementor_Product\Suites\AuraShop_Module::init();
 

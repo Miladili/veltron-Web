@@ -35,7 +35,17 @@ final class Asset_Optimizer {
 	 * @return array<int, string>
 	 */
 	private static function protected_handles(): array {
-		$list = array( 'jquery', 'jquery-core', 'jquery-migrate', 'wc-jquery-blockui', 'wc-add-to-cart', 'wc-add-to-cart-variation', 'woocommerce', 'wc-cart-fragments', 'wc-checkout', 'wp-i18n', 'wp-hooks', 'regenerator-runtime' );
+		$list = array(
+			'jquery', 'jquery-core', 'jquery-migrate', 'wc-jquery-blockui',
+			'wc-add-to-cart', 'wc-add-to-cart-variation', 'woocommerce', 'wc-cart-fragments',
+			'wc-checkout', 'wp-i18n', 'wp-hooks', 'regenerator-runtime',
+			// Page builders and themes rely on inline scripts that run before their
+			// own external file; deferring these is what breaks a layout.
+			'elementor-frontend', 'elementor-frontend-modules', 'elementor-waypoints',
+			'elementor-webpack-runtime', 'elementor-icons', 'swiper', 'flatpickr',
+			'imagesloaded', 'jquery-ui-core', 'jquery-ui-widget', 'jquery-ui-mouse',
+			'underscore', 'backbone', 'wp-util', 'wp-api-fetch', 'wp-url',
+		);
 		/**
 		 * Filter the protected script handles.
 		 *
@@ -118,8 +128,8 @@ final class Asset_Optimizer {
 		return Suite_Util::options(
 			self::OPTION,
 			array(
-				'enabled'      => 'yes',
-				'defer'        => 'yes',
+				'enabled'      => 'no',
+				'defer'        => 'no',
 				'no_emoji'     => 'yes',
 				'no_embed'     => 'yes',
 				'no_migrate'   => 'yes',
@@ -139,7 +149,7 @@ final class Asset_Optimizer {
 	 */
 	public static function toggles(): array {
 		return array(
-			'defer'        => __( 'Defer non-critical scripts', 'wsp-elementor-product' ),
+			'defer'        => __( 'Defer third-party scripts (advanced — can break sliders/themes)', 'wsp-elementor-product' ),
 			'no_emoji'     => __( 'Remove the emoji script', 'wsp-elementor-product' ),
 			'no_embed'     => __( 'Remove wp-embed.js', 'wsp-elementor-product' ),
 			'no_migrate'   => __( 'Remove jQuery Migrate', 'wsp-elementor-product' ),
@@ -170,6 +180,13 @@ final class Asset_Optimizer {
 		}
 		if ( false === strpos( (string) $tag, ' src=' ) ) {
 			return $tag;
+		}
+		// Never defer assets shipped by a page builder, a theme or WooCommerce itself.
+		$src = strtolower( (string) $src );
+		foreach ( array( '/plugins/elementor/', '/plugins/woocommerce/', '/plugins/woodmart', '/themes/elementor', '/themes/woodmart', 'elementor/assets' ) as $needle ) {
+			if ( false !== strpos( $src, $needle ) ) {
+				return $tag;
+			}
 		}
 		return str_replace( ' src=', ' defer src=', $tag );
 	}

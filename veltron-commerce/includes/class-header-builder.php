@@ -66,20 +66,20 @@ final class Header_Builder {
 	 */
 	public static function config(): array {
 		$defaults = array(
-			'bar_enabled'   => 'yes',
+			'bar_enabled'   => 'no',
 			'bar_messages'  => __( "Complimentary shipping on orders over 150 €\nHand-finished in small batches — ships within 48 h", 'wsp-elementor-product' ),
 			'bar_speed'     => 6,
 			'bar_bg'        => '#1f1d1b',
 			'bar_fg'        => '#f4e9d6',
 			'bar_link'      => '',
 			'bar_dismiss'   => 7,
-			'sticky'        => 'yes',
+			'sticky'        => 'no',
 			'transparent'   => 'no',
 			'sticky_bg'     => '#fffdf9',
 			'sticky_fg'     => '#1f1d1b',
 			'blur'          => 'yes',
 			'shadow'        => 'yes',
-			'mobile_bar'    => 'yes',
+			'mobile_bar'    => 'no',
 			'show_cart'     => 'yes',
 			'show_account'  => 'yes',
 			'show_search'   => 'yes',

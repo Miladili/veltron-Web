@@ -74,7 +74,7 @@ final class AI_Live_Chat {
 	public static function config(): array {
 		$saved = get_option( 'wsp_ai_livechat_config', array() );
 		$defs  = array(
-			'enabled'           => 'yes',
+			'enabled'           => 'no',
 			'agent_name'        => '',
 			'agent_avatar'      => '',
 			'working_hours'     => '24/7',

@@ -4,7 +4,7 @@ Tags: woocommerce, elementor, woodmart, wcboost, variation swatches, single prod
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 7.9.0
+Stable tag: 7.9.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,11 @@ Complete open-source WooCommerce & Elementor commerce suite: Full Single Product
 3. Visit **Veltron Commerce -> Dashboard & Modules** (`admin.php?page=wsp-dashboard`) to inspect the **Environment & Dependency Advisor**, run the **Magic Setup Wizard**, or configure modules, shortcodes, and diagnostics.
 
 == Changelog ==
+
+= 7.9.1 =
+* **Fixed — broken storefront on activation**: the Asset Optimizer shipped **on** with `defer`, which deferred Elementor's and WoodMart's scripts and broke every page. `enabled`/`defer` now default to off, and `defer` never touches Elementor, WooCommerce, theme or page-builder assets (by handle and by source path). The Header Builder announcement/sticky/mobile bars, Promo Bar, AI Concierge and AI Live Chat now also default to off instead of appearing on every page unannounced.
+* **Added — Safe Mode**: `define( 'WSP_SAFE_MODE', true );` (or `?wsp_safe_mode=1` for an administrator) loads the plugin with all 21 storefront modules skipped while admin screens keep working.
+* **Added — Veltron Recovery screen** (`wsp-recovery`): one-click disable of every storefront module without deleting settings, plugin-only cache clearing, JSON settings export, and the last captured PHP fatal.
 
 = 7.9.0 =
 * **20-Module Growth Suite, AI Sales Layer & Measured Insight Tools (`includes/class-*.php`, `assets/`)**: Adds ten storefront modules — Store Credit wallet, Product Customizer, Pre-Order ETA, Wholesale Portal, Order Tracking, plus Header Builder, Stories, Quiz Finder, Spin & Win, Size Guide, Social Proof and Promo Bar — and three analytics tools: Funnel Analytics, Asset Optimizer and SEO & Merchant Feeds.

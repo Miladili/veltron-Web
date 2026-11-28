@@ -4,6 +4,39 @@ All notable changes to **Veltron Commerce** are documented in this file.
 
 ---
 
+## [7.9.1] — 2026-11-28
+
+### Fixed — Storefront Breaking on Activation (Blank/Broken Pages)
+- **Asset Optimizer was ON by default with `defer` enabled (`class-asset-optimizer.php`)** — the single
+  cause of "every page is broken". It added `defer` to every `<script src>` on the site, including
+  Elementor's and WoodMart's, whose inline initialisation runs immediately and therefore fired
+  against a runtime that had not loaded yet. Now:
+  - `enabled` and `defer` both default to **`no`**; the toggle is labelled *advanced*.
+  - `defer` never touches Elementor, WooCommerce, WoodMart, theme or page-builder assets — checked
+    by handle (`elementor-frontend`, `swiper`, `flatpickr`, `jquery-ui-*`, `wp-util` …) **and** by
+    source path (`/plugins/elementor/`, `/plugins/woocommerce/`, `/themes/woodmart` …).
+- **Header Builder was ON by default** and injected an announcement bar plus a fixed utility bar on
+  every page through `wp_body_open`, shifting the layout on themes that do not expect it.
+  `bar_enabled`, `sticky` and `mobile_bar` now default to **`no`**.
+- **Promo Bar defaulted to enabled**; now `bar_enabled` = `no`.
+- **AI Concierge and AI Live Chat floated a widget on every storefront page by default**; both now
+  default to `enabled` = `no`, `floating` = `no`.
+
+### Added — Safe Mode
+- `define( 'WSP_SAFE_MODE', true );` in `wp-config.php` loads the plugin with **all 21 storefront
+  modules skipped** while keeping every admin screen available, so the cause can be isolated without
+  touching files or losing settings.
+- `?wsp_safe_mode=1` does the same for a logged-in administrator, and is honoured on the first
+  request — the fastest way back into wp-admin when the front end is unusable.
+
+### Added — Veltron Recovery screen (`includes/class-recovery.php`)
+A top-level **Veltron Recovery** menu (`wsp-recovery`, `manage_options`) that stays reachable even
+when a hub screen is what broke. One click turns off every v7.9.0 storefront module without deleting
+any setting, clears only this plugin's transients, exports all settings as JSON first, and shows the
+last captured PHP fatal.
+
+---
+
 ## [7.9.0] — 2026-11-28
 
 ### Added — 20-Module Growth Suite, AI Sales Layer & Three Measured Insight Tools
