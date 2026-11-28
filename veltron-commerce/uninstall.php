@@ -23,6 +23,8 @@ if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 	wp_clear_scheduled_hook( 'wsp_daily_license_check' );
 	wp_clear_scheduled_hook( 'wsp_ai_rfm_recalculate' );
 	wp_clear_scheduled_hook( 'wsp_ai_session_cleanup' );
+	wp_clear_scheduled_hook( 'wsp_flows_tick' );
+	wp_clear_scheduled_hook( 'wsp_preorder_release' );
 }
 
 // Clear ephemeral plugin transients.
@@ -89,6 +91,32 @@ $option_keys = array(
 	'wsp_ai_copywriter_config',
 	'wsp_ai_rfm_config',
 	'wsp_ai_chat_widget_config',
+	'wsp_ai_rfm_last_run',
+	// v7.9.0 — smart suite.
+	'wsp_suite_db_version',
+	'wsp_flows',
+	'wsp_upsell_config',
+	'wsp_pricing_rules',
+	'wsp_ab_tests',
+	'wsp_webhooks',
+	'wsp_webhook_log',
+	'wsp_webhook_token',
+	'wsp_header_config',
+	'wsp_quizzes',
+	'wsp_spin_config',
+	'wsp_size_guides',
+	'wsp_size_guides_cfg',
+	'wsp_social_proof',
+	'wsp_promo_config',
+	'wsp_credit_config',
+	'wsp_credit_db',
+	'wsp_customizer_config',
+	'wsp_preorder_config',
+	'wsp_wholesale_config',
+	'wsp_tracking_config',
+	'wsp_funnel_config',
+	'wsp_asset_config',
+	'wsp_seo_config',
 );
 
 foreach ( $option_keys as $opt_key ) {
@@ -108,9 +136,29 @@ if ( isset( $wpdb ) && $wpdb instanceof wpdb ) {
 		$wpdb->prefix . 'wsp_ai_chat_sessions',
 		$wpdb->prefix . 'wsp_ai_usage_log',
 		$wpdb->prefix . 'aurashop_smart_index',
+		$wpdb->prefix . 'wsp_credit_ledger',
+		$wpdb->prefix . 'wsp_ai_rfm',
+		$wpdb->prefix . 'wsp_events',
+		$wpdb->prefix . 'wsp_flow_runs',
 	);
 	foreach ( $custom_tables as $tbl ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->query( "DROP TABLE IF EXISTS `{$tbl}`" );
 	}
+
+	// Prefix-based options (quizzes leads, spin replays, A/B assignments).
+	$prefixes = array(
+		$wpdb->esc_like( 'wsp_quiz_lead_' ) . '%',
+		$wpdb->esc_like( 'wsp_spin_' ) . '%',
+		$wpdb->esc_like( 'wsp_feed_cache_' ) . '%',
+	);
+	foreach ( $prefixes as $prefix ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $prefix ) );
+	}
+}
+
+// Wholesale role added by the suite.
+if ( function_exists( 'remove_role' ) ) {
+	remove_role( 'wsp_wholesale' );
 }

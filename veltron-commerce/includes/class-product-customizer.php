@@ -217,7 +217,7 @@ final class Product_Customizer {
 				}
 				$name = 'wsp_custom[' . $key . ']';
 				?>
-				<div class="wsp-custom-field">
+				<div class="wsp-custom-field" data-price="<?php echo esc_attr( (string) $price ); ?>">
 					<label for="wsp-custom-<?php echo esc_attr( $key ); ?>">
 						<span class="wsp-custom-label"><?php echo esc_html( (string) $field['label'] ); ?></span>
 						<?php if ( $price > 0 ) : ?>
@@ -399,23 +399,43 @@ final class Product_Customizer {
 	/**
 	 * Add the customization fee to the line price.
 	 *
+	 * `woocommerce_before_calculate_totals` fires several times per request (and
+	 * again on every request that recalculates totals), while `set_price()` mutates
+	 * the shared product object. The guard therefore has to live for one request
+	 * only: a flag stored in the cart contents would survive in the WC session and
+	 * the line would silently fall back to the retail price on the next request.
+	 *
 	 * @param \WC_Cart $cart Cart.
 	 */
 	public static function apply_price( $cart ): void {
 		if ( ! $cart instanceof \WC_Cart ) {
 			return;
 		}
+		static $priced = array();
 		foreach ( $cart->get_cart() as $key => $item ) {
 			if ( empty( $item[ self::CART_KEY ]['price'] ) || empty( $item['data'] ) ) {
 				continue;
 			}
-			$product = $item['data'];
-			$base    = (float) $product->get_price( 'edit' );
-			if ( ! isset( $item['wsp_custom_applied'] ) ) {
-				$product->set_price( $base + (float) $item[ self::CART_KEY ]['price'] );
-				$cart->cart_contents[ $key ]['wsp_custom_applied'] = true;
-				$product->add_meta_data( '_wsp_custom_fee', (float) $item[ self::CART_KEY ]['price'], true );
+			$fee = (float) $item[ self::CART_KEY ]['price'];
+			if ( $fee <= 0 ) {
+				continue;
 			}
+			$product = $item['data'];
+
+			if ( isset( $priced[ $key ] ) ) {
+				// Same request, later recalculation: re-apply the known final price
+				// so a product object cloned in between does not lose the fee.
+				if ( abs( (float) $product->get_price( 'edit' ) - $priced[ $key ] ) > 0.0001 ) {
+					$product->set_price( $priced[ $key ] );
+				}
+				continue;
+			}
+
+			$base          = (float) $product->get_price( 'edit' );
+			$final         = $base + $fee;
+			$product->set_price( $final );
+			$product->add_meta_data( '_wsp_custom_fee', $fee, true );
+			$priced[ $key ] = $final;
 		}
 	}
 

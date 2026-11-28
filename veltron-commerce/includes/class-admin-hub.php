@@ -1612,15 +1612,15 @@ final class Admin_Hub {
 						'icon'  => 'dashicons-admin-customizer',
 					),
 					'wsp-preorder-eta'       => array(
-						'label' => __( 'Pre-Order & Delivery ETA', 'wsp-elementor-product' ),
+						'label' => __( 'Pre-Order & ETA', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-clock',
 					),
 					'wsp-wholesale'          => array(
-						'label' => __( 'Wholesale & B2B', 'wsp-elementor-product' ),
+						'label' => __( 'Wholesale Portal', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-building',
 					),
 					'wsp-order-tracking'     => array(
-						'label' => __( 'Order Tracking Timeline', 'wsp-elementor-product' ),
+						'label' => __( 'Order Tracking', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-location-alt',
 					),
 				),
@@ -1630,15 +1630,15 @@ final class Admin_Hub {
 				'icon'  => 'dashicons-performance',
 				'items' => array(
 					'wsp-funnel-analytics' => array(
-						'label' => __( 'Funnel & Stock Forecast', 'wsp-elementor-product' ),
+						'label' => __( 'Funnel Analytics', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-filter',
 					),
 					'wsp-asset-optimizer'  => array(
-						'label' => __( 'Asset Loader', 'wsp-elementor-product' ),
+						'label' => __( 'Asset Optimizer', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-performance',
 					),
 					'wsp-seo-feeds'        => array(
-						'label' => __( 'Structured Data & Feeds', 'wsp-elementor-product' ),
+						'label' => __( 'SEO & Merchant Feeds', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-google',
 					),
 				),

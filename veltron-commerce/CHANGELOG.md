@@ -4,6 +4,85 @@ All notable changes to **Veltron Commerce** are documented in this file.
 
 ---
 
+## [7.9.0] — 2026-11-28
+
+### Added — 20-Module Growth Suite, AI Sales Layer & Three Measured Insight Tools
+Ten new storefront modules and three analytics/performance tools, all reachable from a single
+**Veltron Commerce** hub menu. Every module is feature-flagged, off-critical-path, and stores its
+own config in a `wsp_*` option; nothing is enabled without an explicit admin save.
+
+**Experience (D1–D5)**
+- **Store Credit & Refund Wallet (`class-store-credit.php`)**: A real ledger table (`wsp_credit_ledger`)
+  with `adjust/credit/debit/balance/history`, HMAC-signed per-customer keys so balances cannot be
+  guessed, a checkout fee redemption capped by percentage of subtotal, automatic partial refund to
+  credit, and a My Account `wsp-credit` endpoint with a shortcode wallet.
+- **Product Customizer (`class-product-customizer.php`)**: Per-product/-category field builder
+  (text, textarea, select, checkbox, upload) with live price recalculation, cart/order line metadata,
+  and a JSON-backed admin builder. Fixed a price-guard defect: the fee guard now lives for one
+  request instead of being persisted into the WC session, where it silently reverted lines to retail
+  pricing on later requests.
+- **Pre-Order & Release Dates (`class-preorder-eta.php`)**: A `wc-wsp-preordered` status, release-date
+  product meta, hourly release cron, availability/button copy, quantity caps and an order e-mail note.
+- **Wholesale Portal (`class-wholesale.php`)**: A dedicated `wsp_wholesale` role, three configurable
+  tiers (min quantity + min order value), per-product wholesale prices that win over the tier
+  discount, cart-level validation, an application flow and an admin approval/creation screen.
+- **Order Tracking (`class-order-tracking.php`)**: Privacy-safe guest lookup (order number + billing
+  e-mail, or a signed order-key link), a real step timeline derived from order status and shipment
+  data, up to six parcels per order with carrier deep links (PostNL/DHL/UPS/FedEx/DPD/GLS), account
+  and transactional-email links.
+
+**Insights (E1–E3)**
+- **Funnel Analytics (`class-funnel-analytics.php`)**: First-party funnel
+  `product view → add to cart → checkout → order`, deduplicated by an anonymous visitor id, with
+  first-touch channel attribution (`utm_*`, `gclid`, `fbclid`, referrer), revenue/AOV per channel,
+  a 30-day trend, an abandonment rate, Do-Not-Track support and configurable retention pruning.
+- **Asset Optimizer (`class-asset-optimizer.php`)**: Deferred scripts (jQuery/WooCommerce/checkout
+  handles protected), emoji/embed/jQuery-Migrate removal, cart fragments limited to WooCommerce pages,
+  LCP image preload with `fetchpriority`, lazy iframes, resource hints and a *measured* loopback
+  report of scripts, styles, inline CSS, asset bytes and images lacking alt text.
+- **SEO & Feeds (`class-seo-feeds.php`)**: `Product`/`Offer`/`AggregateOffer`/`BreadcrumbList`/
+  `Organization`/`WebSite` JSON-LD that replaces WooCommerce's duplicate graph, visible breadcrumbs,
+  robots.txt rules, and Google Merchant (RSS + `g:`), Meta Commerce (CSV) and Bing (TSV) feeds
+  generated from live catalog data — variations exported as separate items, out-of-stock kept.
+
+**AI sales layer (A)**
+- **AI Hub & Sales Copilot**: A single AI settings screen with provider/model/key handling, usage
+  rollup, a connection test, and RFM-driven segments. Modules: AI semantic catalog search
+  (`[veltron_ai_search]`), shopping concierge (`[veltron_ai_concierge]`), live chat, copywriter, and
+  an RFM engine (`wsp_ai_rfm`) with win-back campaigns and COD risk scoring.
+
+**Growth automation (B)**
+- **Flow Builder** (`wsp_flows`, `wsp_flow_runs`, cron `wsp_flows_tick`) with condition/action/wait/end
+  nodes evaluated against real order and customer data.
+- **1-Click Upsell**, **Dynamic Pricing** (bulk, role, BOGO, cart, scheduled), **A/B Testing** with
+  deterministic `crc32` assignment and significance gating, and a **Webhook Hub** (outbound HMAC
+  `sha256=`, retries 60/300/1800 s, inbound token endpoint, 200-row log).
+
+**Storefront experience (C)**
+- **Header Builder**, **Stories** (12-slide CPT), **Quiz Finder** with lead capture, **Spin & Win**
+  (server-side weighted draw), **Size Guide** with ring/bracelet templates and unit conversion,
+  **Social Proof** (live viewers, low stock, bestsellers, shipping nudge) and a **Promo Bar** with
+  countdown shortcodes and a sticky mobile CTA.
+
+### Fixed
+- `Flow_Builder` now fires `wsp_flow_run_completed` on the fall-through completion path too, so
+  webhooks see every finished run.
+- `AI_RFM` now fires `wsp_rfm_segment_changed` when a customer actually moves segment between scoring
+  runs (previous segment kept for 45 days), instead of leaving the Webhook Hub subscription dead.
+- Removed duplicate `woocommerce_product_set_stock` / `woocommerce_variation_set_stock` listeners from
+  the AI concierge — `AI_Catalog` already registers them.
+- Product customizer price guard no longer survives in the cart session (see above).
+- Product customizer front-end now reads field prices from `data-price` instead of regex-parsing
+  formatted currency text, which broke for non-`€` locales and `,` decimal separators.
+
+### Uninstall
+- `uninstall.php` covers every new table (`wsp_credit_ledger`, `wsp_ai_rfm`, `wsp_events`,
+  `wsp_flow_runs`), all suite options, the `wsp_wholesale` role, prefix-based options
+  (`wsp_quiz_lead_*`, `wsp_spin_*`, `wsp_feed_cache_*`) and the new cron hooks (`wsp_flows_tick`,
+  `wsp_preorder_release`).
+
+---
+
 ## [7.8.7] — 2026-11-14
 
 ### Fixed — Strict Language-Only Popup Isolation (`de` -> German Only) & Natural-Case Countdown Typography

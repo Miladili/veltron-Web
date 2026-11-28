@@ -65,6 +65,7 @@ final class Store_Credit {
 		}
 		add_submenu_page(
 			Admin_Hub::MENU_SLUG,
+			/* translators: %s: store credit balance */
 			__( 'Store Credit Wallet', 'wsp-elementor-product' ),
 			__( 'Store Credit', 'wsp-elementor-product' ),
 			'manage_woocommerce',

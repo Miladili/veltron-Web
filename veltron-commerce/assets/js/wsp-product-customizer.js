@@ -31,24 +31,26 @@
 	function recalc() {
 		var total = 0;
 		Array.prototype.forEach.call(inputs, function (input) {
+			var field = input.closest('.wsp-custom-field');
+			var price = parseFloat((field && field.getAttribute('data-price')) || input.getAttribute('data-price') || '0');
+			if (isNaN(price) || price <= 0) {
+				return;
+			}
 			if (input.type === 'checkbox') {
 				if (input.checked) {
-					total += parseFloat(input.getAttribute('data-price') || '0');
+					total += price;
 				}
 				return;
 			}
-			if (!input.value) {
+			// A file field only costs something once a file is chosen.
+			if (input.type === 'file') {
+				if (input.files && input.files.length) {
+					total += price;
+				}
 				return;
 			}
-			// Text/select fields also carry a price on the wrapper's price span.
-			var field = input.closest('.wsp-custom-field');
-			var priceEl = field ? field.querySelector('.wsp-custom-price') : null;
-			if (priceEl) {
-				var match = priceEl.textContent.replace(/[^\d.,]/g, '').replace(',', '.');
-				var parsed = parseFloat(match);
-				if (!isNaN(parsed)) {
-					total += parsed;
-				}
+			if (input.value && input.value.trim() !== '') {
+				total += price;
 			}
 		});
 		if (totalEl) {

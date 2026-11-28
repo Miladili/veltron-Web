@@ -40,8 +40,6 @@ final class AI_Concierge {
 		add_action( 'wp_ajax_nopriv_' . self::AJAX_HANDOFF, array( __CLASS__, 'ajax_handoff' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 20 );
 		add_action( 'wp_footer', array( __CLASS__, 'maybe_render_floating' ), 60 );
-		add_action( 'woocommerce_product_set_stock', array( __NAMESPACE__ . '\\AI_Catalog', 'flush' ), 20 );
-		add_action( 'woocommerce_variation_set_stock', array( __NAMESPACE__ . '\\AI_Catalog', 'flush' ), 20 );
 	}
 
 	/**

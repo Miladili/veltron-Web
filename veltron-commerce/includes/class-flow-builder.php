@@ -513,6 +513,7 @@ final class Flow_Builder {
 			array( '%s', '%d', '%s', '%s' ),
 			array( '%d' )
 		);
+		do_action( 'wsp_flow_run_completed', $run_id, (string) ( $run['flow_id'] ?? '' ), $context );
 		return array( 'ok' => true, 'status' => 'completed', 'log' => $log );
 	}
 

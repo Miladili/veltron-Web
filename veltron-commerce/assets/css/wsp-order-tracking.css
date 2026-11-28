@@ -230,3 +230,8 @@ body > .wsp-track { margin: 40px auto; }
 	.wsp-track-form { flex-direction: column; align-items: stretch; }
 	.wsp-track-form button { width: 100%; }
 }
+
+.wsp-track-form input.is-invalid {
+	border-color: #d08a82;
+	box-shadow: 0 0 0 3px rgba(180, 69, 63, .13);
+}

@@ -368,9 +368,25 @@ final class AI_RFM {
 				'updated_at'     => gmdate( 'Y-m-d H:i:s' ),
 			);
 
-			$found = $existing[ $key ] ?? null;
+			$found    = $existing[ $key ] ?? null;
+			$previous = '';
+			if ( '' !== $payload['email'] ) {
+				$previous = (string) get_transient( 'wsp_rfm_prev_' . md5( (string) $payload['email'] ) );
+				set_transient( 'wsp_rfm_prev_' . md5( (string) $payload['email'] ), $seg, 45 * DAY_IN_SECONDS );
+			}
+
 			if ( $found ) {
 				$wpdb->update( $table, $payload, array( 'id' => (int) $found['id'] ), self::formats( $payload ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				if ( '' !== $previous && $previous !== $seg ) {
+					/**
+					 * Fires when a customer moves between RFM segments.
+					 *
+					 * @param string $email Customer e-mail.
+					 * @param string $old   Previous segment.
+					 * @param string $new   New segment.
+					 */
+					do_action( 'wsp_rfm_segment_changed', (string) $payload['email'], $previous, $seg );
+				}
 			} else {
 				$wpdb->insert( $table, $payload, self::formats( $payload ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			}

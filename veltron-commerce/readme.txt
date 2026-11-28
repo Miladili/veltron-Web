@@ -4,7 +4,7 @@ Tags: woocommerce, elementor, woodmart, wcboost, variation swatches, single prod
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 7.8.7
+Stable tag: 7.9.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,11 +31,19 @@ Complete open-source WooCommerce & Elementor commerce suite: Full Single Product
 
 == Installation ==
 
-1. Upload `veltron-commerce-7.8.7.zip` via **Plugins > Add New > Upload Plugin** in WordPress.
+1. Upload `veltron-commerce-7.9.0.zip` via **Plugins > Add New > Upload Plugin** in WordPress.
 2. Activate **Veltron Commerce** (`veltron-commerce.php`).
 3. Visit **Veltron Commerce -> Dashboard & Modules** (`admin.php?page=wsp-dashboard`) to inspect the **Environment & Dependency Advisor**, run the **Magic Setup Wizard**, or configure modules, shortcodes, and diagnostics.
 
 == Changelog ==
+
+= 7.9.0 =
+* **20-Module Growth Suite, AI Sales Layer & Measured Insight Tools (`includes/class-*.php`, `assets/`)**: Adds ten storefront modules — Store Credit wallet, Product Customizer, Pre-Order ETA, Wholesale Portal, Order Tracking, plus Header Builder, Stories, Quiz Finder, Spin & Win, Size Guide, Social Proof and Promo Bar — and three analytics tools: Funnel Analytics, Asset Optimizer and SEO & Merchant Feeds.
+  * **Experience**: `wsp_credit_ledger` wallet with HMAC customer keys and checkout redemption; a per-product customizer field builder with live price recalc and order meta; `wc-wsp-preordered` status with release cron; a `wsp_wholesale` role with three tiers and per-product prices; and a privacy-safe tracking page with carrier deep links (PostNL/DHL/UPS/FedEx/DPD/GLS).
+  * **Insights**: first-party funnel (`product_view → add_to_cart → checkout_start → order_placed`) deduplicated per anonymous visitor with first-touch channel attribution and revenue/AOV per source; conservative Core Web Vitals tuning with a *measured* loopback asset report; and `Product`/`Offer`/`BreadcrumbList` JSON-LD plus Google Merchant RSS, Meta CSV and Bing TSV feeds generated from live stock.
+  * **AI & automation**: AI Hub (search, concierge, live chat, copywriter, RFM) and the growth suite (Flow Builder, 1-Click Upsell, Dynamic Pricing, A/B Testing, Webhook Hub) with real events behind them.
+* **Fixes**: the product-customizer price guard no longer persists in the WC session (lines reverted to retail price on later requests); `wsp_flow_run_completed` now fires on the fall-through path; `wsp_rfm_segment_changed` now fires on real segment moves; duplicate stock-flush hooks removed; customizer prices read from `data-price` instead of formatted currency text.
+* **Uninstall** now removes every new table, option, role, prefixed transient and cron hook.
 
 = 7.8.7 =
 * **Strict Language-Only Targeting Isolation & Natural-Case Countdown Typography (`class-popup-studio.php`, `wsp-growth-engine.js`, `wsp-growth-engine.css`)**:
