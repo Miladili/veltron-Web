@@ -1,0 +1,64 @@
+/**
+ * Store credit — wallet card, checkout toggle, account table.
+ *
+ * @package WSP_Elementor_Product
+ */
+
+.wsp-wallet {
+	max-width: 380px;
+	border-radius: 16px;
+	border: 1px solid #e7e0d5;
+	background:
+		radial-gradient(circle at 92% 6%, rgba(173, 131, 72, .18), transparent 58%),
+		#fffdf9;
+	padding: 22px 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.wsp-wallet-kicker {
+	font-size: 10.5px;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: #6f6860;
+	font-weight: 600;
+}
+
+.wsp-wallet-amount {
+	font-size: 30px;
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -.02em;
+	color: #1f1d1b;
+}
+
+.wsp-wallet-note { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: #6f6860; }
+
+/* --------------------------------------------------------------- checkout */
+
+.wsp-credit-row th { font-weight: 600; }
+
+.wsp-credit-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.wsp-credit-toggle input { margin: 0; }
+
+/* ---------------------------------------------------------------- account */
+
+.wsp-credit-balance { font-size: 15px; }
+.wsp-credit-balance strong { font-size: 22px; color: #2f7d54; }
+
+.wsp-credit-table { font-size: 13px; }
+.wsp-credit-table th { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #6f6860; }
+.wsp-credit-table td { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------- admin table */
+
+.wsp-suite-table .wsp-credit-positive { color: #2f7d54; }
+.wsp-suite-table .wsp-credit-negative { color: #b4453f; }

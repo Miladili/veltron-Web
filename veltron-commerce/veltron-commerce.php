@@ -265,6 +265,11 @@ function wsp_bootstrap_plugin() {
 	require_once WSP_PLUGIN_DIR . 'includes/class-size-guide.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-social-proof.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-promo-bar.php';
+	require_once WSP_PLUGIN_DIR . 'includes/class-store-credit.php';
+	require_once WSP_PLUGIN_DIR . 'includes/class-product-customizer.php';
+	require_once WSP_PLUGIN_DIR . 'includes/class-preorder-eta.php';
+	require_once WSP_PLUGIN_DIR . 'includes/class-wholesale.php';
+	require_once WSP_PLUGIN_DIR . 'includes/class-order-tracking.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-ajax-handler.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-plugin.php';
 	require_once WSP_PLUGIN_DIR . 'includes/suites/aurashop/class-aurashop-module.php';
@@ -317,6 +322,11 @@ function wsp_bootstrap_plugin() {
 	\WSP_Elementor_Product\Size_Guide::init();
 	\WSP_Elementor_Product\Social_Proof::init();
 	\WSP_Elementor_Product\Promo_Bar::init();
+	\WSP_Elementor_Product\Store_Credit::init();
+	\WSP_Elementor_Product\Product_Customizer::init();
+	\WSP_Elementor_Product\Preorder_ETA::init();
+	\WSP_Elementor_Product\Wholesale::init();
+	\WSP_Elementor_Product\Order_Tracking::init();
 	\WSP_Elementor_Product\Plugin::instance();
 	\WSP_Elementor_Product\Suites\AuraShop_Module::init();
 
