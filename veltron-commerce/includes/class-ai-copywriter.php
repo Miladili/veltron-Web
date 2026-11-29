@@ -1046,10 +1046,76 @@ final class AI_Copywriter {
 		// 3. Refuse to pretend: if less than half the words were recognised the
 		//    result reads like nonsense, so keep the original.
 		$words = max( 1, (int) preg_match_all( '/\p{L}+/u', $text ) );
-		if ( $hit < max( 1, (int) ceil( $words * 0.5 ) ) ) {
-			return $text;
+		if ( $hit >= max( 1, (int) ceil( $words * 0.5 ) ) ) {
+			return $out;
 		}
 
+		// 4. The phrase table is a fast path, not the product.
+		//
+		// Until now this method simply returned the English text on a miss, which
+		// meant every sentence outside the 245 known phrases reached a German or
+		// Persian customer in English — the "translation does not work" report.
+		// The table exists to make the common cases instant and free; anything it
+		// cannot reach belongs to the engine.
+		$engine = self::translate_via_engine( $text, $target );
+		if ( '' !== $engine ) {
+			return $engine;
+		}
+
+		return $text;
+	}
+
+	/**
+	 * Translate arbitrary text with the site's engine.
+	 *
+	 * Separate from translate_text() so the phrase table stays testable without a
+	 * network call, and so callers that must not spend tokens (rendering a page
+	 * inside a loop) can use the table alone.
+	 *
+	 * @param string $text   Source text.
+	 * @param string $target Two-letter code.
+	 * @return string Empty when the engine is unavailable or produced nothing usable.
+	 */
+	public static function translate_via_engine( string $text, string $target ): string {
+		$text   = trim( $text );
+		$target = strtolower( substr( sanitize_key( $target ), 0, 2 ) );
+		if ( '' === $text || '' === $target || 'en' === $target ) {
+			return '';
+		}
+		if ( ! class_exists( __NAMESPACE__ . '\\AI_Core' ) ) {
+			return '';
+		}
+
+		$name = AI_Core::language_name( $target );
+		$res  = AI_Core::complete(
+			array(
+				'module'      => 'translate_text',
+				'system'      => 'You translate short shop strings. Reply with the translation only — no quotes, no notes, no language label. Keep order numbers, coupon codes, prices, product names and URLs exactly as they are. Preserve any leading or trailing punctuation.',
+				'prompt'      => "Translate into {$name}:\n\n{$text}",
+				'max_tokens'  => 500,
+				'temperature' => 0.1,
+				// Translations of the same phrase are stable, so caching is safe and
+				// keeps a chatty storefront from paying twice for the same sentence.
+				'cache_ttl'   => WEEK_IN_SECONDS,
+			)
+		);
+
+		$out = trim( (string) ( $res['text'] ?? '' ) );
+		if ( '' === $out ) {
+			return '';
+		}
+		// Reject an echo or a runaway answer. A model that could not translate
+		// tends to repeat the prompt or apologise at length; both are worse than
+		// the English source, which the caller still has.
+		if ( $out === $text ) {
+			return '';
+		}
+		if ( strlen( $out ) > strlen( $text ) * 4 + 120 ) {
+			return '';
+		}
+		if ( preg_match( '/^(sorry|i cannot|i can.t|as an ai)/i', $out ) ) {
+			return '';
+		}
 		return $out;
 	}
 
