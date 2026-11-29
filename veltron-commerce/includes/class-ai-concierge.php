@@ -296,6 +296,51 @@ final class AI_Concierge {
 	 *
 	 * @param array<string, mixed> $p Payload.
 	 */
+	/**
+	 * Render a fixed reply in the shopper's language.
+	 *
+	 * These are the concierge's own sentences — the handoff prompt, the order
+	 * question, the not-found line. They were hardcoded English while $lang was
+	 * computed one line above and then unused, so a German or Persian shopper got
+	 * English system messages even though the AI answered in their language.
+	 *
+	 * @param string $english Source sentence (already translated into the
+	 *                        admin's locale by __(), which is not the shopper's).
+	 * @param string $lang    Shopper language code.
+	 */
+	public static function say( string $english, string $lang ): string {
+		$lang = strtolower( substr( (string) $lang, 0, 2 ) );
+		if ( '' === $lang || 'en' === $lang ) {
+			return $english;
+		}
+		// Offline table first: instant, free, and exactly right for these short
+		// commodity sentences.
+		if ( class_exists( __NAMESPACE__ . '\\AI_Copywriter' ) ) {
+			$out = (string) AI_Copywriter::translate_text( $english, $lang );
+			if ( '' !== $out && $out !== $english ) {
+				return $out;
+			}
+		}
+		if ( ! class_exists( __NAMESPACE__ . '\\AI_Core' ) ) {
+			return $english;
+		}
+		$res = AI_Core::complete(
+			array(
+				'module'      => 'concierge_say',
+				'system'      => 'Translate this single shop-assistant sentence. Output the translation only, no quotes or notes. Keep order numbers, prices and placeholders exactly.',
+				'prompt'      => 'Translate into ' . AI_Core::language_name( $lang ) . ":\n\n" . $english,
+				'max_tokens'  => 180,
+				'temperature' => 0.2,
+				'cache_ttl'   => WEEK_IN_SECONDS,
+			)
+		);
+		$out = trim( (string) ( $res['text'] ?? '' ) );
+		if ( '' === $out || strlen( $out ) > strlen( $english ) * 4 + 80 ) {
+			return $english;
+		}
+		return $out;
+	}
+
 	public static function render_shell( array $p ): void {
 		$s   = $p['strings'];
 		$rtl = ! empty( $p['rtl'] );
@@ -568,7 +613,7 @@ final class AI_Concierge {
 				array(
 					'ok'       => true,
 					'mode'     => 'handoff',
-					'text'     => __( 'Sure — I will connect you with a real person.', 'wsp-elementor-product' ),
+					'text'     => self::say( __( 'Sure — I will connect you with a real person.', 'wsp-elementor-product' ), $lang ),
 					'products' => array(),
 					'intent'   => 'human',
 					'handoff'  => true,
@@ -585,7 +630,7 @@ final class AI_Concierge {
 					array(
 						'ok'       => true,
 						'mode'     => 'internal',
-						'text'     => __( 'Happy to help — please share your order number and the email used at checkout.', 'wsp-elementor-product' ),
+						'text'     => self::say( __( 'Happy to help — please share your order number and the email used at checkout.', 'wsp-elementor-product' ), $lang ),
 						'askOrder' => true,
 						'products' => array(),
 					)
@@ -597,18 +642,21 @@ final class AI_Concierge {
 					array(
 						'ok'       => true,
 						'mode'     => 'internal',
-						'text'     => __( 'I could not match that order number with the email. Please check both and try again.', 'wsp-elementor-product' ),
+						'text'     => self::say( __( 'I could not match that order number with the email. Please check both and try again.', 'wsp-elementor-product' ), $lang ),
 						'askOrder' => true,
 						'products' => array(),
 					)
 				);
 			}
-			$status_line = sprintf(
-				/* translators: 1: order number, 2: status, 3: total */
-				__( 'Order #%1$s is currently “%2$s”. Total: %3$s.', 'wsp-elementor-product' ),
-				$order['number'],
-				$order['status'],
-				$order['total']
+			$status_line = self::say(
+				sprintf(
+					/* translators: 1: order number, 2: status, 3: total */
+					__( 'Order #%1$s is currently “%2$s”. Total: %3$s.', 'wsp-elementor-product' ),
+					$order['number'],
+					$order['status'],
+					$order['total']
+				),
+				$lang
 			);
 			wp_send_json_success(
 				array(

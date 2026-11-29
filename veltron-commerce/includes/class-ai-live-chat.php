@@ -969,9 +969,12 @@ final class AI_Live_Chat {
 		$lang = (string) ( $session['lang'] ? $session['lang'] : wsp_detect_lang() );
 
 		$internal = static function () use ( $query, $cards, $lang ) {
-			$name = __( 'Hi!', 'wsp-elementor-product' );
+			// The fallback strings must be in the shopper's language too. $lang was
+			// already resolved above and then ignored here, so a Persian shopper
+			// with no AI engine got an English reply from the "multilingual" chat.
+			$name = self::localise( __( 'Hi!', 'wsp-elementor-product' ), $lang );
 			if ( empty( $cards ) ) {
-				return array( 'text' => __( 'Thanks for reaching out — could you tell me a bit more so I can help precisely?', 'wsp-elementor-product' ) );
+				return array( 'text' => self::localise( __( 'Thanks for reaching out — could you tell me a bit more so I can help precisely?', 'wsp-elementor-product' ), $lang ) );
 			}
 			$lines = array( $name );
 			foreach ( array_slice( $cards, 0, 3 ) as $c ) {
@@ -1275,6 +1278,29 @@ final class AI_Live_Chat {
 	/**
 	 * Floating bubble in the footer.
 	 */
+	/**
+	 * Localise a short fixed phrase for a shopper.
+	 *
+	 * Same two-layer approach as the concierge: the offline phrase table first
+	 * for commodity sentences, the engine for anything it cannot reach.
+	 *
+	 * @param string $text Source.
+	 * @param string $lang Language code.
+	 */
+	public static function localise( string $text, string $lang ): string {
+		$lang = strtolower( substr( (string) $lang, 0, 2 ) );
+		if ( '' === $lang || 'en' === $lang ) {
+			return $text;
+		}
+		if ( class_exists( __NAMESPACE__ . '\\AI_Copywriter' ) ) {
+			$out = (string) AI_Copywriter::translate_text( $text, $lang );
+			if ( '' !== $out && $out !== $text ) {
+				return $out;
+			}
+		}
+		return $text;
+	}
+
 	public static function render_floating_widget(): void {
 		if ( is_admin() || ! self::should_float() ) {
 			return;
