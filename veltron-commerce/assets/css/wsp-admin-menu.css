@@ -87,3 +87,54 @@
 /* RTL: the rail and padding use logical properties above, so only the tiny
  * letter-spacing needs relaxing for scripts that join letters. */
 body.rtl #adminmenu .wp-submenu li.wsp-menu-group > a { letter-spacing: 0; }
+
+/* ------------------------------------------------------------- touch / mobile
+ *
+ * Below 783px WordPress folds the admin menu into an icon rail that expands on
+ * tap. The group headings and the child indent rail were designed for the full
+ * 160px column and break in that state: headings ran onto two lines, the indent
+ * rail ate the space left for the label, and long child names wrapped to three
+ * lines inside a fly-out.
+ *
+ * These rules only apply while the menu is collapsed, so the desktop grouping
+ * is untouched.
+ */
+@media screen and (max-width: 782px) {
+	#adminmenu .wp-submenu li.wsp-menu-group > a {
+		margin-block-start: 6px;
+		padding-block: 5px 3px;
+		padding-inline: 10px 8px;
+		font-size: 9px;
+		letter-spacing: .06em;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* The indent rail is a luxury at 782px; the group heading already carries
+	 * the hierarchy, so drop it and let the label use the full width. */
+	#adminmenu .wp-submenu li.wsp-menu-child > a {
+		padding-inline-start: 10px;
+		font-size: 13px;
+		line-height: 1.35;
+		white-space: normal;
+	}
+
+	#adminmenu .wp-submenu li.wsp-menu-child > a::before {
+		content: none;
+	}
+}
+
+/* The fly-out that opens from the collapsed rail is 160px wide; a child whose
+ * label is a full sentence would wrap into a tall block. Two lines maximum,
+ * then ellipsis, so a row stays a row. */
+@media screen and (max-width: 782px) {
+	#adminmenu li.menu-top:hover .wp-submenu li.wsp-menu-child > a,
+	#adminmenu li.opensub .wp-submenu li.wsp-menu-child > a,
+	#adminmenu li.wp-has-current-submenu .wp-submenu li.wsp-menu-child > a {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+}

@@ -286,10 +286,8 @@ function wsp_bootstrap_plugin() {
 	require_once WSP_PLUGIN_DIR . 'includes/class-social-proof.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-promo-bar.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-store-credit.php';
-	require_once WSP_PLUGIN_DIR . 'includes/class-product-customizer.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-preorder-eta.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-wholesale.php';
-	require_once WSP_PLUGIN_DIR . 'includes/class-order-tracking.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-funnel-analytics.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-asset-optimizer.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-seo-feeds.php';
@@ -357,10 +355,8 @@ function wsp_bootstrap_plugin() {
 			\WSP_Elementor_Product\Social_Proof::init();
 			\WSP_Elementor_Product\Promo_Bar::init();
 			\WSP_Elementor_Product\Store_Credit::init();
-			\WSP_Elementor_Product\Product_Customizer::init();
 			\WSP_Elementor_Product\Preorder_ETA::init();
 			\WSP_Elementor_Product\Wholesale::init();
-			\WSP_Elementor_Product\Order_Tracking::init();
 			\WSP_Elementor_Product\Funnel_Analytics::init();
 			\WSP_Elementor_Product\Asset_Optimizer::init();
 			\WSP_Elementor_Product\SEO_Feeds::init();

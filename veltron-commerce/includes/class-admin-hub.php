@@ -920,11 +920,6 @@ final class Admin_Hub {
 				'desc'  => __( 'Top-ups, cashback, refund-to-credit and a checkout wallet checkbox.', 'wsp-elementor-product' ),
 				'page'  => 'wsp-store-credit',
 			),
-			'product_customizer' => array(
-				'title' => __( 'Product Customizer', 'wsp-elementor-product' ),
-				'desc'  => __( 'Engraving text, ribbon/package choice and file uploads synced to cart, order, invoice and emails.', 'wsp-elementor-product' ),
-				'page'  => 'wsp-product-customizer',
-			),
 			'preorder_eta' => array(
 				'title' => __( 'Pre-Order, Deposit & Delivery ETA', 'wsp-elementor-product' ),
 				'desc'  => __( 'Pre-order and deposit payments plus a cutoff-aware delivery estimator with holidays.', 'wsp-elementor-product' ),
@@ -934,11 +929,6 @@ final class Admin_Hub {
 				'title' => __( 'Wholesale & B2B Suite', 'wsp-elementor-product' ),
 				'desc'  => __( 'Role-based prices, fast bulk order table and quote-to-PDF.', 'wsp-elementor-product' ),
 				'page'  => 'wsp-wholesale',
-			),
-			'order_tracking' => array(
-				'title' => __( 'Public Order Tracking Timeline', 'wsp-elementor-product' ),
-				'desc'  => __( 'Order number + e-mail/phone lookup with carrier code links and a visual timeline.', 'wsp-elementor-product' ),
-				'page'  => 'wsp-order-tracking',
 			),
 			'funnel_analytics' => array(
 				'title' => __( 'Funnel Drop-off & Stock Forecast', 'wsp-elementor-product' ),
@@ -1601,10 +1591,6 @@ final class Admin_Hub {
 						'label' => __( 'Store Credit Wallet', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-money-alt',
 					),
-					'wsp-product-customizer' => array(
-						'label' => __( 'Product Customizer', 'wsp-elementor-product' ),
-						'icon'  => 'dashicons-admin-customizer',
-					),
 					'wsp-preorder-eta'       => array(
 						'label' => __( 'Pre-Order & ETA', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-clock',
@@ -1612,10 +1598,6 @@ final class Admin_Hub {
 					'wsp-wholesale'          => array(
 						'label' => __( 'Wholesale Portal', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-building',
-					),
-					'wsp-order-tracking'     => array(
-						'label' => __( 'Order Tracking', 'wsp-elementor-product' ),
-						'icon'  => 'dashicons-location-alt',
 					),
 				),
 			),
@@ -2184,10 +2166,8 @@ final class Admin_Hub {
 			'wsp-social-proof',
 			'wsp-promo-bar',
 			'wsp-store-credit',
-			'wsp-product-customizer',
 			'wsp-preorder-eta',
 			'wsp-wholesale',
-			'wsp-order-tracking',
 			'wsp-funnel-analytics',
 			'wsp-asset-optimizer',
 			'wsp-seo-feeds',

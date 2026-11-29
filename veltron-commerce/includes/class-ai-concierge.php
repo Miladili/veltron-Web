@@ -233,7 +233,9 @@ final class AI_Concierge {
 	 * @param array<string, mixed> $atts Shortcode attributes.
 	 */
 	public static function shortcode( $atts = array() ): string {
-		if ( ! self::is_enabled() || ! function_exists( 'wc_get_product' ) ) {
+		// Same reasoning as the launcher: an embedded concierge on a non-shop
+		// page should still answer delivery and order questions.
+		if ( ! self::is_enabled() ) {
 			return '';
 		}
 		self::enqueue();
@@ -417,7 +419,11 @@ final class AI_Concierge {
 	 * Render the floating launcher on every storefront page when enabled.
 	 */
 	public static function maybe_render_floating(): void {
-		if ( ! self::is_enabled() || ! function_exists( 'wc_get_product' ) ) {
+		// Deliberately NOT gated on WooCommerce. This is a chat button, and it
+		// belongs on every page the shop owns — the blog, the landing pages,
+		// the contact page. Product cards inside the conversation check for
+		// WooCommerce themselves and simply omit the carousel when it is absent.
+		if ( ! self::is_enabled() ) {
 			return;
 		}
 		$cfg = self::config();

@@ -540,10 +540,10 @@ final class Wholesale {
 			</div>
 
 			<div class="wsp-ws-facts">
-				<div class="wsp-ws-fact">
-					<span><?php esc_html_e( 'Your price level', 'wsp-elementor-product' ); ?></span>
-					<strong><?php echo esc_html( $discount > 0 ? $discount . '%' : '—' ); ?></strong>
-					<em><?php esc_html_e( 'applied everywhere in the shop', 'wsp-elementor-product' ); ?></em>
+				<div class="wsp-ws-fact is-lead">
+					<span><?php esc_html_e( 'Your tier', 'wsp-elementor-product' ); ?></span>
+					<strong><?php echo esc_html( $tier ? (string) ( $tier['label'] ?? '' ) : '—' ); ?></strong>
+					<em><?php echo esc_html( $discount > 0 ? sprintf( /* translators: %s: percent */ __( '%s%% off retail, everywhere in the shop', 'wsp-elementor-product' ), (string) $discount ) : __( 'No tier discount yet', 'wsp-elementor-product' ) ); ?></em>
 				</div>
 				<div class="wsp-ws-fact">
 					<span><?php esc_html_e( 'Minimum order', 'wsp-elementor-product' ); ?></span>
@@ -583,6 +583,24 @@ final class Wholesale {
 							esc_html( (string) $discount ),
 							esc_html( (string) ( $next['discount'] ?? 0 ) )
 						);
+						?>
+					</p>
+					<p class="wsp-ws-hint is-requirements">
+						<?php
+						$need = array();
+						if ( (int) ( $next['min_qty'] ?? 0 ) > 0 ) {
+							$need[] = sprintf( /* translators: %d: units */ __( '%d units per product', 'wsp-elementor-product' ), (int) $next['min_qty'] );
+						}
+						if ( (float) ( $next['min_total'] ?? 0 ) > 0 ) {
+							$need[] = sprintf( /* translators: %s: amount */ __( 'a %s order value', 'wsp-elementor-product' ), wp_strip_all_tags( wc_price( (float) $next['min_total'] ) ) );
+						}
+						if ( ! empty( $need ) ) {
+							printf(
+								/* translators: %s: comma separated requirements */
+								esc_html__( 'Requires %s.', 'wsp-elementor-product' ),
+								esc_html( implode( __( ' and ', 'wsp-elementor-product' ), $need ) )
+							);
+						}
 						?>
 					</p>
 				</div>

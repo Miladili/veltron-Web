@@ -235,6 +235,27 @@
 	gap: 3px;
 }
 
+/* The tier is the only fact a B2B buyer looks for first. Giving all four
+ * statistics identical weight meant the eye had nowhere to land — the panel
+ * read as a wall of equal boxes, which is the "vague" complaint. The lead fact
+ * gets the accent edge and the larger figure; the rest stay supporting. */
+.wsp-ws-fact.is-lead {
+	background: #1f1d1b;
+	color: #f7efe1;
+	border-inline-start: 3px solid var(--wsp-ws-accent, #ad8348);
+}
+
+.wsp-ws-fact.is-lead > span { color: rgba(247, 239, 225, .62); }
+.wsp-ws-fact.is-lead > strong { color: #fff; font-size: 21px; letter-spacing: -.01em; }
+.wsp-ws-fact.is-lead > em { color: rgba(247, 239, 225, .72); }
+
+.wsp-ws-hint.is-requirements {
+	margin-block-start: 6px;
+	padding-block-start: 8px;
+	border-block-start: 1px dashed rgba(31, 29, 27, .16);
+	font-size: 12.5px;
+}
+
 .wsp-ws-fact > span {
 	font-size: 10.5px;
 	font-weight: 600;

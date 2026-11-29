@@ -500,18 +500,27 @@
  * cheapest way to make search feel first-class on a store.
  * ========================================================================= */
 
+/* The trigger is pinned to the *top* edge and given a real width, because the
+ * previous version was a free-floating pill at a fixed 84px offset with nothing
+ * anchoring it. On a WoodMart header that is taller than 84px it landed on top
+ * of the nav; on a page with a short hero it hung in empty space; on a long page
+ * it looked orphaned near the footer. Anchoring to the block-start edge with a
+ * translucent rail behind it means it reads as part of the site chrome on every
+ * header, and a small offset keeps it clear of the theme's own bar. */
 .wsp-as-ov-trigger {
 	position: fixed;
-	inset-block-start: 84px;
-	inset-inline-end: 18px;
+	inset-block-start: 0;
+	inset-inline-end: 0;
 	z-index: 9000;
 	display: inline-flex;
 	align-items: center;
 	gap: 7px;
-	padding: 10px 14px;
-	border: 1px solid rgba(31, 29, 27, .12);
+	margin: 10px 12px;
+	padding: 9px 13px;
+	border: 1px solid rgba(31, 29, 27, .14);
 	border-radius: 999px;
-	background: rgba(255, 253, 249, .94);
+	background: rgba(255, 253, 249, .96);
+	-webkit-backdrop-filter: saturate(160%) blur(10px);
 	backdrop-filter: saturate(160%) blur(10px);
 	color: #2b2723;
 	font: inherit;
@@ -519,9 +528,13 @@
 	font-weight: 600;
 	line-height: 1;
 	cursor: pointer;
-	box-shadow: 0 14px 34px -18px rgba(20, 18, 16, .45);
+	box-shadow: 0 10px 26px -14px rgba(20, 18, 16, .42);
 	transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
 }
+
+/* Elementor and most premium headers ship an editor bar or a sticky row that
+ * would sit under the trigger. Nudge it down only while that bar is present. */
+.admin-bar .wsp-as-ov-trigger { margin-block-start: 42px; }
 
 .wsp-as-ov-trigger:hover {
 	transform: translateY(-1px);
@@ -611,14 +624,16 @@
 body.wsp-as-ov-open { overflow: hidden; }
 
 @media (max-width: 640px) {
+	/* One floating element per corner. The chat bubble owns the bottom-right,
+	 * so search stays at the top and keeps its label — a bare magnifier disc
+	 * with no word beside it is the least discoverable control on a phone. */
 	.wsp-as-ov-trigger {
-		inset-block-start: auto;
-		inset-block-end: 74px;
-		inset-inline-end: 14px;
-		padding: 11px;
-		border-radius: 50%;
+		margin: 8px 10px;
+		padding: 9px 12px;
+		border-radius: 999px;
+		font-size: 12px;
 	}
-	.wsp-as-ov-label { display: none; }
+	.wsp-as-ov-kbd { display: none; }
 	.wsp-as-ov-sheet { padding: 20px 14px 26px; max-height: 92vh; }
 }
 

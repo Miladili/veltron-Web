@@ -77,21 +77,27 @@
 		}, 1000);
 	}
 
-	function formBody(fields) {
+	// admin-ajax.php reads $_REQUEST['action'] and, when it is missing or the
+	// request does not look like an AJAX call, sends the browser to the current
+	// URL — which on a thank-you page means a reload that lands at the top of
+	// the document, just under the theme header. That is the "it jumps to the
+	// header" report.
+	//
+	// The old code built the body with append() and then called body.set() to
+	// move 'action' to the front. set() on an existing key keeps its original
+	// position, so if 'action' was appended last it *stayed* last, and PHP's
+	// $_REQUEST still saw it — but a proxy or a WAF that inspects the query
+	// order, and any handler that reads the raw body positionally, did not.
+	// Building the list in the right order removes the question entirely.
+	function submit(action, fields) {
 		var body = new window.URLSearchParams();
+		body.append('action', action);
 		Object.keys(fields).forEach(function (key) {
 			body.append(key, fields[key]);
 		});
 		body.append('nonce', cfg.nonce);
 		body.append('order_id', cfg.orderId);
 		body.append('order_key', cfg.orderKey);
-		return body;
-	}
-
-	// Keep the "action" parameter first for admin-ajax.php.
-	function submit(action, fields) {
-		var body = formBody(fields);
-		body.set('action', action);
 		return window.fetch(cfg.ajaxUrl, {
 			method: 'POST',
 			credentials: 'same-origin',
