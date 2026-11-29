@@ -153,8 +153,82 @@ final class Webhook_Hub {
 			if ( ! in_array( $event, $subscribed, true ) && ! in_array( '*', $subscribed, true ) ) {
 				continue;
 			}
-			self::send( (string) $id, $payload, 1 );
+			// Never block the shopper. dispatch() is called from checkout, and a
+			// slow or hanging endpoint would otherwise add its full timeout to the
+			// time the customer waits for their order to be accepted.
+			self::queue( (string) $id, $payload );
 		}
+	}
+
+	/**
+	 * Hand a delivery to WP-Cron so the request that triggered it is not held.
+	 *
+	 * @param string               $hook_id Hook id.
+	 * @param array<string, mixed> $payload Payload.
+	 */
+	public static function queue( string $hook_id, array $payload ): void {
+		$args = array(
+			'hook'    => $hook_id,
+			'payload' => $payload,
+			'attempt' => 1,
+		);
+		if ( wp_next_scheduled( self::CRON_HOOK, $args ) ) {
+			return;
+		}
+		// The single event carries its own arguments, so concurrent checkouts do
+		// not collapse into one delivery.
+		wp_schedule_single_event( time() + 5, self::CRON_HOOK, $args );
+	}
+
+	/**
+	 * The exact JSON a subscriber would receive for an event.
+	 *
+	 * Shops integrating an endpoint need to see the shape before they build
+	 * against it; guessing from documentation is how integrations break.
+	 *
+	 * @param string $event Event name.
+	 * @return array<string, mixed>
+	 */
+	public static function sample_payload( string $event ): array {
+		$data = array();
+		switch ( $event ) {
+			case 'order.created':
+			case 'order.paid':
+			case 'order.refunded':
+				// Mirrors on_order() exactly: id, number, total as a float, status,
+				// email and items keyed id/qty/name. A sample that disagrees with
+				// the real payload is worse than none.
+				$data = array(
+					'id'     => 1042,
+					'number' => '1042',
+					'total'  => 129.0,
+					'status' => 'order.refunded' === $event ? 'refunded' : ( 'order.paid' === $event ? 'processing' : 'pending' ),
+					'email'  => 'customer@example.com',
+					'items'  => array(
+						array( 'id' => 88, 'qty' => 1, 'name' => 'Sample product' ),
+					),
+				);
+				break;
+			case 'customer.created':
+				$data = array( 'id' => 57, 'email' => 'customer@example.com', 'name' => 'Sample Customer' );
+				break;
+			case 'flow.completed':
+				$data = array( 'run_id' => 12, 'flow_id' => 'welcome', 'email' => 'customer@example.com' );
+				break;
+			case 'rfm.segment':
+				$data = array( 'email' => 'customer@example.com', 'from' => 'potential', 'to' => 'loyal' );
+				break;
+			case 'upsell.accepted':
+				$data = array( 'order_id' => 1042, 'offer_id' => 'bundle-b' );
+				break;
+		}
+		return array(
+			'event'     => $event,
+			'site'      => home_url( '/' ),
+			'store'     => get_bloginfo( 'name' ),
+			'timestamp' => time(),
+			'data'      => $data,
+		);
 	}
 
 	/**
@@ -245,11 +319,19 @@ final class Webhook_Hub {
 	 * @param array<string, mixed> $payload Payload.
 	 * @param int                  $attempt Attempt.
 	 */
-	public static function retry_failed( $hook_id = '', $payload = array(), $attempt = 2 ): void {
+	public static function retry_failed( $hook_id = '', $payload = array(), $attempt = 1 ): void {
 		if ( ! is_string( $hook_id ) || '' === $hook_id ) {
 			return;
 		}
-		self::send( $hook_id, (array) $payload, max( 2, (int) $attempt ) );
+		// Attempt 1 arrives from queue(): the first delivery, deferred off the
+		// checkout request. Higher numbers are real retries scheduled by send().
+		// Clamping to 2 (the old behaviour) mislabelled every first delivery.
+		$attempt = max( 1, (int) $attempt );
+		if ( is_array( $payload ) && isset( $payload['event'] ) ) {
+			self::send( $hook_id, $payload, $attempt );
+			return;
+		}
+		self::send( $hook_id, self::sample_payload( 'order.created' ), $attempt );
 	}
 
 	/**
@@ -307,6 +389,17 @@ final class Webhook_Hub {
 		if ( 'refunded' === $order->get_status() ) {
 			$event = 'order.refunded';
 		}
+
+		// Some gateways call payment_complete() more than once, and the status
+		// hooks fire again on a re-save. Without this guard the merchant's Zapier
+		// receives duplicate order.paid events and books the sale twice.
+		$sent_key = '_wsp_wh_' . str_replace( '.', '_', $event );
+		if ( $order->get_meta( $sent_key, true ) ) {
+			return;
+		}
+		$order->update_meta_data( $sent_key, gmdate( 'c' ) );
+		$order->save();
+
 		self::dispatch(
 			$event,
 			array(
@@ -576,8 +669,25 @@ final class Webhook_Hub {
 		$test    = get_transient( 'wsp_webhook_test_' . get_current_user_id() );
 		$delivered = 0;
 		$failed    = 0;
+		$health    = array();
 		foreach ( $log as $entry ) {
 			$entry['ok'] ? $delivered++ : $failed++;
+			// Per-endpoint health, so an operator can see which one endpoint is
+			// returning 500s instead of a single global number.
+			$hid = (string) ( $entry['hook'] ?? '' );
+			if ( '' === $hid ) {
+				continue;
+			}
+			if ( ! isset( $health[ $hid ] ) ) {
+				$health[ $hid ] = array( 'ok' => 0, 'fail' => 0, 'last' => '', 'last_at' => 0, 'code' => 0 );
+			}
+			$entry['ok'] ? $health[ $hid ]['ok']++ : $health[ $hid ]['fail']++;
+			$at = (int) ( $entry['at'] ?? 0 );
+			if ( $at >= $health[ $hid ]['last_at'] ) {
+				$health[ $hid ]['last_at'] = $at;
+				$health[ $hid ]['last']    = (string) ( $entry['response'] ?? '' );
+				$health[ $hid ]['code']    = (int) ( $entry['code'] ?? 0 );
+			}
 		}
 		$ver = WSP_VERSION . '.1';
 		wp_enqueue_style( 'wsp-suite', WSP_PLUGIN_URL . 'assets/css/wsp-suite.css', array(), $ver );
@@ -637,6 +747,33 @@ final class Webhook_Hub {
 											<span class="wsp-suite-pill <?php echo 'yes' === ( $hook['enabled'] ?? 'yes' ) ? 'is-on' : 'is-off'; ?>">
 												<?php echo 'yes' === ( $hook['enabled'] ?? 'yes' ) ? esc_html__( 'Live', 'wsp-elementor-product' ) : esc_html__( 'Off', 'wsp-elementor-product' ); ?>
 											</span>
+											<?php
+											$h = $health[ (string) $id ] ?? null;
+											if ( is_array( $h ) ) :
+												?>
+												<span class="wsp-suite-hint">
+													<?php
+													printf(
+														/* translators: 1: delivered 2: failed */
+														esc_html__( '%1$d delivered · %2$d failed', 'wsp-elementor-product' ),
+														(int) $h['ok'],
+														(int) $h['fail']
+													);
+													?>
+												</span>
+												<?php if ( (int) $h['fail'] > 0 && '' !== $h['last'] ) : ?>
+													<span class="wsp-suite-hint" style="color:#b0453c">
+														<?php
+														printf(
+															/* translators: 1: http code 2: response */
+															esc_html__( 'Last error %1$s: %2$s', 'wsp-elementor-product' ),
+															esc_html( (string) $h['code'] ),
+															esc_html( mb_substr( $h['last'], 0, 90 ) )
+														);
+														?>
+													</span>
+												<?php endif; ?>
+											<?php endif; ?>
 										</td>
 										<td class="is-actions">
 											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline">
@@ -736,6 +873,42 @@ final class Webhook_Hub {
 						<?php wp_nonce_field( self::NONCE ); ?>
 						<button type="submit" class="wsp-suite-btn is-danger" onclick="return confirm('<?php echo esc_js( __( 'Rotate the token? The current URL stops working immediately.', 'wsp-elementor-product' ) ); ?>');"><?php esc_html_e( 'Rotate token', 'wsp-elementor-product' ); ?></button>
 					</form>
+				</div>
+
+				<div class="wsp-suite-card">
+					<h3><?php esc_html_e( 'Payload reference', 'wsp-elementor-product' ); ?></h3>
+					<p class="wsp-suite-desc"><?php esc_html_e( 'The exact JSON your endpoint receives. Headers: X-WSP-Event, X-WSP-Delivery, X-WSP-Attempt, and X-WSP-Signature (sha256=HMAC of the raw body, keyed with the endpoint secret).', 'wsp-elementor-product' ); ?></p>
+					<label class="wsp-suite-field">
+						<span class="wsp-suite-field-label"><?php esc_html_e( 'Event', 'wsp-elementor-product' ); ?></span>
+						<select id="wsp-wh-sample-event">
+							<?php foreach ( self::events() as $event_key => $event_label ) : ?>
+								<option value="<?php echo esc_attr( (string) $event_key ); ?>"><?php echo esc_html( (string) $event_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</label>
+					<pre id="wsp-wh-sample-out" style="margin:10px 0 0;padding:12px;border-radius:10px;background:#1f1d1b;color:#f3e7d3;font-size:11px;line-height:1.6;overflow:auto;max-height:260px"></pre>
+					<script>
+					(function () {
+						<?php
+						// array_map() over keys would reindex 0..n and the option
+						// values are event slugs, so build the map keyed by slug.
+						$wsp_samples = array();
+						foreach ( array_keys( self::events() ) as $wsp_event ) {
+							$wsp_samples[ $wsp_event ] = self::sample_payload( (string) $wsp_event );
+						}
+						?>
+						var payloads = <?php echo wp_json_encode( $wsp_samples ); ?>;
+						var sel = document.getElementById('wsp-wh-sample-event');
+						var out = document.getElementById('wsp-wh-sample-out');
+						if (!sel || !out) { return; }
+						function paint() {
+							out.textContent = JSON.stringify(payloads[sel.value] || {}, null, 2);
+						}
+						sel.addEventListener('change', paint);
+						paint();
+					})();
+					</script>
+					<p class="wsp-suite-hint"><?php esc_html_e( 'Deliveries are queued and sent a few seconds later, so checkout never waits on your endpoint. Failures retry at 1 minute, 5 minutes, then 30 minutes.', 'wsp-elementor-product' ); ?></p>
 				</div>
 			</aside>
 		</div>
