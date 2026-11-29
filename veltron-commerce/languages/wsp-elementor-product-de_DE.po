@@ -26547,3 +26547,6 @@ msgstr ""
 "Funktioniert neben Headern von Woodmart, Astra, Storefront, Blocksy und dem "
 "Elementor Pro Theme Builder. Es umschließt oder ersetzt Ihr Header-Markup "
 "nie — es fügt nur Klassen und Geschwisterleisten hinzu."
+
+msgid "Please enter your e-mail so we can reply."
+msgstr "Bitte geben Sie Ihre E-Mail an, damit wir antworten können."

@@ -25214,3 +25214,6 @@ msgid ""
 " builder headers. It never wraps or replaces your header markup — it only "
 "adds classes and sibling bars."
 msgstr ""
+
+msgid "Please enter your e-mail so we can reply."
+msgstr ""

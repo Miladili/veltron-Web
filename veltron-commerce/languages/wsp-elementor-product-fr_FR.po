@@ -26512,3 +26512,6 @@ msgstr ""
 "Fonctionne avec les en-têtes Woodmart, Astra, Storefront, Blocksy et le "
 "constructeur de thème Elementor Pro. Il n'enveloppe ni ne remplace jamais "
 "votre balisage — il ajoute seulement des classes et des barres sœurs."
+
+msgid "Please enter your e-mail so we can reply."
+msgstr "Saisissez votre e-mail pour que nous puissions répondre."
