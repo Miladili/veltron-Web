@@ -323,6 +323,103 @@ final class Flow_Builder {
 	 * ------------------------------------------------------------------ */
 
 	/**
+	 * Best-known language for a customer.
+	 *
+	 * Order meta first (the language they actually checked out in), then their
+	 * profile, then the current request. Never guesses from the shop locale:
+	 * a German storefront still e-mails a Persian customer in Persian.
+	 *
+	 * @param string $email    Customer email.
+	 * @param int    $order_id Optional order.
+	 */
+	public static function customer_lang( string $email, int $order_id = 0 ): string {
+		if ( $order_id > 0 && function_exists( 'wc_get_order' ) ) {
+			$order = wc_get_order( $order_id );
+			if ( $order ) {
+				foreach ( array( '_wsp_lang', 'wpml_language', 'polylang_language' ) as $meta_key ) {
+					$value = (string) $order->get_meta( $meta_key, true );
+					if ( '' !== $value ) {
+						return strtolower( substr( $value, 0, 2 ) );
+					}
+				}
+			}
+		}
+		if ( '' !== $email ) {
+			$user = get_user_by( 'email', $email );
+			if ( $user ) {
+				foreach ( array( 'wsp_lang', 'locale' ) as $meta_key ) {
+					$value = (string) get_user_meta( (int) $user->ID, $meta_key, true );
+					if ( '' !== $value ) {
+						return strtolower( substr( $value, 0, 2 ) );
+					}
+				}
+			}
+		}
+		return function_exists( __NAMESPACE__ . '\\wsp_detect_lang' ) ? wsp_detect_lang() : 'en';
+	}
+
+	/**
+	 * Translate a flow message into the customer's language.
+	 *
+	 * Two layers: the offline phrase table first, because it is instant, free
+	 * and exact for the commodity sentences these flows are made of; then the
+	 * AI engine for anything it could not reach. A translation that comes back
+	 * empty or absurdly long is discarded — a run must never send a broken
+	 * sentence to a paying customer.
+	 *
+	 * @param string $text   Text with placeholders already merged.
+	 * @param string $target Language code.
+	 */
+	public static function localise( string $text, string $target ): string {
+		$text = trim( $text );
+		if ( '' === $text || '' === $target ) {
+			return $text;
+		}
+
+		static $cache = array();
+		$key = md5( $target . '|' . $text );
+		if ( isset( $cache[ $key ] ) ) {
+			return $cache[ $key ];
+		}
+
+		$offline = '';
+		if ( class_exists( __NAMESPACE__ . '\\AI_Copywriter' ) ) {
+			$offline = (string) AI_Copywriter::translate_text( $text, $target );
+		}
+		if ( '' !== $offline && $offline !== $text ) {
+			$cache[ $key ] = $offline;
+			return $offline;
+		}
+
+		if ( ! class_exists( __NAMESPACE__ . '\\AI_Core' ) ) {
+			$cache[ $key ] = $text;
+			return $text;
+		}
+
+		$into = AI_Core::language_name( $target );
+		$res  = AI_Core::complete(
+			array(
+				'module'      => 'flow_translate',
+				'system'      => 'You translate transactional e-mails for an online shop. Output the translation only. Keep line breaks, the tone, and every number, price, coupon code, order reference, product name and URL exactly as given.',
+				'prompt'      => "Translate this shop e-mail into {$into}:\n\n{$text}",
+				'max_tokens'  => 900,
+				'temperature' => 0.2,
+				'cache_ttl'   => WEEK_IN_SECONDS,
+			)
+		);
+
+		$out = trim( (string) ( $res['text'] ?? '' ) );
+		// Reject a non-answer: empty, or a model that echoed far more than it
+		// was given.
+		if ( '' === $out || strlen( $out ) > strlen( $text ) * 4 + 120 ) {
+			$out = $text;
+		}
+
+		$cache[ $key ] = $out;
+		return $out;
+	}
+
+	/**
 	 * Convert a duration into seconds.
 	 *
 	 * @param int    $amount Amount.
@@ -378,7 +475,14 @@ final class Flow_Builder {
 			),
 			array( '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s' )
 		);
-		return (int) $wpdb->insert_id;
+		$run_id = (int) $wpdb->insert_id;
+		if ( $run_id > 0 ) {
+			// A flow whose first action is an e-mail must arrive now, not at the
+			// next hourly tick. advance() stops on its own at the first wait node,
+			// so this cannot fast-forward a delayed sequence.
+			self::advance( $run_id );
+		}
+		return $run_id;
 	}
 
 	/**
@@ -410,6 +514,12 @@ final class Flow_Builder {
 		$run   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . $table . ' WHERE id = %d', $run_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		if ( ! $run ) {
 			return array( 'ok' => false, 'reason' => 'run_not_found' );
+		}
+		// advance() is called from cron, from start_run() and from the admin test
+		// button. Without this guard a finished run can be walked a second time,
+		// and a flow that sends an e-mail would send it twice.
+		if ( in_array( (string) $run['status'], array( 'completed', 'ended', 'stopped', 'failed' ), true ) ) {
+			return array( 'ok' => false, 'reason' => 'already_' . (string) $run['status'] );
 		}
 		$flow = self::flow( (string) $run['flow_id'] );
 		if ( ! $flow ) {
@@ -654,14 +764,38 @@ final class Flow_Builder {
 				}
 				$subject = strtr( (string) ( $node['subject'] ?? '' ), $merge );
 				$body    = strtr( (string) ( $node['body'] ?? '' ), $merge );
+
+				// Write to the customer in the language they shop in, not the
+				// language the shop was configured in. Placeholders are already
+				// substituted so a coupon code or product name is never mangled.
+				$target = (string) ( $context['lang'] ?? '' );
+				if ( '' !== $target && strtolower( substr( $target, 0, 2 ) ) !== 'en' ) {
+					$subject = self::localise( $subject, $target );
+					$body    = self::localise( $body, $target );
+				}
 				if ( '' === trim( $subject ) ) {
 					$subject = sprintf( /* translators: %s: store name */ __( 'A message from %s', 'wsp-elementor-product' ), get_bloginfo( 'name' ) );
 				}
 				$html = '<div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;background:#faf6ef;border-radius:16px;overflow:hidden">' .
 					'<div style="background:#1f1d1b;color:#f3e7d3;padding:24px 30px;font-size:18px">' . esc_html( get_bloginfo( 'name' ) ) . '</div>' .
 					'<div style="padding:28px;color:#1f1d1b;font-size:15px;line-height:1.7">' . wpautop( esc_html( $body ) ) . '</div></div>';
-				$sent = wp_mail( $email, $subject, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
-				return array( 'ok' => (bool) $sent, 'type' => $type, 'coupon' => $coupon, 'email' => $email );
+				// A single switch to stop outbound mail — useful on staging, and the
+				// only safe way to test a flow without spamming real customers.
+				$allow = (bool) apply_filters( 'wsp_flow_allow_delivery', true, $email, $node, $context );
+				$sent  = $allow
+					? wp_mail( $email, $subject, $html, array( 'Content-Type: text/html; charset=UTF-8' ) )
+					: true;
+				if ( ! $sent || ! $allow ) {
+					// Log the reason so the runs table can say why nothing arrived.
+					do_action( 'wsp_flow_mail_result', $sent, $allow, $email, $subject, $context );
+				}
+				return array(
+					'ok'         => (bool) $sent,
+					'suppressed' => ! $allow,
+					'type'       => $type,
+					'coupon'     => $coupon,
+					'email'      => $email,
+				);
 
 			case 'add_tag':
 				$tag  = sanitize_key( (string) ( $node['tag'] ?? 'flow' ) );
@@ -748,7 +882,7 @@ final class Flow_Builder {
 		foreach ( self::flows() as $id => $flow ) {
 			foreach ( (array) ( $flow['nodes'] ?? array() ) as $node ) {
 				if ( 'trigger' === ( $node['type'] ?? '' ) && 'cart_abandoned' === ( $node['event'] ?? '' ) ) {
-					self::start_run( (string) $id, array( 'email' => $email, 'name' => $name, 'source' => 'cart' ) );
+					self::start_run( (string) $id, array( 'email' => $email, 'name' => $name, 'source' => 'cart', 'lang' => self::customer_lang( $email ) ) );
 					break;
 				}
 			}
@@ -772,6 +906,7 @@ final class Flow_Builder {
 			'user_id'  => (int) $order->get_customer_id(),
 			'total'    => (float) $order->get_total(),
 			'status'   => (string) $order->get_status(),
+			'lang'     => self::customer_lang( (string) $order->get_billing_email(), (int) $order_id ),
 		);
 		foreach ( self::flows() as $id => $flow ) {
 			foreach ( (array) ( $flow['nodes'] ?? array() ) as $node ) {
@@ -802,6 +937,7 @@ final class Flow_Builder {
 			'user_id'  => (int) $order->get_customer_id(),
 			'total'    => (float) $order->get_total(),
 			'status'   => (string) $order->get_status(),
+			'lang'     => self::customer_lang( (string) $order->get_billing_email(), (int) $order_id ),
 		);
 		foreach ( self::flows() as $id => $flow ) {
 			foreach ( (array) ( $flow['nodes'] ?? array() ) as $node ) {
@@ -830,6 +966,36 @@ final class Flow_Builder {
 		$flows = self::flows();
 		$out   = array();
 		foreach ( (array) $rows as $row ) {
+			$ctx  = json_decode( (string) ( $row['context'] ?? '' ), true );
+			$ctx  = is_array( $ctx ) ? $ctx : array();
+			$last = isset( $ctx['last_action'] ) && is_array( $ctx['last_action'] ) ? $ctx['last_action'] : array();
+
+			// What actually happened, in one readable line. "completed" alone is
+			// not proof of anything — the owner needs to see that the e-mail left
+			// or the coupon exists.
+			$did = '';
+			if ( ! empty( $last ) ) {
+				$kind = (string) ( $last['type'] ?? '' );
+				$ok   = ! empty( $last['ok'] );
+				if ( ! empty( $last['suppressed'] ) ) {
+					$did = __( 'Delivery suppressed by filter', 'wsp-elementor-product' );
+				} elseif ( ! $ok ) {
+					$did = sprintf( /* translators: %s: reason code */ __( 'Blocked: %s', 'wsp-elementor-product' ), (string) ( $last['reason'] ?? 'unknown' ) );
+				} elseif ( 'send_email' === $kind ) {
+					$did = sprintf( /* translators: %s: email */ __( 'E-mail sent to %s', 'wsp-elementor-product' ), (string) ( $last['email'] ?? '' ) );
+				} elseif ( 'create_coupon' === $kind ) {
+					$did = sprintf( /* translators: %s: coupon */ __( 'Coupon %s created', 'wsp-elementor-product' ), (string) ( $last['coupon'] ?? '' ) );
+				} elseif ( 'add_credit' === $kind ) {
+					$did = sprintf( /* translators: %s: amount */ __( 'Credit added: %s', 'wsp-elementor-product' ), (string) ( $last['amount'] ?? '' ) );
+				} elseif ( 'add_tag' === $kind ) {
+					$did = sprintf( /* translators: %s: tag */ __( 'Tag applied: %s', 'wsp-elementor-product' ), (string) ( $last['tag'] ?? '' ) );
+				} elseif ( 'add_points' === $kind ) {
+					$did = sprintf( /* translators: %s: points */ __( 'Points added: %s', 'wsp-elementor-product' ), (string) ( $last['points'] ?? '' ) );
+				} else {
+					$did = ucfirst( str_replace( '_', ' ', $kind ) );
+				}
+			}
+
 			$out[] = array(
 				'id'     => (int) $row['id'],
 				'flow'   => (string) ( $flows[ $row['flow_id'] ]['name'] ?? $row['flow_id'] ),
@@ -837,6 +1003,9 @@ final class Flow_Builder {
 				'status' => (string) $row['status'],
 				'node'   => (int) $row['node_index'],
 				'when'   => (string) $row['updated_at'],
+				'did'    => $did,
+				'lang'   => (string) ( $ctx['lang'] ?? '' ),
+				'next'   => 'waiting' === (string) $row['status'] ? (string) ( $row['run_at'] ?? '' ) : '',
 			);
 		}
 		return $out;
@@ -942,11 +1111,9 @@ final class Flow_Builder {
 					'email' => $email,
 					'name'  => '',
 					'manual' => 1,
+					'lang'   => self::customer_lang( $email ),
 				)
 			);
-			if ( $run_id > 0 ) {
-				self::advance( $run_id );
-			}
 		}
 		Suite_Util::redirect( self::MENU_SLUG . '&flow=' . rawurlencode( $id ) . '&ran=1' );
 	}
@@ -1189,7 +1356,18 @@ final class Flow_Builder {
 									<tr>
 										<td>
 											<strong><?php echo esc_html( $run['flow'] ); ?></strong>
-											<span class="wsp-suite-hint"><?php echo esc_html( $run['email'] ); ?></span>
+											<span class="wsp-suite-hint">
+												<?php echo esc_html( $run['email'] ); ?>
+												<?php if ( '' !== $run['lang'] ) : ?>
+													· <?php echo esc_html( strtoupper( $run['lang'] ) ); ?>
+												<?php endif; ?>
+											</span>
+											<?php if ( '' !== $run['did'] ) : ?>
+												<span class="wsp-suite-hint wsp-run-did"><?php echo esc_html( $run['did'] ); ?></span>
+											<?php endif; ?>
+											<?php if ( '' !== $run['next'] ) : ?>
+												<span class="wsp-suite-hint"><?php printf( esc_html__( 'Resumes %s UTC', 'wsp-elementor-product' ), esc_html( $run['next'] ) ); ?></span>
+											<?php endif; ?>
 										</td>
 										<td class="is-num">
 											<span class="wsp-suite-pill <?php echo in_array( $run['status'], array( 'completed' ), true ) ? 'is-on' : ( 'waiting' === $run['status'] ? 'is-info' : ( 'failed' === $run['status'] ? 'is-danger' : 'is-off' ) ); ?>">
@@ -1205,11 +1383,46 @@ final class Flow_Builder {
 				<div class="wsp-suite-card">
 					<h3><?php esc_html_e( 'How the engine works', 'wsp-elementor-product' ); ?></h3>
 					<ul class="wsp-suite-hint" style="padding-inline-start:16px">
-						<li><?php esc_html_e( 'Triggers fire from real WooCommerce hooks and the abandoned-cart scanner.', 'wsp-elementor-product' ); ?></li>
-						<li><?php esc_html_e( 'Waits are stored in the database and resumed by WP-Cron every hour.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'A trigger starts a run and executes it immediately, up to the first wait.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Only waits sit in the database; WP-Cron resumes them.', 'wsp-elementor-product' ); ?></li>
 						<li><?php esc_html_e( 'Conditions read live order totals, lifetime spend, coupons and tags.', 'wsp-elementor-product' ); ?></li>
-						<li><?php esc_html_e( 'Actions send real emails, mint real coupons and can call your webhooks.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Actions send real e-mails, mint real coupons and call your webhooks.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Messages are translated into the language the customer shopped in.', 'wsp-elementor-product' ); ?></li>
 					</ul>
+					<?php
+					$cron_ok  = (bool) wp_next_scheduled( self::CRON_HOOK );
+					$delivery = (bool) apply_filters( 'wsp_flow_allow_delivery', true );
+					?>
+					<ul class="wsp-suite-hint" style="padding-inline-start:16px;margin-block-start:10px">
+						<li>
+							<?php
+							echo esc_html(
+								$cron_ok
+									? __( 'Scheduler: running.', 'wsp-elementor-product' )
+									: __( 'Scheduler: not scheduled — nothing will resume after a wait.', 'wsp-elementor-product' )
+							);
+							?>
+						</li>
+						<li>
+							<?php
+							echo esc_html(
+								$delivery
+									? __( 'Delivery: enabled.', 'wsp-elementor-product' )
+									: __( 'Delivery: disabled by a filter, so e-mails are suppressed while runs still record.', 'wsp-elementor-product' )
+							);
+							?>
+						</li>
+						<li>
+							<?php
+							printf(
+								/* translators: %s: next tick time or none */
+								esc_html__( 'Next tick: %s', 'wsp-elementor-product' ),
+								esc_html( (string) ( wp_next_scheduled( self::CRON_HOOK ) ? gmdate( 'Y-m-d H:i', (int) wp_next_scheduled( self::CRON_HOOK ) ) . ' UTC' : '—' ) )
+							);
+							?>
+						</li>
+					</ul>
+					<p class="wsp-suite-hint"><?php esc_html_e( 'Use “Run now” on a flow to test it against a real address and watch the outcome appear above.', 'wsp-elementor-product' ); ?></p>
 				</div>
 			</aside>
 		</div>
