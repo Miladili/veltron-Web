@@ -161,3 +161,173 @@
 @media (max-width: 782px) {
 	#wsp-ws-tiers .wsp-ws-tier { grid-template-columns: 1fr 1fr; }
 }
+
+/* ============================================================================
+ * My Account — wholesale portal
+ *
+ * Three questions, answered on one screen: what tier am I, what does it mean
+ * in money, how close am I to the next one. Logical properties throughout so
+ * the panel mirrors correctly in Persian and Arabic.
+ * ========================================================================= */
+
+.wsp-ws-panel {
+	margin: 0 0 26px;
+	padding: 22px;
+	border: 1px solid rgba(31, 29, 27, .11);
+	border-radius: 16px;
+	background: #fff;
+}
+
+.wsp-ws-panel.is-plain { background: #fbf9f5; }
+
+.wsp-ws-panel-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 14px;
+	flex-wrap: wrap;
+	margin-block-end: 18px;
+}
+
+.wsp-ws-kicker {
+	display: block;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .13em;
+	text-transform: uppercase;
+	color: #8a8278;
+	margin-block-end: 4px;
+}
+
+.wsp-ws-panel-head h2 {
+	margin: 0;
+	font-size: 21px;
+	line-height: 1.2;
+	color: #1f1d1b;
+}
+
+.wsp-ws-badge {
+	flex: 0 0 auto;
+	padding: 7px 13px;
+	border-radius: 999px;
+	background: linear-gradient(140deg, #35312b, #1f1d1b);
+	color: #f7efe1;
+	font-size: 12px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.wsp-ws-facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 1px;
+	background: rgba(31, 29, 27, .09);
+	border: 1px solid rgba(31, 29, 27, .09);
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.wsp-ws-fact {
+	padding: 13px 15px;
+	background: #fffdf9;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.wsp-ws-fact > span {
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: .04em;
+	color: #8a8278;
+}
+
+.wsp-ws-fact > strong {
+	font-size: 19px;
+	font-weight: 700;
+	color: #1f1d1b;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+
+.wsp-ws-fact > em {
+	font-style: normal;
+	font-size: 11px;
+	color: #6f6860;
+	line-height: 1.45;
+}
+
+/* --------------------------------------------------------------- progress */
+
+.wsp-ws-progress { margin-block-start: 18px; }
+
+.wsp-ws-progress-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-block-end: 7px;
+}
+
+.wsp-ws-progress-head strong { font-size: 13px; color: #1f1d1b; }
+.wsp-ws-progress-head em { font-style: normal; font-size: 11.5px; color: #6f6860; }
+
+.wsp-ws-bar {
+	height: 8px;
+	border-radius: 999px;
+	background: #ece5d9;
+	overflow: hidden;
+}
+
+.wsp-ws-bar i {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #b8924f, #d8b877);
+	transition: width .5s cubic-bezier(.22, .7, .28, 1);
+}
+
+.wsp-ws-hint {
+	margin: 7px 0 0;
+	font-size: 11.5px;
+	line-height: 1.55;
+	color: #6f6860;
+}
+
+/* ---------------------------------------------------------------- actions */
+
+.wsp-ws-panel-actions { margin-block-start: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+.wsp-ws-cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 18px;
+	border: 0;
+	border-radius: 10px;
+	background: linear-gradient(140deg, #35312b, #1f1d1b);
+	color: #f7efe1;
+	font: inherit;
+	font-size: 12.5px;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform .15s ease, filter .15s ease;
+}
+
+.wsp-ws-cta:hover { transform: translateY(-1px); filter: brightness(1.1); color: #fff; }
+
+.wsp-ws-portal-list { margin-block-start: 16px; }
+.wsp-ws-portal-list[hidden] { display: none; }
+
+@media (max-width: 620px) {
+	.wsp-ws-panel { padding: 17px; }
+	.wsp-ws-panel-head h2 { font-size: 18px; }
+	.wsp-ws-fact > strong { font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wsp-ws-bar i,
+	.wsp-ws-cta { transition: none; }
+}

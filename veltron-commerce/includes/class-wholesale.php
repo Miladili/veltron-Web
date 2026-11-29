@@ -48,6 +48,7 @@ final class Wholesale {
 
 		add_action( 'init', array( __CLASS__, 'maybe_register_form' ), 12 );
 		add_filter( 'woocommerce_before_calculate_totals', array( __CLASS__, 'apply_tier_pricing' ), 25 );
+		add_filter( 'woocommerce_get_price_html', array( __CLASS__, 'filter_catalogue_price' ), 29, 2 );
 		add_filter( 'woocommerce_get_price_html', array( __CLASS__, 'price_suffix' ), 30, 2 );
 		add_action( 'woocommerce_checkout_process', array( __CLASS__, 'validate_minimums' ) );
 		add_action( 'woocommerce_before_cart', array( __CLASS__, 'minimum_notice' ), 6 );
@@ -55,6 +56,7 @@ final class Wholesale {
 		add_filter( 'woocommerce_cart_item_quantity', array( __CLASS__, 'min_qty_input' ), 20, 2 );
 		add_filter( 'woocommerce_package_rates', array( __CLASS__, 'remove_free_shipping' ), 30, 2 );
 		add_action( 'woocommerce_thankyou', array( __CLASS__, 'wholesale_note' ), 5, 1 );
+		add_action( 'woocommerce_account_dashboard', array( __CLASS__, 'account_panel' ), 12 );
 	}
 
 	/**
@@ -199,10 +201,65 @@ final class Wholesale {
 	 */
 	public static function price_suffix( $html, $product ) {
 		$cfg = self::config();
-		if ( 'yes' !== (string) $cfg['excl_tax'] || ! self::is_wholesale() || ! $product instanceof \WC_Product ) {
+		if ( ! self::is_wholesale() || ! $product instanceof \WC_Product ) {
+			return $html;
+		}
+
+		// The price itself is already replaced by filter_catalogue_price() at
+		// priority 29. Repeating it here too would print the tier price twice.
+		if ( 'yes' !== (string) $cfg['excl_tax'] ) {
 			return $html;
 		}
 		return $html . ' <small class="wsp-ws-net">' . esc_html( (string) $cfg['net_label'] ) . '</small>';
+	}
+
+	/**
+	 * Replace the catalogue price outright for a logged-in wholesale account.
+	 *
+	 * Used on shop archives and single product pages through
+	 * `woocommerce_get_price_html`, so the tier price *is* the price rather than
+	 * an annotation under a retail number. Discounted variation ranges are
+	 * handled by recomputing from the same percentage the cart will apply, so
+	 * catalogue and checkout can never disagree.
+	 *
+	 * @param string      $html    Price HTML.
+	 * @param \WC_Product $product Product.
+	 */
+	public static function filter_catalogue_price( $html, $product ) {
+		if ( ! self::is_wholesale() || ! $product instanceof \WC_Product || is_admin() ) {
+			return $html;
+		}
+		$tier = self::current_tier();
+		if ( ! $tier ) {
+			return $html;
+		}
+		$discount = max( 0, min( 90, (float) ( $tier['discount'] ?? 0 ) ) );
+		if ( $discount <= 0 ) {
+			return $html;
+		}
+
+		$factor = 1 - $discount / 100;
+
+		if ( $product->is_type( 'variable' ) ) {
+			$prices = $product->get_variation_prices( true );
+			$min    = isset( $prices['price'] ) ? (float) min( (array) $prices['price'] ) : 0.0;
+			$max    = isset( $prices['price'] ) ? (float) max( (array) $prices['price'] ) : 0.0;
+			if ( $min <= 0 ) {
+				return $html;
+			}
+			$min *= $factor;
+			$max *= $factor;
+			$out  = $min === $max
+				? wc_price( $min )
+				: sprintf( /* translators: 1: min 2: max */ __( '%1$s – %2$s', 'wsp-elementor-product' ), wc_price( $min ), wc_price( $max ) );
+			return '<span class="wsp-ws-price">' . wp_kses_post( $out ) . '</span>';
+		}
+
+		$base = (float) $product->get_price();
+		if ( $base <= 0 ) {
+			return $html;
+		}
+		return '<span class="wsp-ws-price">' . wp_kses_post( wc_price( $base * $factor ) ) . '</span>';
 	}
 
 	/**
@@ -425,6 +482,139 @@ final class Wholesale {
 	 *
 	 * @param array<string, mixed> $atts Attributes.
 	 */
+	/**
+	 * Wholesale panel inside My Account.
+	 *
+	 * A wholesale buyer should be able to answer three questions without
+	 * leaving their account: what tier am I on, what does that mean in money,
+	 * and how close am I to the next one. Previously there was no panel at all —
+	 * the tier was invisible unless you happened to open the price list.
+	 */
+	public static function account_panel(): void {
+		$cfg = self::config();
+		if ( 'yes' !== (string) $cfg['enabled'] || ! is_user_logged_in() ) {
+			return;
+		}
+
+		wp_enqueue_style( 'wsp-wholesale', WSP_PLUGIN_URL . 'assets/css/wsp-wholesale.css', array(), WSP_VERSION . '.1' );
+
+		if ( ! self::is_wholesale() ) {
+			$link = esc_url( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/' ) );
+			?>
+			<div class="wsp-ws-panel is-plain">
+				<h2><?php esc_html_e( 'Wholesale', 'wsp-elementor-product' ); ?></h2>
+				<p><?php esc_html_e( 'Buying for a shop? Apply for a trade account to see net pricing and tier discounts.', 'wsp-elementor-product' ); ?></p>
+				<?php if ( shortcode_exists( 'veltron_wholesale_apply' ) ) : ?>
+					<p><a class="wsp-ws-cta" href="<?php echo $link; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e( 'Apply for wholesale', 'wsp-elementor-product' ); ?></a></p>
+				<?php endif; ?>
+			</div>
+			<?php
+			return;
+		}
+
+		$tier = self::current_tier();
+		$tiers = self::tiers();
+		$keys  = array_keys( $tiers );
+		$pos   = $tier ? array_search( (string) ( $tier['key'] ?? '' ), $keys, true ) : false;
+		$next  = ( false !== $pos && isset( $keys[ $pos + 1 ] ) ) ? $tiers[ $keys[ $pos + 1 ] ] : null;
+
+		// wc_get_customer_total_spent() is lifetime, not 12 months — name it
+		// honestly rather than implying a rolling window we do not compute.
+		$lifetime = 0.0;
+		if ( function_exists( 'wc_get_customer_total_spent' ) ) {
+			$lifetime = (float) wc_get_customer_total_spent( get_current_user_id() );
+		}
+
+		$discount = $tier ? max( 0, min( 90, (float) ( $tier['discount'] ?? 0 ) ) ) : 0.0;
+		$min_total = $tier ? (float) ( $tier['min_total'] ?? 0 ) : 0.0;
+		?>
+		<div class="wsp-ws-panel">
+			<div class="wsp-ws-panel-head">
+				<div>
+					<span class="wsp-ws-kicker"><?php esc_html_e( 'Trade account', 'wsp-elementor-product' ); ?></span>
+					<h2><?php echo esc_html( $tier ? (string) $tier['label'] : __( 'Wholesale', 'wsp-elementor-product' ) ); ?></h2>
+				</div>
+				<?php if ( $discount > 0 ) : ?>
+					<span class="wsp-ws-badge"><?php echo esc_html( sprintf( /* translators: %s: percent */ __( '%s%% off retail', 'wsp-elementor-product' ), rtrim( rtrim( number_format_i18n( $discount, 2 ), '0' ), '.' ) ) ); ?></span>
+				<?php endif; ?>
+			</div>
+
+			<div class="wsp-ws-facts">
+				<div class="wsp-ws-fact">
+					<span><?php esc_html_e( 'Your price level', 'wsp-elementor-product' ); ?></span>
+					<strong><?php echo esc_html( $discount > 0 ? $discount . '%' : '—' ); ?></strong>
+					<em><?php esc_html_e( 'applied everywhere in the shop', 'wsp-elementor-product' ); ?></em>
+				</div>
+				<div class="wsp-ws-fact">
+					<span><?php esc_html_e( 'Minimum order', 'wsp-elementor-product' ); ?></span>
+					<strong><?php echo esc_html( $min_total > 0 ? wp_strip_all_tags( wc_price( $min_total ) ) : '—' ); ?></strong>
+					<em><?php echo esc_html( (int) ( $tier['min_qty'] ?? 1 ) . ' ' . __( 'units per product', 'wsp-elementor-product' ) ); ?></em>
+				</div>
+				<div class="wsp-ws-fact">
+					<span><?php esc_html_e( 'Lifetime spend', 'wsp-elementor-product' ); ?></span>
+					<strong><?php echo wp_kses_post( wc_price( $lifetime ) ); ?></strong>
+					<em><?php echo ! empty( $tier['free_ship'] ) && 'yes' === (string) $tier['free_ship'] ? esc_html__( 'free shipping included', 'wsp-elementor-product' ) : esc_html__( 'shipping billed at cost', 'wsp-elementor-product' ); ?></em>
+				</div>
+			</div>
+
+			<?php if ( $next ) : ?>
+				<?php
+				$goal = (float) ( $next['min_total'] ?? 0 );
+				$pct  = $goal > 0 ? max( 0, min( 100, ( $lifetime / $goal ) * 100 ) ) : 0.0;
+				?>
+				<div class="wsp-ws-progress">
+					<div class="wsp-ws-progress-head">
+						<strong><?php echo esc_html( sprintf( /* translators: %s: tier */ __( 'Next level: %s', 'wsp-elementor-product' ), (string) $next['label'] ) ); ?></strong>
+						<em><?php
+							printf(
+								/* translators: 1: current spend 2: target */
+								esc_html__( '%1$s of %2$s', 'wsp-elementor-product' ),
+								wp_kses_post( wc_price( $lifetime ) ),
+								wp_kses_post( wc_price( $goal ) )
+							);
+						?></em>
+					</div>
+					<div class="wsp-ws-bar"><i style="width:<?php echo esc_attr( (string) round( $pct, 1 ) ); ?>%"></i></div>
+					<p class="wsp-ws-hint">
+						<?php
+						printf(
+							/* translators: 1: percent 2: percent */
+							esc_html__( 'Reaching it raises your discount from %1$s%% to %2$s%%.', 'wsp-elementor-product' ),
+							esc_html( (string) $discount ),
+							esc_html( (string) ( $next['discount'] ?? 0 ) )
+						);
+						?>
+					</p>
+				</div>
+			<?php endif; ?>
+
+			<div class="wsp-ws-panel-actions">
+				<?php if ( shortcode_exists( 'veltron_wholesale_list' ) ) : ?>
+					<button type="button" class="wsp-ws-cta" data-wsp-ws-toggle=".wsp-ws-portal-list" aria-expanded="false">
+						<?php esc_html_e( 'Show my price list', 'wsp-elementor-product' ); ?>
+					</button>
+				<?php endif; ?>
+			</div>
+			<div class="wsp-ws-portal-list" hidden>
+				<?php echo do_shortcode( '[veltron_wholesale_list limit="40"]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			</div>
+			<script>
+			(function () {
+				document.addEventListener('click', function (event) {
+					var btn = event.target.closest('[data-wsp-ws-toggle]');
+					if (!btn) { return; }
+					var target = document.querySelector(btn.getAttribute('data-wsp-ws-toggle'));
+					if (!target) { return; }
+					var open = target.hidden;
+					target.hidden = !open;
+					btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+				});
+			})();
+			</script>
+		</div>
+		<?php
+	}
+
 	public static function price_list( $atts = array() ): string {
 		$tier = self::current_tier();
 		$cfg  = self::config();
