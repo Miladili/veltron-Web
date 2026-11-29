@@ -384,6 +384,20 @@ final class Plugin {
 			}
 		}
 
+		// The widget renders bar_html() directly with its own overrides, so it must
+		// exist even when the automatic bar is switched off — that is the whole
+		// point of placing one manually. Only the class needs to exist.
+		if ( class_exists( Promo_Bar::class ) ) {
+			try {
+				require_once WSP_PLUGIN_DIR . 'includes/widgets/class-promo-bar-widget.php';
+				if ( class_exists( Widgets\Promo_Bar_Widget::class ) ) {
+					$instances[] = new Widgets\Promo_Bar_Widget();
+				}
+			} catch ( \Throwable $e ) {
+				self::record_diagnostic_error( $e, 'register_widget:class-promo-bar-widget.php' );
+			}
+		}
+
 		foreach ( $instances as $widget ) {
 			try {
 				if ( method_exists( $widgets_manager, 'register' ) ) {

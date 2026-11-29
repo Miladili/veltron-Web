@@ -654,3 +654,74 @@
 	.wsp-picker-cat { white-space: nowrap; }
 	.wsp-picker-panes { max-height: 300px; }
 }
+
+/* ============================================================================
+ * Direction safety inside the (possibly RTL) admin
+ *
+ * The admin UI is RTL whenever WordPress itself is in a Persian or Arabic
+ * locale — but the values typed into these forms are not: URLs, coupon codes,
+ * e-mail addresses, SKUs and class names are always LTR. Inheriting RTL made
+ * them render with the scheme and path reversed and the caret jumping at the
+ * end of the field, which is what "mixed RTL/LTR, inputs misaligned" looks
+ * like in practice.
+ * ========================================================================= */
+
+.wsp-suite-page input[type="url"],
+.wsp-suite-page input[type="email"],
+.wsp-suite-page input[type="tel"],
+.wsp-suite-page input[type="number"],
+.wsp-suite-page input[type="date"],
+.wsp-suite-page input[type="datetime-local"],
+.wsp-suite-page input[type="time"],
+.wsp-suite-page input[dir="ltr"],
+.wsp-suite-page textarea[dir="ltr"] {
+	direction: ltr;
+	text-align: start;
+	unicode-bidi: plaintext;
+}
+
+/* Codes, slugs and tokens: LTR content, but keep the label aligned with the
+ * rest of the (RTL) form. */
+.wsp-suite-page .wsp-ltr {
+	direction: ltr;
+	unicode-bidi: plaintext;
+	text-align: start;
+}
+
+.wsp-suite-page .wsp-suite-field input::placeholder,
+.wsp-suite-page .wsp-suite-field textarea::placeholder {
+	direction: ltr;
+	text-align: start;
+	unicode-bidi: plaintext;
+}
+
+/* Inputs must line up on both edges regardless of direction, so glyph metrics
+ * that differ between Persian and Latin text do not shift the grid. */
+.wsp-suite-page .wsp-suite-field > * {
+	box-sizing: border-box;
+}
+
+.wsp-suite-page .wsp-suite-field input,
+.wsp-suite-page .wsp-suite-field select,
+.wsp-suite-page .wsp-suite-field textarea {
+	min-height: 36px;
+	line-height: 1.5;
+	font-family: inherit;
+}
+
+.wsp-suite-page .wsp-suite-field select {
+	/* A select arrow on the wrong edge reads as a broken control. */
+	padding-inline-end: 28px;
+	background-position: right 8px center;
+}
+
+html[dir="rtl"] .wsp-suite-page .wsp-suite-field select,
+body.rtl .wsp-suite-page .wsp-suite-field select {
+	background-position: left 8px center;
+}
+
+/* Long unbroken values (URLs, coupon codes) must not blow out the column. */
+.wsp-suite-page .wsp-suite-hint,
+.wsp-suite-page code {
+	overflow-wrap: anywhere;
+}

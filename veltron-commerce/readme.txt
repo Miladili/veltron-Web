@@ -4,7 +4,7 @@ Tags: woocommerce, elementor, woodmart, wcboost, variation swatches, single prod
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 7.9.3
+Stable tag: 8.0.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,23 @@ Complete open-source WooCommerce & Elementor commerce suite: Full Single Product
 3. Visit **Veltron Commerce -> Dashboard & Modules** (`admin.php?page=wsp-dashboard`) to inspect the **Environment & Dependency Advisor**, run the **Magic Setup Wizard**, or configure modules, shortcodes, and diagnostics.
 
 == Changelog ==
+
+= 8.0.0 =
+**This release is mostly about features that existed but could not be reached, or ran and produced nothing.**
+
+* **Header Builder actually builds a header.** It previously rendered only an announcement bar and body classes — which is why turning it on appeared to do nothing. Now: three layouts, logo or site name, a real mega menu (child categories with thumbnails, live bestsellers per category, view-all), Polylang and WPML switchers, cart count and subtotal, wishlist, account, expanding search, and a mobile burger with accordion. **Off by default** — a second header stacked over a theme's own is worse than none, so enabling it is a deliberate choice.
+* **Smart search reaches the storefront.** It shipped as a shortcode only, so on a normal store it did not exist. Auto-placement adds a floating trigger and a full-width overlay with live results, "/" to open and Escape to close. Skipped on cart, checkout and account, and stood down when the store header already provides search.
+* **The wallet can be funded by the customer.** Balances and a ledger existed, but only an administrator could add money. My Account now shows a wallet card with quick amounts and an amount field; the top-up is a real WooCommerce order paid through the shop's own gateways, credited once on payment.
+* **Automation fires immediately and writes in the customer's language.** Runs were written to the database and left for the next hourly cron tick, so a flow with no wait — a welcome mail, an order thank-you — appeared never to send. Runs now start at once and stop only at a real wait. E-mails are translated into the language the customer shopped in, resolved from order meta and then their profile.
+* **Flow runs prove what they did.** The runs list shows the outcome of the last action — e-mail sent to whom, coupon code created, credit or points added, or the reason it was blocked — plus the language and the resume time. The engine card reports scheduler state, next tick and delivery status instead of claiming hourly execution.
+* **Webhook Hub stops blocking checkout.** Deliveries were sent inline with a 12-second timeout from inside checkout hooks; a hanging endpoint held the customer's order. They are queued now. Order events are recorded on the order so a gateway calling payment_complete twice cannot book the sale twice. Added a payload reference with the exact JSON, and per-endpoint delivered/failed counts with the last error.
+* **Popup translation is saved.** translate_popup() translated, returned the result and discarded it, so the button changed nothing. Translations are stored per campaign and language, and the storefront prefers them over the preset guess.
+* **A product picker that reaches the catalogue.** It showed the 40 newest products with no categories or search — unusable on 443 products. Rebuilt as category-by-category selection with per-category search, real counts and a running selection total.
+* **A/B Testing explains itself.** One unlabelled "Variant B value" box meant a price, a label, a threshold or badge text depending on the test type. Each type now names its field, shows what A and B will display, and gives an example, alongside a five-step walkthrough of how a winner is decided.
+* **Cache integration.** Saving the promo bar, spin wheel, stories or header now purges LiteSpeed, WP Rocket, W3TC, Super Cache, Fastest Cache, Autoptimize and the object cache, so a change is not hidden behind a page cache.
+* **Header Builder and Smart Search settings persist.** Both added settings that their save handlers did not write — the same defect that made Spin Wheel's popup options look broken.
+* Removed: Quiz Finder and Size Guide, deleted outright.
+* i18n: new strings for the header, search placement, wallet and flow reporting.
 
 = 7.9.3 =
 * Fix: concierge live handoff sent the wrong nonce, so every handoff poll returned 403 invalid_nonce.

@@ -299,3 +299,61 @@ body.wsp-pcta-open { padding-bottom: 72px; }
 	.wsp-pb,
 	.wsp-pb-cta { transition: none; }
 }
+
+/* ============================================================================
+ * Campaign templates (admin)
+ *
+ * A blank form is where people give up. Each template previews its own colour
+ * scheme before it is applied, so the choice is visual rather than a name.
+ * ========================================================================= */
+
+.wsp-pb-templates {
+	display: grid;
+	gap: 9px;
+	margin-block-start: 12px;
+}
+
+.wsp-pb-template {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 12px;
+	border: 1px solid rgba(31, 29, 27, .1);
+	border-radius: 12px;
+	background: #fffdf9;
+	transition: border-color .14s ease, background .14s ease;
+}
+
+.wsp-pb-template:hover { border-color: rgba(173, 131, 72, .5); background: #fff; }
+
+.wsp-pb-template-swatch {
+	flex: 0 0 auto;
+	width: 46px;
+	height: 34px;
+	border-radius: 8px;
+	background: var(--sw-bg);
+	display: grid;
+	place-items: center;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06);
+}
+
+.wsp-pb-template-swatch span {
+	display: block;
+	width: 26px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--sw-ac);
+	box-shadow: 0 10px 0 -1px var(--sw-fg);
+	opacity: .95;
+}
+
+.wsp-pb-template-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wsp-pb-template-meta strong { font-size: 12.5px; font-weight: 600; color: #2b2723; }
+.wsp-pb-template-meta em { font-style: normal; font-size: 11px; line-height: 1.5; color: #6f6860; }
+
+/* An embedded bar should not pretend to be pinned to the viewport. */
+.wsp-pb-embed .wsp-pb {
+	position: static;
+	border-radius: 12px;
+	margin-block-end: 16px;
+}

@@ -31,8 +31,11 @@ final class Promo_Bar {
 		add_action( 'admin_menu', array( __CLASS__, 'register_submenu' ), 45 );
 		add_shortcode( 'veltron_countdown', array( __CLASS__, 'countdown' ) );
 		add_shortcode( 'wsp_countdown', array( __CLASS__, 'countdown' ) );
+		add_shortcode( 'veltron_promo_bar', array( __CLASS__, 'shortcode' ) );
+		add_shortcode( 'wsp_promo_bar', array( __CLASS__, 'shortcode' ) );
 		if ( is_admin() ) {
-			add_action( 'admin_post_wsp_promo_save', array( __CLASS__, 'handle_save' ) );
+		add_action( 'admin_post_wsp_promo_save', array( __CLASS__, 'handle_save' ) );
+			add_action( 'admin_post_wsp_promo_template', array( __CLASS__, 'handle_template' ) );
 			return;
 		}
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 25 );
@@ -112,13 +115,21 @@ final class Promo_Bar {
 	 * Register assets.
 	 */
 	public static function register_assets(): void {
+		$ver = WSP_VERSION . '.1';
+		// Register first, unconditionally. Previously this both registered and
+		// enqueued, and returned early when the bar was off — so a bar placed
+		// manually (Elementor or shortcode) had no stylesheet to enqueue.
+		if ( ! wp_style_is( 'wsp-promo-bar', 'registered' ) ) {
+			wp_register_style( 'wsp-promo-bar', WSP_PLUGIN_URL . 'assets/css/wsp-promo-bar.css', array(), $ver );
+			wp_register_script( 'wsp-promo-bar', WSP_PLUGIN_URL . 'assets/js/wsp-promo-bar.js', array(), $ver, true );
+		}
+
 		$cfg = self::config();
 		if ( 'yes' !== (string) $cfg['bar_enabled'] && 'yes' !== (string) $cfg['sticky_cta'] ) {
 			return;
 		}
-		$ver = WSP_VERSION . '.1';
-		wp_enqueue_style( 'wsp-promo-bar', WSP_PLUGIN_URL . 'assets/css/wsp-promo-bar.css', array(), $ver );
-		wp_enqueue_script( 'wsp-promo-bar', WSP_PLUGIN_URL . 'assets/js/wsp-promo-bar.js', array(), $ver, true );
+		wp_enqueue_style( 'wsp-promo-bar' );
+		wp_enqueue_script( 'wsp-promo-bar' );
 	}
 
 	/**
@@ -156,10 +167,27 @@ final class Promo_Bar {
 	 * Render the promo bar in the footer.
 	 */
 	public static function render_bar(): void {
-		$cfg = self::config();
-		if ( ! self::should_show( $cfg ) ) {
-			return;
+		echo self::bar_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	/**
+	 * The bar markup.
+	 *
+	 * Split out from render_bar() so the same markup can be placed by the
+	 * Elementor widget or a shortcode, not only by the automatic hook. Returns a
+	 * string so callers decide where it goes.
+	 *
+	 * @param array<string, mixed> $overrides Optional field overrides.
+	 * @param bool                 $force     Render even if the schedule says no.
+	 */
+	public static function bar_html( array $overrides = array(), bool $force = false ): string {
+		$cfg = array_merge( self::config(), $overrides );
+		if ( ! $force && ! self::should_show( $cfg ) ) {
+			return '';
 		}
+		self::register_assets();
+		wp_enqueue_style( 'wsp-promo-bar' );
+		wp_enqueue_script( 'wsp-promo-bar' );
 		$payload = array(
 			'ends'    => '' !== (string) $cfg['bar_ends'] ? (string) strtotime( (string) $cfg['bar_ends'] . ( false === strpos( (string) $cfg['bar_ends'], ':' ) ? ' 23:59:59' : '' ) ) * 1000 : 0,
 			'code'    => (string) $cfg['bar_code'],
@@ -172,6 +200,7 @@ final class Promo_Bar {
 				'dayShort' => __( 'd', 'wsp-elementor-product' ),
 			),
 		);
+		ob_start();
 		?>
 		<div class="wsp-pb" id="wsp-promo-bar"
 			style="--wsp-pb-bg:<?php echo esc_attr( (string) $cfg['bar_bg'] ); ?>;--wsp-pb-fg:<?php echo esc_attr( (string) $cfg['bar_fg'] ); ?>;--wsp-pb-accent:<?php echo esc_attr( (string) $cfg['accent'] ); ?>"
@@ -202,6 +231,60 @@ final class Promo_Bar {
 			<button type="button" class="wsp-pb-close" aria-label="<?php esc_attr_e( 'Close promotion', 'wsp-elementor-product' ); ?>">×</button>
 		</div>
 		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Shortcode: place the bar anywhere.
+	 *
+	 * `[veltron_promo_bar]` uses the global campaign. Every attribute overrides
+	 * one field for this placement only, so a landing page can run a different
+	 * offer without touching the site-wide bar.
+	 *
+	 * @param array<string, mixed>|string $atts Attributes.
+	 */
+	public static function shortcode( $atts = array() ): string {
+		$atts = shortcode_atts(
+			array(
+				'text'   => '',
+				'code'   => '',
+				'ends'   => '',
+				'cta'    => '',
+				'url'    => '',
+				'bg'     => '',
+				'fg'     => '',
+				'accent' => '',
+				'force'  => 'yes',
+			),
+			(array) $atts,
+			'veltron_promo_bar'
+		);
+
+		$overrides = array();
+		if ( '' !== $atts['text'] ) {
+			$overrides['bar_text'] = sanitize_text_field( $atts['text'] );
+		}
+		if ( '' !== $atts['code'] ) {
+			$overrides['bar_code'] = strtoupper( preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $atts['code'] ) );
+		}
+		if ( '' !== $atts['ends'] ) {
+			$overrides['bar_ends'] = sanitize_text_field( $atts['ends'] );
+		}
+		if ( '' !== $atts['cta'] ) {
+			$overrides['bar_cta'] = sanitize_text_field( $atts['cta'] );
+		}
+		if ( '' !== $atts['url'] ) {
+			$overrides['bar_url'] = esc_url_raw( $atts['url'] );
+		}
+		foreach ( array( 'bg' => 'bar_bg', 'fg' => 'bar_fg', 'accent' => 'accent' ) as $field => $key ) {
+			$colour = sanitize_hex_color( (string) $atts[ $field ] );
+			if ( $colour ) {
+				$overrides[ $key ] = $colour;
+			}
+		}
+
+		$html = self::bar_html( $overrides, 'no' !== (string) $atts['force'] );
+		return '' === $html ? '' : '<div class="wsp-pb-embed">' . $html . '</div>';
 	}
 
 	/**
@@ -294,6 +377,110 @@ final class Promo_Bar {
 	/**
 	 * Save settings.
 	 */
+	/**
+	 * Ready-made campaign templates.
+	 *
+	 * A blank form is the hardest part of setting a bar up: what to write, how
+	 * long to run it, which colours. These fill every field with a coherent
+	 * campaign the owner can publish as-is and adjust later.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function templates(): array {
+		$in = static function ( int $days ): string {
+			return gmdate( 'Y-m-d', time() + $days * DAY_IN_SECONDS );
+		};
+		return array(
+			'launch' => array(
+				'label'  => __( 'Launch week — 15% off', 'wsp-elementor-product' ),
+				'desc'   => __( 'A short, high-contrast announcement with a countdown and a copyable code.', 'wsp-elementor-product' ),
+				'fields' => array(
+					'bar_text'    => __( 'Launch week — 15% off everything. Code inside.', 'wsp-elementor-product' ),
+					'bar_code'    => 'LAUNCH15',
+					'bar_cta'     => __( 'Shop the edit', 'wsp-elementor-product' ),
+					'bar_url'     => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ),
+					'bar_ends'    => $in( 7 ),
+					'bar_bg'      => '#1f1d1b',
+					'bar_fg'      => '#f4e9d6',
+					'accent'      => '#c9a227',
+					'bar_pages'   => 'all',
+					'bar_dismiss' => 'yes',
+					'bar_enabled' => 'yes',
+				),
+			),
+			'freeship' => array(
+				'label'  => __( 'Free shipping threshold', 'wsp-elementor-product' ),
+				'desc'   => __( 'A calm bar that states the threshold and links to the shop. No code, no timer.', 'wsp-elementor-product' ),
+				'fields' => array(
+					'bar_text'    => __( 'Free shipping on every order over €50.', 'wsp-elementor-product' ),
+					'bar_code'    => '',
+					'bar_cta'     => __( 'Browse bestsellers', 'wsp-elementor-product' ),
+					'bar_url'     => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ),
+					'bar_ends'    => '',
+					'bar_bg'      => '#f6f1e8',
+					'bar_fg'      => '#1f1d1b',
+					'accent'      => '#8a6d3b',
+					'bar_pages'   => 'all',
+					'bar_dismiss' => 'no',
+					'bar_enabled' => 'yes',
+				),
+			),
+			'blackfriday' => array(
+				'label'  => __( 'Black Friday countdown', 'wsp-elementor-product' ),
+				'desc'   => __( 'Urgent, dark, with a 48-hour countdown and a hard date.', 'wsp-elementor-product' ),
+				'fields' => array(
+					'bar_text'    => __( 'Black Friday — 30% off. Ends Monday.', 'wsp-elementor-product' ),
+					'bar_code'    => 'BF30',
+					'bar_cta'     => __( 'Shop now', 'wsp-elementor-product' ),
+					'bar_url'     => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ),
+					'bar_ends'    => $in( 2 ),
+					'bar_bg'      => '#111111',
+					'bar_fg'      => '#f5f1e8',
+					'accent'      => '#e0483a',
+					'bar_pages'   => 'all',
+					'bar_dismiss' => 'no',
+					'bar_enabled' => 'yes',
+				),
+			),
+			'product' => array(
+				'label'  => __( 'Product page only — bundle offer', 'wsp-elementor-product' ),
+				'desc'   => __( 'Appears on product pages only, promoting a bundle. Good for lifting average order value.', 'wsp-elementor-product' ),
+				'fields' => array(
+					'bar_text'    => __( 'Buy two, save 20% — automatically applied at checkout.', 'wsp-elementor-product' ),
+					'bar_code'    => '',
+					'bar_cta'     => __( 'See the bundle', 'wsp-elementor-product' ),
+					'bar_url'     => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ),
+					'bar_ends'    => '',
+					'bar_bg'      => '#2e3a33',
+					'bar_fg'      => '#eef3ee',
+					'accent'      => '#8fbf9f',
+					'bar_pages'   => 'products',
+					'bar_dismiss' => 'yes',
+					'bar_enabled' => 'yes',
+				),
+			),
+		);
+	}
+
+	/**
+	 * Apply a template.
+	 */
+	public static function handle_template(): void {
+		Suite_Util::guard_post( self::NONCE );
+		$key = Suite_Util::post_string( 'template' );
+		$all = self::templates();
+		if ( ! isset( $all[ $key ] ) ) {
+			Suite_Util::redirect( self::MENU_SLUG );
+		}
+		$cfg = array_merge( self::config(), (array) $all[ $key ]['fields'] );
+		Suite_Util::store( self::OPTION, $cfg );
+		Suite_Util::purge_caches( 'Veltron promo template applied' );
+		Suite_Util::redirect( self::MENU_SLUG );
+	}
+
+	/**
+	 * Save handler.
+	 */
 	public static function handle_save(): void {
 		Suite_Util::guard_post( self::NONCE );
 		$cfg = self::config();
@@ -374,6 +561,38 @@ final class Promo_Bar {
 							Suite_Util::toggle( 'bar_enabled', 'yes' === (string) $cfg['bar_enabled'], __( 'Bar is live', 'wsp-elementor-product' ) );
 							Suite_Util::toggle( 'bar_dismiss', 'yes' === (string) $cfg['bar_dismiss'], __( 'Dismissible (7 days)', 'wsp-elementor-product' ) );
 							?>
+						</div>
+					</div>
+
+					<div class="wsp-suite-card">
+						<h2><?php esc_html_e( 'Other ways to place it', 'wsp-elementor-product' ); ?></h2>
+						<ul class="wsp-suite-hint" style="padding-inline-start:16px">
+							<li><code>[veltron_promo_bar]</code> — <?php esc_html_e( 'puts the bar exactly where you paste it, using the settings above.', 'wsp-elementor-product' ); ?></li>
+							<li><code>[veltron_promo_bar text="Only today" code="TODAY10" ends="2026-12-31"]</code> — <?php esc_html_e( 'a different offer for that one placement.', 'wsp-elementor-product' ); ?></li>
+							<li><?php esc_html_e( 'Elementor → “Veltron Promo Bar” widget, in the Veltron category. Works even while the automatic bar is switched off.', 'wsp-elementor-product' ); ?></li>
+						</ul>
+						<p class="wsp-suite-hint"><?php esc_html_e( 'The bar uses a paragraph, not a heading, so it never disturbs the page’s heading outline or search snippets. It is announced to screen readers as a “Promotion” region.', 'wsp-elementor-product' ); ?></p>
+					</div>
+
+					<div class="wsp-suite-card">
+						<h2><?php esc_html_e( 'Start from a template', 'wsp-elementor-product' ); ?></h2>
+						<p class="wsp-suite-desc"><?php esc_html_e( 'Fills every field with a complete campaign — message, code, colours, dates and placement. You can adjust anything afterwards.', 'wsp-elementor-product' ); ?></p>
+						<div class="wsp-pb-templates">
+							<?php foreach ( self::templates() as $tpl_key => $tpl ) : ?>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wsp-pb-template">
+									<input type="hidden" name="action" value="wsp_promo_template" />
+									<input type="hidden" name="template" value="<?php echo esc_attr( (string) $tpl_key ); ?>" />
+									<?php wp_nonce_field( self::NONCE ); ?>
+									<div class="wsp-pb-template-swatch" style="--sw-bg:<?php echo esc_attr( (string) ( $tpl['fields']['bar_bg'] ?? '#1f1d1b' ) ); ?>;--sw-fg:<?php echo esc_attr( (string) ( $tpl['fields']['bar_fg'] ?? '#f4e9d6' ) ); ?>;--sw-ac:<?php echo esc_attr( (string) ( $tpl['fields']['accent'] ?? '#c9a227' ) ); ?>">
+										<span></span>
+									</div>
+									<div class="wsp-pb-template-meta">
+										<strong><?php echo esc_html( (string) $tpl['label'] ); ?></strong>
+										<em><?php echo esc_html( (string) $tpl['desc'] ); ?></em>
+									</div>
+									<button type="submit" class="wsp-suite-btn"><?php esc_html_e( 'Apply', 'wsp-elementor-product' ); ?></button>
+								</form>
+							<?php endforeach; ?>
 						</div>
 					</div>
 
