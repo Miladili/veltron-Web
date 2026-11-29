@@ -1,133 +1,145 @@
-VAIS*MmmAI_S``+*`*`Tymeeeey*meDOMeevemLTRRTL**In·#·S#e**eWSP_Eement_Pt*en#fmte#6f686cent#d838
-ft#ff6ef
-ne37 1
-wd 16
-	-w-shdw  6 6 -3 31 9 7 
-	stin: etive
-	width: 1%;
-	c: v--was-in;
-	fnt-size: 1;
-	ine-heiht: 1;
-	-weit-ta-hihiht-cl: tansaent;
+/**
+ * Veltron AI Smart Search — storefront styles.
+ *
+ * The interactive layer: the search box, its live results panel, suggestion
+ * chips, the vision (image/colour) picker, voice state and the empty state.
+ *
+ * Palette inherits from the theme via the `--was-*` custom properties so the
+ * box looks native next to any header, and the four named variants only
+ * override the accent.
+ *
+ * @package WSP_Elementor_Product
+ */
 
-
-ws-ai-seach *
-ws-ai-seach *::efe
-ws-ai-seach *::after  -sizin: order-o; 
-
-wsp-ai-search--in     --was-accent: #1f1d1; --was-soft: #ffee; 
-wsp-ai-search--rose    --was-accent: #636f; --was-soft: #fff; 
-wsp-ai-search--mint   { --was-accent: #3f7a63; --was-soft: #ff7f3; }
-.wsp-ai-search--violet { --was-accent: #6aacd; --was-soft: #ff3fd; }
-
-* ------------------------------------------------------------------ the o *
-
-.was-o {
+.wsp-ai-search {
+	--was-accent: #ad8348;
+	--was-ink: #1f1d1b;
+	--was-muted: #6f6860;
+	--was-line: rgba(31, 29, 27, .12);
+	--was-soft: #faf6ef;
+	--was-radius: 14px;
+	--was-shadow: 0 22px 50px -28px rgba(21, 19, 17, .5);
 	position: relative;
-	display: fle;
-	alin-items: center;
-	ap: 8p;
-	ackrond: #fff;
-	order: 1p solid var--was-line;
-	order-radis: var--was-radis;
-	paddin: 8p 1p;
-	transition: order-color .18s ease ox-shadow .18s ease;
+	width: 100%;
+	color: var(--was-ink);
+	font-size: 14.5px;
+	line-height: 1.5;
+	-webkit-tap-highlight-color: transparent;
 }
 
-.wsp-ai-search--pill .was-ox { order-radis: 999px; paddin-inline-start: 18px; }
-.wsp-ai-search--minimal .was-box {
-	border: ;
-	border-bottom: px solid var--was-line;
-	border-radis: ;
-	backround: transparent;
-	padding-inline: px;
+.wsp-ai-search *,
+.wsp-ai-search *::before,
+.wsp-ai-search *::after { box-sizing: border-box; }
+
+/* Accent variants */
+.wsp-ai-search--gold   { --was-accent: #ad8348; --was-soft: #faf6ef; }
+.wsp-ai-search--ink    { --was-accent: #1f1d1b; --was-soft: #f4f3f1; }
+.wsp-ai-search--rose   { --was-accent: #c46a72; --was-soft: #fdf4f4; }
+.wsp-ai-search--mint   { --was-accent: #3f7a63; --was-soft: #f2f9f5; }
+.wsp-ai-search--violet { --was-accent: #6a63ad; --was-soft: #f6f5fd; }
+
+/* ------------------------------------------------------------------ search box */
+
+.was-box {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: #fff;
+	border: 1px solid var(--was-line);
+	border-radius: var(--was-radius);
+	padding: 6px 6px 6px 14px;
+	transition: border-color .16s ease, box-shadow .16s ease;
 }
 
 .was-box:focus-within {
-	border-color: var--was-accent;
-	box-shadow:  0 0 px color-mixin srgb var--was-accent 13% transparent;
+	border-color: var(--was-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--was-accent) 14%, transparent);
 }
 
 .was-icon {
 	display: grid;
 	place-items: center;
-	width: px;
-	height: 22px;
-	flex: 0 0 22px;
-	color: var(--was-accent);
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	color: var(--was-muted);
 }
+
+.was-icon svg { width: 18px; height: 18px; }
 
 .was-input {
 	flex: 1 1 auto;
 	min-width: 0;
 	border: 0;
 	background: transparent;
-	font: inherit;
-	color: inherit;
-	padding: 8px 2px;
 	outline: none;
+	font: inherit;
+	color: var(--was-ink);
+	padding: 9px 0;
 }
 
-.was-input::placeholder { color: var(--was-muted); opacity: .9; }
-.was-input::-webkit-search-cancel-button { display: none; }
+.was-input::placeholder { color: #a9a29a; }
 
-.was-clear
-.was-vision
-.was-voice {
-	display: inline-grid;
+/* The three action buttons sitting inside the field. */
+.was-voice,
+.was-vision,
+.was-clear {
+	display: grid;
 	place-items: center;
-	width: 36px;
-	height: 36px;
-	flex: 0 0 36px;
+	flex: 0 0 auto;
+	width: 34px;
+	height: 34px;
 	border: 0;
-	border-radius: 0%;
+	border-radius: 10px;
+	background: transparent;
+	color: var(--was-muted);
+	cursor: pointer;
+	transition: background .15s ease, color .15s ease;
+}
+
+.was-voice:hover,
+.was-vision:hover,
+.was-clear:hover {
 	background: var(--was-soft);
 	color: var(--was-ink);
-	cursor: pointer;
-	transition: background .16s ease color .16s ease, transform .16s ease;
 }
+
+.was-voice svg,
+.was-vision svg,
+.was-clear svg { width: 17px; height: 17px; }
 
 .was-clear[hidden] { display: none; }
-.was-clear:hover,
-.was-vision:hover,
-.was-voice:hover { background: var(--was-accent); color: #fff; transform: translateY(-1px); }
-.was-clear:focus-visible,
-.was-vision:focus-visible,
-.was-voice:focus-visible { outline: 2px solid var(--was-accent); outline-offset: 2px; }
-.was-voice.is-listening { background: var(--was-accent); color: #fff; animation: was-pulse 1.s ease-in-out infinite; }
 
-@keyframes was-pulse {
-	0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--was-accent) %, transparent); }
-	%      { box-shadow: 0 0 0 12px color-mix(in srgb, var(--was-accent) 0%, transparent); }
+/* Listening state — a calm pulsing dot, not a siren. */
+.was-voice.is-listening {
+	background: color-mix(in srgb, var(--was-accent) 16%, transparent);
+	color: var(--was-accent);
+	animation: was-listen 1.5s ease-in-out infinite;
 }
 
-.was-spinner {
-	width: 18px;
-	height: 18px;
-	flex: 0 0 18px;
-	border-radius: 0%;
-	border: 2px solid var(--was-line);
-	border-top-color: var(--was-accent);
-	animation: was-spin .7s linear infinite;
+@keyframes was-listen {
+	0%, 100% { transform: scale(1); }
+	50%      { transform: scale(1.07); }
 }
 
-.was-spinner[hidden] { display: none; }
-
-@keyframes was-spin { to { transform: rotate(360deg); } }
-
-/* ------------------------------------------------------------------- panel */
+/* ----------------------------------------------------------------- results panel */
 
 .was-panel {
 	position: absolute;
-	inset-inline: 0;
 	top: calc(100% + 10px);
-	z-index: 70;
+	left: 0;
+	right: 0;
+	z-index: 60;
 	background: #fff;
 	border: 1px solid var(--was-line);
 	border-radius: var(--was-radius);
 	box-shadow: var(--was-shadow);
 	overflow: hidden;
-	animation: was-drop .18s ease both;
+	max-height: min(70vh, 560px);
+	display: flex;
+	flex-direction: column;
+	animation: was-drop .16s ease both;
 }
 
 .was-panel[hidden] { display: none; }
@@ -141,435 +153,341 @@ wsp-ai-search--mint   { --was-accent: #3f7a63; --was-soft: #ff7f3; }
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
-	padding: 9px 1px;
-	font-size: 11.px;
-	letter-spacing: .06em;
+	gap: 10px;
+	padding: 11px 14px;
+	border-bottom: 1px solid var(--was-line);
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: .04em;
 	text-transform: uppercase;
 	color: var(--was-muted);
-	background: var(--was-soft);
-	border-block-end: 1px solid var(--was-line);
+	background: #fcfbf9;
 }
 
-.was-panel-head[hidden] { display: none; }
-.was-panel-head b { color: var(--was-ink); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 12.px; }
+/* Quick typo fix banner: "Did you mean …?" */
+.was-fix {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 14px;
+	background: var(--was-soft);
+	border-bottom: 1px solid var(--was-line);
+	font-size: 13px;
+	color: var(--was-ink);
+}
+
+.was-fix button {
+	border: 0;
+	background: transparent;
+	color: var(--was-accent);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	padding: 0;
+}
 
 .was-results {
-	max-height: min(60vh, 430px);
+	margin: 0;
+	padding: 6px;
+	list-style: none;
 	overflow-y: auto;
-	overscroll-behavior: contain;
+	flex: 1 1 auto;
+	scrollbar-width: thin;
 }
 
-.was-results:empty { display: none; }
-
-/* ------------------------------------------------------------------- items */
-
+/* One product row */
 .was-item {
 	display: grid;
-	grid-template-columns: 6px minmax(0, 1fr) auto;
+	grid-template-columns: 52px minmax(0, 1fr) auto;
 	align-items: center;
 	gap: 12px;
-	padding: 10px 14px;
-	text-decoration: none;
-	color: inherit;
-	border-block-end: 1px solid color-mix(in srgb, var(--was-line) %, transparent);
+	padding: 9px 10px;
+	border-radius: 11px;
+	cursor: pointer;
 	transition: background .13s ease;
 }
 
-.was-item:last-child { border-block-end: 0; }
 .was-item:hover,
-.was-item:focus-visible { background: var(--was-soft); outline: none; }
+.was-item.is-active { background: var(--was-soft); }
 
 .was-thumb {
-	width: 6px;
-	height: 6px;
-	border-radius: 10px;
+	width: 52px;
+	height: 52px;
+	border-radius: 9px;
 	object-fit: cover;
-	background: var(--was-soft);
-	display: block;
+	background: #f2ede5;
+	border: 1px solid var(--was-line);
 }
 
-.was-item-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.was-item-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 
 .was-title {
+	font-size: 13.5px;
 	font-weight: 600;
-	font-size: 14.px;
-	line-height: 1.3;
+	color: var(--was-ink);
+	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
 .was-meta {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
 	font-size: 12px;
 	color: var(--was-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .was-reason {
-	display: inline-flex;
-	align-items: center;
-	gap: px;
-	font-size: 11.px;
-	font-weight: 600;
+	font-size: 11.5px;
 	color: var(--was-accent);
-	background: color-mix(in srgb, var(--was-accent) 11%, #fff);
-	border-radius: 999px;
-	padding: 1px 9px;
-	width: fit-content;
-}
-
-.was-stock { color: #2f7d54; font-size: 12px; }
-.was-stock.is-out { color: #b4453f; }
-.was-save {
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: .03em;
-	border-radius: 999px;
-	padding: 1px 8px;
-	background: #f7dede;
-	color: #a33b3b;
+	font-style: italic;
 }
 
 .was-item-side {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
-	gap: 6px;
+	gap: 4px;
+	flex: 0 0 auto;
 }
 
-.was-price {
-	font-weight: 600;
-	font-size: 14px;
-	white-space: nowrap;
-}
+.was-price { font-size: 13.5px; font-weight: 600; color: var(--was-ink); white-space: nowrap; }
+.was-price del { color: #a9a29a; font-weight: 400; margin-inline-end: 4px; }
 
-.was-price del { opacity: .5; font-weight: 400; font-size: 11.5px; }
-.was-price ins { text-decoration: none; }
+.was-stock { font-size: 11px; color: #3f7a63; }
+.was-stock.is-low { color: #b9791f; }
+.was-stock.is-out { color: #b0453c; }
 
+/* Add-to-cart affordance on hover only, so the row stays calm. */
 .was-add {
+	opacity: 0;
 	border: 1px solid var(--was-line);
 	background: #fff;
-	color: var(--was-ink);
-	border-radius: 999px;
-	padding: 4px 12px;
-	font: inherit;
+	border-radius: 8px;
+	padding: 3px 8px;
 	font-size: 11.5px;
-	font-weight: 600;
+	color: var(--was-ink);
 	cursor: pointer;
-	transition: background .14s ease, color .14s ease, border-color .14s ease;
+	transition: opacity .14s ease, background .14s ease;
 }
 
-.was-add:hover { background: var(--was-accent); border-color: var(--was-accent); color: #fff; }
-.was-add[disabled] { opacity: .5; cursor: default; }
-.was-add.is-done { background: #2f7d54; border-color: #2f7d54; color: #fff; }
+.was-item:hover .was-add,
+.was-item.is-active .was-add { opacity: 1; }
+.was-add:hover { background: var(--was-soft); }
 
-/* --------------------------------------------------------------- empty state */
-
+/* Empty state */
 .was-empty {
-	padding: 26px 20px;
+	padding: 26px 18px;
 	text-align: center;
 	color: var(--was-muted);
-	font-size: 14px;
+	font-size: 13.5px;
 }
 
-.was-empty strong { display: block; color: var(--was-ink); font-size: 15px; margin-bottom: 4px; }
+.was-empty strong { display: block; color: var(--was-ink); font-size: 14.5px; margin-bottom: 4px; }
 
-.was-fix {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	margin-top: 12px;
-	border: 1px dashed var(--was-accent);
-	background: transparent;
-	color: var(--was-accent);
-	border-radius: 999px;
-	padding: 5px 15px;
-	font: inherit;
-	font-size: 13px;
-	cursor: pointer;
-}
-
-.was-fix:hover { background: color-mix(in srgb, var(--was-accent) 10%, transparent); }
-
-/* ----------------------------------------------------------------- popular */
-
+/* Popular searches / suggestion chips */
+.was-chips,
 .was-popular {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	padding: 11px 14px;
-	border-block-start: 1px solid var(--was-line);
-	background: linear-gradient(180deg, #fff, var(--was-soft));
-	font-size: 12px;
+	gap: 7px;
+	padding: 12px 14px;
+	border-top: 1px solid var(--was-line);
+	background: #fcfbf9;
 }
 
-.was-popular[hidden] { display: none; }
-.was-popular-label { color: var(--was-muted); letter-spacing: .05em; text-transform: uppercase; font-size: 11px; }
-.was-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.was-popular-label {
+	width: 100%;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+	color: var(--was-muted);
+	margin-bottom: 2px;
+}
 
 .was-chip {
 	border: 1px solid var(--was-line);
 	background: #fff;
-	color: var(--was-ink);
 	border-radius: 999px;
-	padding: 4px 12px;
+	padding: 5px 11px;
 	font: inherit;
 	font-size: 12.5px;
+	color: var(--was-ink);
 	cursor: pointer;
-	transition: background .14s ease, color .14s ease, border-color .14s ease;
+	transition: border-color .14s ease, background .14s ease;
 }
 
-.was-chip:hover { background: var(--was-accent); border-color: var(--was-accent); color: #fff; }
-
-.was-foot {
-	display: flex;
-	justify-content: flex-end;
-	padding: 9px 14px;
-	border-block-start: 1px solid var(--was-line);
-}
-
-.was-foot[hidden] { display: none; }
+.was-chip:hover { border-color: var(--was-accent); background: var(--was-soft); }
 
 .was-view-all {
-	font-size: 12.5px;
+	display: block;
+	padding: 11px 14px;
+	text-align: center;
+	font-size: 13px;
 	font-weight: 600;
 	color: var(--was-accent);
 	text-decoration: none;
+	border-top: 1px solid var(--was-line);
+	background: #fff;
 }
 
-.was-view-all:hover { text-decoration: underline; }
+.was-view-all:hover { background: var(--was-soft); }
 
-/* ------------------------------------------------------------ vision overlay */
+.was-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 9px 14px;
+	border-top: 1px solid var(--was-line);
+	background: #fcfbf9;
+	font-size: 11.5px;
+	color: var(--was-muted);
+}
+
+/* Loading spinner, sized to the panel head */
+.was-spinner {
+	width: 15px;
+	height: 15px;
+	border: 2px solid var(--was-line);
+	border-top-color: var(--was-accent);
+	border-radius: 50%;
+	animation: was-spin .7s linear infinite;
+}
+
+@keyframes was-spin { to { transform: rotate(360deg); } }
+
+/* ------------------------------------------------------------------ vision picker */
+
+.was-vision-card {
+	position: absolute;
+	top: calc(100% + 10px);
+	left: 0;
+	right: 0;
+	z-index: 61;
+	background: #fff;
+	border: 1px solid var(--was-line);
+	border-radius: var(--was-radius);
+	box-shadow: var(--was-shadow);
+	padding: 16px;
+	animation: was-drop .16s ease both;
+}
+
+.was-vision-card[hidden] { display: none; }
+
+.was-vision-text { margin: 0 0 12px; font-size: 13px; color: var(--was-muted); }
+
+.was-vision-file {
+	display: block;
+	width: 100%;
+	padding: 22px 14px;
+	border: 1.5px dashed var(--was-line);
+	border-radius: 12px;
+	background: var(--was-soft);
+	text-align: center;
+	font-size: 13px;
+	color: var(--was-muted);
+	cursor: pointer;
+	transition: border-color .15s ease, background .15s ease;
+}
+
+.was-vision-file:hover { border-color: var(--was-accent); background: #fff; }
+.was-vision-file input { display: none; }
+
+.was-vision-swatch {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 9px;
+	margin-top: 14px;
+}
+
+.was-vision-swatch button {
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	border: 2px solid #fff;
+	box-shadow: 0 0 0 1px var(--was-line);
+	cursor: pointer;
+	transition: transform .14s ease, box-shadow .14s ease;
+}
+
+.was-vision-swatch button:hover {
+	transform: scale(1.09);
+	box-shadow: 0 0 0 2px var(--was-accent);
+}
+
+.was-vision-close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	width: 28px;
+	height: 28px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--was-muted);
+	cursor: pointer;
+	display: grid;
+	place-items: center;
+}
+
+.was-vision-close:hover { background: var(--was-soft); color: var(--was-ink); }
 
 .was-vision-veil {
 	position: fixed;
 	inset: 0;
-	z-index: 99999;
-	display: grid;
-	place-items: center;
-	background: rgba(20, 18, 16, .62);
-	backdrop-filter: blur(6px);
-	animation: was-fade .18s ease both;
-	padding: 20px;
+	background: rgba(20, 18, 16, .28);
+	z-index: 59;
 }
 
 .was-vision-veil[hidden] { display: none; }
 
-@keyframes was-fade { from { opacity: 0; } to { opacity: 1; } }
-
-.was-vision-card {
-	width: min(420px, 100%);
-	background: #fff;
-	border-radius: 18px;
-	padding: 22px;
-	text-align: center;
-	box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .7);
-}
-
-.was-vision-swatch {
-	width: 74px;
-	height: 74px;
-	border-radius: 50%;
-	margin: 0 auto 14px;
-	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1), 0 12px 30px -16px rgba(0, 0, 0, .5);
-	background: var(--was-soft);
-}
-
-.was-vision-text { margin: 0 0 16px; color: var(--was-ink); font-size: 14.5px; line-height: 1.5; }
-
-.was-vision-close {
-	border: 1px solid var(--was-line);
-	background: transparent;
-	color: var(--was-ink);
-	border-radius: 999px;
-	padding: 7px 20px;
-	font: inherit;
-	font-size: 13px;
-	cursor: pointer;
-}
-
-.was-vision-close:hover { background: var(--was-soft); }
-
-/* ------------------------------------------------------------------- toast */
-
+/* Toast for "added to cart" confirmation */
 .was-toast {
 	position: fixed;
-	inset-inline-end: 22px;
-	bottom: 26px;
-	z-index: 100001;
-	background: var(--was-ink, #1f1d1b);
-	color: #f7efe2;
-	border-radius: 12px;
-	padding: 11px 18px;
-	font-size: 13.5px;
-	box-shadow: 0 22px 44px -22px rgba(0, 0, 0, .6);
+	bottom: 24px;
+	left: 50%;
+	transform: translateX(-50%) translateY(12px);
+	background: #1f1d1b;
+	color: #f8f1e5;
+	border-radius: 999px;
+	padding: 10px 18px;
+	font-size: 13px;
+	box-shadow: 0 18px 40px -20px rgba(20, 18, 16, .6);
 	opacity: 0;
-	transform: translateY(10px);
-	transition: opacity .2s ease, transform .2s ease;
 	pointer-events: none;
+	transition: opacity .2s ease, transform .2s ease;
+	z-index: 9999;
 }
 
-.was-toast.is-on { opacity: 1; transform: translateY(0); }
+.was-toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-.was-sr {
-	position: absolute;
-	width: 1px; height: 1px;
-	padding: 0; margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-	border: 0;
-}
+/* --------------------------------------------------------------- RTL & mobile */
 
-.was-mark {
-	background: color-mix(in srgb, var(--was-accent) 22%, transparent);
-	border-radius: 3px;
-	padding: 0 2px;
-}
+[dir="rtl"] .was-box { padding: 6px 14px 6px 6px; }
+[dir="rtl"] .was-item-side { align-items: flex-start; }
 
-/* ------------------------------------------------------------- responsive */
-
-@media (max-width: 680px) {
-	.was-box { padding: 6px 8px; gap: 6px; }
-	.was-clear, .was-vision, .was-voice { width: 32px; height: 32px; flex-basis: 32px; }
+@media (max-width: 640px) {
 	.was-panel {
 		position: fixed;
-		inset-inline: 8px;
+		inset: auto 0 0 0;
 		top: auto;
-		bottom: 8px;
-		border-radius: 18px;
+		max-height: 82dvh;
+		border-radius: 18px 18px 0 0;
 	}
-	.was-results { max-height: 58vh; }
-	.was-item { grid-template-columns: 48px minmax(0, 1fr); }
-	.was-thumb { width: 48px; height: 48px; }
-	.was-item-side { grid-column: 2; flex-direction: row; align-items: center; gap: 10px; }
+	.was-item { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; }
+	.was-thumb { width: 44px; height: 44px; }
+	.was-add { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.wsp-ai-search *, .wsp-ai-search *::before, .wsp-ai-search *::after {
-		animation-duration: .001ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: .001ms !important;
-	}
+	.was-panel,
+	.was-vision-card,
+	.was-voice.is-listening,
+	.was-spinner { animation: none; }
+	.was-toast { transition: none; }
 }
-
-/* ==========================================================================
- * Colour moods
- *
- * AI_Settings offers five palettes in the dropdown and AI_Search puts the
- * slug on the wrapper as `.wsp-ai-search--<slug>`, but nothing defined them,
- * so every choice rendered identically. Each mood below only re-declares the
- * custom properties, which means the layout, dropdown and RTL rules keep
- * working untouched.
- * ========================================================================== */
-
-/* Ink  near-black, editorial, for fashion and gallery themes. */
-.wsp-ai-search--ink {
-	--was-ink: #14110f;
-	--was-muted: #6b625c;
-	--was-accent: #14110f;
-	--was-soft: #f4f1ed;
-	--was-line: rgba(20, 17, 15, .16);
-}
-.wsp-ai-search--ink .was-box { background: #fff; }
-.wsp-ai-search--ink .was-input::placeholder { color: #9a908a; }
-.wsp-ai-search--ink .was-panel { border-color: rgba(20, 17, 15, .14); }
-.wsp-ai-search--ink .was-item:hover { background: #f6f3ef; }
-
-/* Rose — warm blush, for beauty, jewellery and gifting. */
-.wsp-ai-search--rose {
-	--was-ink: #2b1b21;
-	--was-muted: #7d6570;
-	--was-accent: #b5647d;
-	--was-soft: #fdf3f5;
-	--was-line: rgba(43, 27, 33, .12);
-}
-.wsp-ai-search--rose .was-box { background: #fffafb; }
-.wsp-ai-search--rose .was-icon { color: #b5647d; }
-.wsp-ai-search--rose .was-chip { background: #fdf3f5; border-color: rgba(181, 100, 125, .28); color: #8d4a60; }
-.wsp-ai-search--rose .was-chip:hover { background: #f9e6eb; }
-.wsp-ai-search--rose .was-item:hover { background: #fdf5f7; }
-.wsp-ai-search--rose .was-add { background: #2b1b21; color: #fff; }
-
-/* Mint — cool sage, for wellness, organic and home. */
-.wsp-ai-search--mint {
-	--was-ink: #16241e;
-	--was-muted: #5f7469;
-	--was-accent: #3f8f69;
-	--was-soft: #f1f8f4;
-	--was-line: rgba(22, 36, 30, .12);
-}
-.wsp-ai-search--mint .was-box { background: #fbfefc; }
-.wsp-ai-search--mint .was-icon { color: #3f8f69; }
-.wsp-ai-search--mint .was-chip { background: #f1f8f4; border-color: rgba(63, 143, 105, .26); color: #2f6b4f; }
-.wsp-ai-search--mint .was-chip:hover { background: #e5f3eb; }
-.wsp-ai-search--mint .was-item:hover { background: #f3faf6; }
-.wsp-ai-search--mint .was-add { background: #2f6b4f; color: #fff; }
-
-/* Violet — deep violet, for tech, gaming and night themes. */
-.wsp-ai-search--violet {
-	--was-ink: #1d1830;
-	--was-muted: #6a6386;
-	--was-accent: #6f56c9;
-	--was-soft: #f5f2fd;
-	--was-line: rgba(29, 24, 48, .13);
-}
-.wsp-ai-search--violet .was-box { background: #fdfcff; }
-.wsp-ai-search--violet .was-icon { color: #6f56c9; }
-.wsp-ai-search--violet .was-chip { background: #f5f2fd; border-color: rgba(111, 86, 201, .26); color: #57419f; }
-.wsp-ai-search--violet .was-chip:hover { background: #ece7fa; }
-.wsp-ai-search--violet .was-item:hover { background: #f8f5ff; }
-.wsp-ai-search--violet .was-add { background: #4f3ba0; color: #fff; }
-
-/* Gold (default) gets a slightly richer resting state than the base rules. */
-.wsp-ai-search--gold .was-icon { color: #ad8348; }
-.wsp-ai-search--gold .was-chip { border-color: rgba(173, 131, 72, .28); color: #8a6524; }
-.wsp-ai-search--gold .was-add { background: #1f1d1b; color: #fff; }
-
-/* ------------------------------------------------------------- layouts */
-
-/* Pill — the default, a single rounded row. */
-.wsp-ai-search--pill .was-box { border-radius: 999px; }
-
-/* Panel — a taller, squarer field for hero sections. */
-.wsp-ai-search--panel .was-box {
-	border-radius: 14px;
-	padding-block: 6px;
-	box-shadow: 0 18px 40px -26px rgba(31, 29, 27, .45);
-}
-
-/* Minimal — no chrome until focus, for minimalist themes. */
-.wsp-ai-search--minimal .was-box {
-	background: transparent;
-	border-color: transparent;
-	border-block-end: 1px solid var(--was-line);
-	border-radius: 0;
-	padding-inline: 2px;
-}
-.wsp-ai-search--minimal .was-box:focus-within {
-	background: #fff;
-	border-color: var(--was-line);
-	border-radius: var(--was-radius);
-	padding-inline: 14px;
-}
-
-/* Glass — translucent, for image and video heroes. */
-.wsp-ai-search--glass .was-box {
-	background: rgba(255, 255, 255, .62);
-	-webkit-backdrop-filter: blur(14px) saturate(1.4);
-	backdrop-filter: blur(14px) saturate(1.4);
-	border-color: rgba(255, 255, 255, .55);
-	box-shadow: 0 20px 50px -28px rgba(0, 0, 0, .55);
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-	.wsp-ai-search--glass .was-box { background: rgba(255, 255, 255, .94); }
-}
-
-/* Solid — high contrast on busy photography. */
-.wsp-ai-search--solid .was-box { background: #fff; box-shadow: 0 12px 30px -18px rgba(0, 0, 0, .4); }

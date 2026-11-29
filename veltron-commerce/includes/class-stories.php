@@ -23,6 +23,7 @@ final class Stories {
 
 	const MENU_SLUG = 'wsp-stories';
 	const CPT       = 'wsp_story';
+	const OPTION      = 'wsp_stories_cfg';
 	const NONCE     = 'wsp_stories_nonce';
 
 	/**
@@ -44,7 +45,50 @@ final class Stories {
 			return;
 		}
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 20 );
+		add_action( 'admin_post_wsp_stories_save_cfg', array( __CLASS__, 'handle_save_cfg' ) );
+		add_action( 'woocommerce_before_main_content', array( __CLASS__, 'maybe_auto_render' ), 8 );
+		add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'maybe_auto_render' ), 45 );
 	}
+
+	/**
+	 * Story settings.
+	 *
+	 * Auto-placement is off by default: a plugin must never quietly insert a
+	 * block into a shop that was already designed without one.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function config(): array {
+		$defaults = array(
+			'auto_place' => 'no',
+			'auto_where' => 'shop',
+		);
+		$saved = get_option( self::OPTION, array() );
+		return wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
+	}
+
+	/**
+	 * Persist the automatic-placement settings.
+	 *
+	 * @return void
+	 */
+	public static function handle_save_cfg(): void {
+		Suite_Util::require_cap();
+		check_admin_referer( self::OPTION );
+
+		$cfg = array(
+			'auto_place' => empty( $_POST['auto_place'] ) ? 'no' : 'yes',
+			'auto_where' => isset( $_POST['auto_where'] ) ? sanitize_key( wp_unslash( (string) $_POST['auto_where'] ) ) : 'shop',
+		);
+		if ( ! in_array( $cfg['auto_where'], array( 'shop', 'product', 'both' ), true ) ) {
+			$cfg['auto_where'] = 'shop';
+		}
+		update_option( self::OPTION, $cfg, false );
+
+		wp_safe_redirect( add_query_arg( 'wsp_state', 'saved', admin_url( 'admin.php?page=' . self::MENU_SLUG ) ) );
+		exit;
+	}
+
 
 	/**
 	 * Story set CPT (public so it can be queried, but not independently browsable).
@@ -157,6 +201,52 @@ final class Stories {
 	/* ---------------------------------------------------------------------
 	 * Front-end markup
 	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Auto-placement: draw the story rail on the shop and product pages.
+	 *
+	 * The shortcode works, but a story set that nobody pasted a shortcode for
+	 * is invisible — which is exactly what happens after "Add story set". This
+	 * renders a compact rail automatically when the shop owner has switched
+	 * auto-placement on (default off, so an existing layout never changes
+	 * under them).
+	 *
+	 * @return void
+	 */
+	public static function maybe_auto_render(): void {
+		$cfg = self::config();
+		if ( 'yes' !== (string) ( $cfg['auto_place'] ?? 'no' ) ) {
+			return;
+		}
+		if ( is_admin() || is_feed() || wp_doing_ajax() || is_embed() ) {
+			return;
+		}
+
+		$where = (string) ( $cfg['auto_where'] ?? 'shop' );
+		$show  = false;
+		if ( 'shop' === $where && function_exists( 'is_shop' ) && ( is_shop() || is_product_category() ) ) {
+			$show = true;
+		} elseif ( 'product' === $where && function_exists( 'is_product' ) && is_product() ) {
+			$show = true;
+		} elseif ( 'both' === $where ) {
+			$show = ( function_exists( 'is_shop' ) && ( is_shop() || is_product_category() ) )
+				|| ( function_exists( 'is_product' ) && is_product() );
+		}
+
+		if ( ! $show ) {
+			return;
+		}
+
+		$sets = self::sets();
+		if ( empty( $sets ) ) {
+			return;
+		}
+
+		echo '<div class="wsp-stories-auto">';
+		// The shortcode already handles escaping and asset loading.
+		echo self::shortcode( array( 'limit' => 10 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</div>';
+	}
 
 	/**
 	 * Register (not enqueue) assets so shortcode/CSS-only pages stay light.
@@ -477,14 +567,36 @@ final class Stories {
 		);
 		$ver = WSP_VERSION . '.1';
 		wp_enqueue_style( 'wsp-suite', WSP_PLUGIN_URL . 'assets/css/wsp-suite.css', array(), $ver );
+		$cfg = self::config();
 
 		Suite_Util::header(
 			self::MENU_SLUG,
 			__( 'Shoppable Stories', 'wsp-elementor-product' ),
-			__( 'Full-screen, timed story slides with product cards. Drop the block on any page with [veltron_stories].', 'wsp-elementor-product' ),
+			__( 'Full-screen, timed story slides with product cards. Place [veltron_stories] anywhere, or let the plugin place them for you below.', 'wsp-elementor-product' ),
 			__( 'Experience', 'wsp-elementor-product' )
 		);
 		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wsp-suite-card" style="margin-bottom:18px">
+			<input type="hidden" name="action" value="wsp_stories_save_cfg" />
+			<?php wp_nonce_field( self::OPTION ); ?>
+			<h2 style="margin-top:0"><?php esc_html_e( 'Automatic placement', 'wsp-elementor-product' ); ?></h2>
+			<p class="wsp-suite-hint"><?php esc_html_e( 'Turn this on and the story rail appears on the shop and/or product pages without any shortcode. It stays off until you ask for it, so an existing layout is never changed underneath you.', 'wsp-elementor-product' ); ?></p>
+			<div class="wsp-suite-fields">
+				<label class="wsp-suite-field">
+					<span class="wsp-suite-field-label"><?php esc_html_e( 'Show stories automatically', 'wsp-elementor-product' ); ?></span>
+					<span class="wsp-toggle"><input type="checkbox" name="auto_place" value="yes" <?php checked( 'yes', (string) $cfg['auto_place'] ); ?> /><span class="wsp-toggle-track"></span></span>
+				</label>
+				<label class="wsp-suite-field">
+					<span class="wsp-suite-field-label"><?php esc_html_e( 'Where', 'wsp-elementor-product' ); ?></span>
+					<select name="auto_where">
+						<option value="shop" <?php selected( 'shop', (string) $cfg['auto_where'] ); ?>><?php esc_html_e( 'Shop & category pages', 'wsp-elementor-product' ); ?></option>
+						<option value="product" <?php selected( 'product', (string) $cfg['auto_where'] ); ?>><?php esc_html_e( 'Product pages', 'wsp-elementor-product' ); ?></option>
+						<option value="both" <?php selected( 'both', (string) $cfg['auto_where'] ); ?>><?php esc_html_e( 'Both', 'wsp-elementor-product' ); ?></option>
+					</select>
+				</label>
+			</div>
+			<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Save placement', 'wsp-elementor-product' ); ?></button></p>
+		</form>
 		<div class="wsp-suite-grid is-2">
 			<div class="wsp-suite-card is-flush">
 				<div class="wsp-suite-card-head">

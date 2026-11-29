@@ -36,7 +36,17 @@ final class Promo_Bar {
 			return;
 		}
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 25 );
-		add_action( 'wp_footer', array( __CLASS__, 'render_bar' ), 40 );
+		// The bar is an announcement at the top of the document, so it has to be
+		// printed at the top. Rendering it in wp_footer (the previous behaviour)
+		// forced position:fixed, which covered the footer and read like a cookie
+		// banner. wp_body_open exists in every theme since WP 5.2; the fallback
+		// keeps older themes working at the cost of the bar sitting after the
+		// header instead of before it.
+		if ( function_exists( 'wp_body_open' ) ) {
+			add_action( 'wp_body_open', array( __CLASS__, 'render_bar' ), 5 );
+		} else {
+			add_action( 'wp_footer', array( __CLASS__, 'render_bar' ), 5 );
+		}
 		if ( is_product() ) {
 			add_action( 'woocommerce_after_add_to_cart_form', array( __CLASS__, 'sticky_cta' ), 20 );
 		}
@@ -117,6 +127,9 @@ final class Promo_Bar {
 	 * @param array<string, mixed> $cfg Config.
 	 */
 	private static function should_show( array $cfg ): bool {
+		if ( is_admin() || is_feed() || wp_doing_ajax() || is_embed() ) {
+			return false;
+		}
 		if ( 'yes' !== (string) $cfg['bar_enabled'] || ! self::in_window( (string) $cfg['bar_ends'] ) ) {
 			return false;
 		}

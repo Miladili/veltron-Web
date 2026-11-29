@@ -8,8 +8,19 @@
 (function () {
 	'use strict';
 
-	var root = document.querySelector('.wsp-spin');
-	if (!root) {
+	/**
+	 * Bind one wheel.
+	 *
+	 * Previously this script grabbed the first `.wsp-spin` on the page and
+	 * stopped, so a page that carried the shortcode *and* the popup left the
+	 * popup's canvas blank (it never got a renderer). It is now a function that
+	 * can be called for each wheel, and it is published so the popup trigger
+	 * can bind a wheel that it reveals later.
+	 *
+	 * @param {Element} root Wheel root carrying data-wsp-spin.
+	 */
+	function initWheel(root) {
+	if (!root || root.dataset.wspSpinBound === '1') {
 		return;
 	}
 
@@ -19,6 +30,7 @@
 	} catch (err) {
 		return;
 	}
+	root.dataset.wspSpinBound = '1';
 
 	var canvas = root.querySelector('.wsp-spin-wheel');
 	var form = root.querySelector('.wsp-spin-form');
@@ -242,4 +254,156 @@
 	});
 
 	drawWheel();
+
+	} // end initWheel()
+
+	// Expose for the popup trigger, which reveals a wheel after page load.
+	window.wspSpinInit = initWheel;
+
+	Array.prototype.forEach.call(document.querySelectorAll('.wsp-spin'), initWheel);
+})();
+
+/* ============================================================================
+ * Popup mode
+ *
+ * Opens the wheel on a delay or a scroll depth — whichever the shop owner set —
+ * and only once per visitor when they asked for that. The wheel itself is the
+ * same widget the shortcode renders, so there is one renderer, not two.
+ * ========================================================================= */
+(function () {
+	'use strict';
+
+	var shell = document.querySelector('[data-wsp-spin-popup]');
+	if (!shell) {
+		return;
+	}
+
+	var root = shell.querySelector('[data-wsp-spin]');
+	if (!root) {
+		return;
+	}
+
+	var cfg = {};
+	try {
+		cfg = JSON.parse(root.getAttribute('data-wsp-spin') || '{}') || {};
+	} catch (err) {
+		cfg = {};
+	}
+
+	var rules = cfg.popup || {};
+	var storeKey = 'wspSpinPopupSeen';
+	var delay = Math.max(0, parseInt(rules.delay, 10) || 0) * 1000;
+	var scroll = Math.max(0, Math.min(100, parseInt(rules.scroll, 10) || 0));
+	var once = rules.once !== false;
+	var open = false;
+	var timer = null;
+
+	function seen() {
+		if (!once) {
+			return false;
+		}
+		try {
+			return window.localStorage.getItem(storeKey) === '1';
+		} catch (err) {
+			return false;
+		}
+	}
+
+	function markSeen() {
+		if (!once) {
+			return;
+		}
+		try {
+			window.localStorage.setItem(storeKey, '1');
+		} catch (err) {
+			/* private mode — the popup will simply offer itself again */
+		}
+	}
+
+	function show() {
+		if (open || seen()) {
+			return;
+		}
+		open = true;
+		shell.hidden = false;
+		document.documentElement.style.overflow = 'hidden';
+		markSeen();
+
+		// The canvas renders lazily; the modal is the first time it is visible.
+		if (typeof window.wspSpinInit === 'function') {
+			window.wspSpinInit(root);
+		} else {
+			root.dispatchEvent(new CustomEvent('wsp:spin-init'));
+		}
+
+		var email = shell.querySelector('input[type="email"]');
+		if (email) {
+			window.setTimeout(function () { email.focus(); }, 260);
+		}
+	}
+
+	function hide() {
+		if (!open) {
+			return;
+		}
+		open = false;
+		shell.hidden = true;
+		document.documentElement.style.overflow = '';
+	}
+
+	// Delay trigger.
+	if (delay > 0) {
+		timer = window.setTimeout(show, delay);
+	}
+
+	// Scroll-depth trigger, whichever comes first.
+	if (scroll > 0) {
+		var onScroll = function () {
+			if (open) {
+				return;
+			}
+			var doc = document.documentElement;
+			var max = doc.scrollHeight - window.innerHeight;
+			if (max <= 0) {
+				return;
+			}
+			var pct = (window.pageYOffset / max) * 100;
+			if (pct >= scroll) {
+				window.removeEventListener('scroll', onScroll);
+				show();
+			}
+		};
+		window.addEventListener('scroll', onScroll, { passive: true });
+	}
+
+	// Neither trigger configured: open on first meaningful interaction.
+	if (delay === 0 && scroll === 0) {
+		window.setTimeout(show, 2500);
+	}
+
+	shell.addEventListener('click', function (event) {
+		if (event.target === shell || event.target.closest('.wsp-spin-popup-close')) {
+			hide();
+		}
+	});
+
+	document.addEventListener('keydown', function (event) {
+		if (event.key === 'Escape' && open) {
+			hide();
+		}
+	});
+
+	// A visitor who already won should not be interrupted again.
+	if (window.localStorage) {
+		try {
+			if (window.localStorage.getItem('wspSpinWon') === '1') {
+				markSeen();
+				if (timer) {
+					window.clearTimeout(timer);
+				}
+			}
+		} catch (err) {
+			/* ignore */
+		}
+	}
 })();

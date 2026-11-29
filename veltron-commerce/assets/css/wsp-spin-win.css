@@ -192,3 +192,176 @@
 @media (max-width: 782px) {
 	.wsp-spin-seg-row { grid-template-columns: 1fr 1fr; }
 }
+
+/* ============================================================================
+ * Popup mode — a single, calm invitation.
+ *
+ * The shortcode is a full-width section; the popup is a modal that has to earn
+ * the interruption. So: one column, the wheel first (it is the promise), the
+ * e-mail field second, and everything dismissable with Escape or a backdrop
+ * click.
+ * ========================================================================= */
+
+.wsp-spin-popup {
+	position: fixed;
+	inset: 0;
+	z-index: 99995;
+	display: grid;
+	place-items: center;
+	padding: 20px;
+	background: rgba(18, 16, 14, .55);
+	backdrop-filter: blur(3px);
+	animation: wsp-spin-veil .2s ease both;
+}
+
+.wsp-spin-popup[hidden] { display: none; }
+
+@keyframes wsp-spin-veil { from { opacity: 0; } to { opacity: 1; } }
+
+.wsp-spin-popup-card {
+	position: relative;
+	width: min(440px, 100%);
+	max-height: calc(100dvh - 40px);
+	overflow-y: auto;
+	padding: 30px 28px 24px;
+	border-radius: 24px;
+	background:
+		radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--wsp-spin-accent) 13%, transparent), transparent 55%),
+		#fff;
+	box-shadow: 0 40px 90px -40px rgba(18, 16, 14, .6);
+	text-align: center;
+	animation: wsp-spin-card .26s cubic-bezier(.22, .9, .32, 1.05) both;
+}
+
+@keyframes wsp-spin-card {
+	from { opacity: 0; transform: translateY(16px) scale(.97); }
+	to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wsp-spin-popup-close {
+	position: absolute;
+	top: 12px;
+	inset-inline-end: 12px;
+	width: 32px;
+	height: 32px;
+	border: 0;
+	border-radius: 9px;
+	background: transparent;
+	color: #8a8378;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background .15s ease, color .15s ease;
+}
+
+.wsp-spin-popup-close:hover { background: #f4f1ec; color: #1f1d1b; }
+
+.wsp-spin-popup-kicker {
+	display: inline-block;
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--wsp-spin-accent);
+	margin-bottom: 8px;
+}
+
+.wsp-spin-popup-title {
+	margin: 0 0 6px;
+	font-size: 23px;
+	line-height: 1.25;
+	font-weight: 700;
+	color: var(--wsp-spin-ink);
+	letter-spacing: -.01em;
+}
+
+.wsp-spin-popup-sub {
+	margin: 0 0 18px;
+	font-size: 13.5px;
+	line-height: 1.55;
+	color: #6f6860;
+}
+
+/* Inside the modal the panel collapses to one column and loses its frame. */
+.wsp-spin--popup .wsp-spin-panel {
+	display: block;
+	background: transparent;
+	box-shadow: none;
+	border-radius: 0;
+	padding: 0;
+}
+
+.wsp-spin--popup .wsp-spin-stage { margin: 0 auto 18px; }
+
+.wsp-spin--popup .wsp-spin-wheel {
+	width: min(260px, 62vw);
+	height: min(260px, 62vw);
+}
+
+.wsp-spin--popup .wsp-spin-copy { text-align: start; }
+
+.wsp-spin--popup .wsp-spin-copy h2,
+.wsp-spin--popup .wsp-spin-copy > p,
+.wsp-spin--popup .wsp-spin-kicker { display: none; }
+
+.wsp-spin--popup .wsp-spin-form { gap: 10px; }
+
+.wsp-spin--popup .wsp-spin-form label span {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #6f6860;
+}
+
+.wsp-spin--popup .wsp-spin-form input[type="email"] {
+	width: 100%;
+	padding: 12px 14px;
+	border: 1px solid rgba(31, 29, 27, .14);
+	border-radius: 12px;
+	background: #fbf9f5;
+	font-size: 14px;
+	transition: border-color .15s ease, background .15s ease;
+}
+
+.wsp-spin--popup .wsp-spin-form input[type="email"]:focus {
+	border-color: var(--wsp-spin-accent);
+	background: #fff;
+	outline: none;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--wsp-spin-accent) 14%, transparent);
+}
+
+.wsp-spin--popup .wsp-spin-btn {
+	width: 100%;
+	padding: 13px 18px;
+	border: 0;
+	border-radius: 12px;
+	background: linear-gradient(140deg, var(--wsp-spin-ink), #35312b);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: transform .15s ease, filter .15s ease;
+}
+
+.wsp-spin--popup .wsp-spin-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.wsp-spin--popup .wsp-spin-btn[disabled] { opacity: .55; cursor: default; transform: none; }
+
+.wsp-spin--popup .wsp-spin-result { margin-top: 12px; font-size: 13.5px; text-align: center; }
+
+.wsp-spin-popup-foot {
+	margin: 16px 0 0;
+	font-size: 11px;
+	line-height: 1.5;
+	color: #a09789;
+}
+
+/* Phones */
+@media (max-width: 520px) {
+	.wsp-spin-popup { padding: 12px; align-items: end; }
+	.wsp-spin-popup-card { padding: 26px 20px 20px; border-radius: 20px; }
+	.wsp-spin-popup-title { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wsp-spin-popup,
+	.wsp-spin-popup-card { animation: none; }
+}

@@ -1,247 +1,301 @@
 /**
- * Promo bar, countdowns, sticky product CTA.
+ * Veltron Smart Promo Bar + sticky mobile add-to-cart.
+ *
+ * Design intent: an announcement bar belongs at the TOP of the viewport, in the
+ * document flow, so it can never cover the footer or the cookie ribbon. The
+ * previous version pinned itself to the bottom with position:fixed, which hid
+ * content and read like a cookie banner rather than a promotion.
+ *
+ * Everything here is logical-property based so RTL mirrors correctly.
  *
  * @package WSP_Elementor_Product
  */
 
-/* -------------------------------------------------------------- promo bar */
+/* ------------------------------------------------------------------ the bar */
 
 .wsp-pb {
 	--wsp-pb-bg: #1f1d1b;
-	--wsp-pb-fg: #f4e9d6;
-	--wsp-pb-accent: #ad8348;
-	position: fixed;
-	inset-block-end: 0;
-	inset-inline: 0;
+	--wsp-pb-fg: #f6ecdb;
+	--wsp-pb-accent: #e0b874;
+	position: relative;
 	z-index: 9990;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 14px;
 	flex-wrap: wrap;
-	padding: 11px 52px 11px 20px;
+	gap: 10px 16px;
+	padding: 10px 52px 10px 20px;
 	background: var(--wsp-pb-bg);
 	color: var(--wsp-pb-fg);
 	font-size: 13px;
-	line-height: 1.4;
-	box-shadow: 0 -16px 40px -30px rgba(0, 0, 0, .7);
-	transition: transform .28s ease, opacity .28s ease;
+	line-height: 1.45;
+	text-align: center;
+	border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 
+.wsp-pb[hidden] { display: none; }
+
+/* Dismissed: collapses out of the document so no gap is left behind.
+   The JS toggles `.is-hidden` on the bar and `.wsp-pb-open` on <body>. */
+.wsp-pb.is-hidden {
+	display: none;
+}
+
+/* Only reserve room for a fixed sibling when one is actually on screen. */
+body.wsp-pb-open { padding-top: 0; }
+
+/* Preview inside the settings screen mirrors the live bar exactly. */
 .wsp-pb.is-preview {
 	position: static;
-	border-radius: 13px;
-	box-shadow: none;
-	padding: 14px 46px 14px 18px;
+	border-radius: 12px;
+	padding: 12px 46px 12px 18px;
 	margin-top: 6px;
 }
 
-.wsp-pb.is-hidden,
-.wsp-pb.is-expired {
-	transform: translateY(110%);
-	opacity: 0;
-	pointer-events: none;
+.wsp-pb-text {
+	margin: 0;
+	font-weight: 500;
+	letter-spacing: .005em;
 }
 
-.wsp-pb.is-preview.is-expired { transform: none; opacity: 1; }
+.wsp-pb-text strong { color: var(--wsp-pb-accent); }
 
-.wsp-pb-text { margin: 0; font-size: 13px; }
+/* ------------------------------- copyable coupon */
 
 .wsp-pb-code {
 	display: inline-flex;
 	align-items: center;
-	gap: 7px;
-	border: 1px dashed rgba(255, 255, 255, .42);
-	background: rgba(255, 255, 255, .07);
-	border-radius: 999px;
-	padding: 3px 11px;
-	font-family: Menlo, Consolas, monospace;
-	font-size: 12px;
-	letter-spacing: .08em;
+	gap: 8px;
+	border: 1px dashed color-mix(in srgb, var(--wsp-pb-fg) 45%, transparent);
+	background: rgba(255, 255, 255, .06);
+	border-radius: 8px;
+	padding: 5px 11px;
+	font: inherit;
 	color: inherit;
 	cursor: pointer;
 	transition: background .15s ease, border-color .15s ease;
+	white-space: nowrap;
 }
 
-.wsp-pb-code:hover { background: rgba(255, 255, 255, .14); }
-.wsp-pb-code.is-copied { border-style: solid; border-color: #8fd7ae; }
+.wsp-pb-code:hover {
+	background: rgba(255, 255, 255, .13);
+	border-color: var(--wsp-pb-accent);
+}
+
+.wsp-pb-code-value {
+	font-weight: 700;
+	letter-spacing: .08em;
+	color: var(--wsp-pb-accent);
+}
 
 .wsp-pb-code-hint {
-	font-family: Helvetica, Arial, sans-serif;
-	font-size: 10px;
-	letter-spacing: .04em;
-	text-transform: uppercase;
-	opacity: .62;
+	font-size: 11px;
+	opacity: .72;
 }
+
+.wsp-pb.is-expired .wsp-pb-timer { opacity: .45; }
+.wsp-pb-code.is-copied { border-style: solid; border-color: #4fa87a; }
+.wsp-pb-code.is-copied .wsp-pb-code-hint { color: #8fd6ae; opacity: 1; }
+
+/* ------------------------------- countdown */
 
 .wsp-pb-timer {
 	display: inline-flex;
 	align-items: baseline;
-	gap: 1px;
+	gap: 2px;
 	font-variant-numeric: tabular-nums;
 	font-size: 13px;
-	font-weight: 600;
-	letter-spacing: .03em;
 }
 
-.wsp-pb-timer b { font-weight: 600; }
-.wsp-pb-timer i { font-style: normal; opacity: .55; margin-inline-end: 2px; }
-.wsp-pb-timer [data-unit="d"] { margin-inline-end: 1px; }
+.wsp-pb-timer b {
+	font-weight: 700;
+	min-width: 1.7ch;
+	text-align: center;
+	background: rgba(255, 255, 255, .08);
+	border-radius: 5px;
+	padding: 2px 4px;
+}
+
+.wsp-pb-timer i {
+	font-style: normal;
+	opacity: .5;
+	font-size: 11px;
+	margin-inline-end: 3px;
+}
+
+/* ------------------------------- call to action */
 
 .wsp-pb-cta {
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 15px;
 	border-radius: 999px;
 	background: var(--wsp-pb-accent);
-	color: #fff;
-	font-size: 12.5px;
+	color: #1f1d1b;
 	font-weight: 600;
-	padding: 6px 15px;
+	font-size: 12.5px;
 	text-decoration: none;
-	transition: filter .15s ease;
+	white-space: nowrap;
+	transition: transform .15s ease, filter .15s ease;
 }
 
-.wsp-pb-cta:hover { color: #fff; filter: brightness(1.08); }
+.wsp-pb-cta:hover { transform: translateY(-1px); filter: brightness(1.06); color: #1f1d1b; }
+
+/* ------------------------------- close */
 
 .wsp-pb-close {
 	position: absolute;
-	inset-inline-end: 14px;
-	inset-block-start: 50%;
+	inset-inline-end: 12px;
+	top: 50%;
 	transform: translateY(-50%);
-	width: 26px;
-	height: 26px;
+	width: 28px;
+	height: 28px;
 	border: 0;
-	border-radius: 50%;
+	border-radius: 8px;
 	background: transparent;
 	color: inherit;
-	opacity: .55;
-	font-size: 17px;
+	font-size: 18px;
 	line-height: 1;
 	cursor: pointer;
+	opacity: .55;
+	transition: opacity .15s ease, background .15s ease;
 }
 
-.wsp-pb.is-preview .wsp-pb-close { display: none; }
-.wsp-pb-close:hover { opacity: 1; background: rgba(255, 255, 255, .14); }
+.wsp-pb-close:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
 
-/* Keep page content visible above the fixed bar. */
-body.wsp-pb-open { padding-block-end: 48px; }
+/* When the theme has an admin bar, the bar still sits in flow — no offset
+   needed because it is not fixed. */
+.admin-bar .wsp-pb { top: auto; }
 
-/* -------------------------------------------------------------- countdown */
-
-.wsp-cd {
-	--wsp-pb-accent: #ad8348;
-	display: inline-flex;
-	align-items: center;
-	gap: 14px;
-	flex-wrap: wrap;
-	padding: 12px 16px;
-	border: 1px solid #efe7da;
-	border-radius: 14px;
-	background: #fffdf9;
-	color: #1f1d1b;
-}
-
-.wsp-cd-label {
-	font-size: 10.5px;
-	letter-spacing: .12em;
-	text-transform: uppercase;
-	color: #6f6860;
-	font-weight: 600;
-}
-
-.wsp-cd-units { display: inline-flex; gap: 8px; align-items: flex-end; }
-
-.wsp-cd-unit { display: flex; flex-direction: column; align-items: center; min-width: 42px; }
-
-.wsp-cd-unit b {
-	font-size: 21px;
-	font-weight: 600;
-	line-height: 1.05;
-	letter-spacing: -.02em;
-	font-variant-numeric: tabular-nums;
-}
-
-.wsp-cd-unit i {
-	font-style: normal;
-	font-size: 9.5px;
-	letter-spacing: .07em;
-	text-transform: uppercase;
-	color: #9a938a;
-}
-
-.wsp-cd.is-over { color: #b4453f; }
-
-.wsp-cd.is-blocks .wsp-cd-unit {
-	background: #1f1d1b;
-	color: #f6ecdc;
-	border-radius: 10px;
-	padding: 9px 11px;
-	min-width: 54px;
-}
-
-.wsp-cd.is-blocks .wsp-cd-unit i { color: rgba(246, 236, 220, .6); }
-
-.wsp-cd.is-over .wsp-cd-unit { background: #fbeae7; color: #b4453f; }
-
-/* ------------------------------------------------------------- sticky CTA */
+/* ------------------------------- sticky mobile add-to-cart */
 
 .wsp-pcta {
-	--wsp-pcta-accent: #ad8348;
-	display: none;
+	position: fixed;
+	inset-inline: 0;
+	inset-block-end: 0;
+	z-index: 9992;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+	background: #fff;
+	border-top: 1px solid rgba(31, 29, 27, .1);
+	box-shadow: 0 -14px 34px -22px rgba(20, 18, 16, .45);
+	/* The JS reveals the bar by clearing the `hidden` attribute once the real
+	   add-to-cart button leaves the viewport, so the slide-in is driven by an
+	   animation rather than a class toggle. */
+	animation: wsp-pcta-in .26s cubic-bezier(.22, .9, .32, 1) both;
 }
 
-@media (max-width: 900px) {
-	.wsp-pcta {
-		position: fixed;
-		inset-block-end: 0;
-		inset-inline: 0;
-		z-index: 9989;
-		display: flex;
-		align-items: center;
-		gap: 11px;
-		padding: 10px 13px calc(10px + env(safe-area-inset-bottom, 0));
-		background: rgba(255, 253, 249, .98);
-		-webkit-backdrop-filter: blur(14px);
-		backdrop-filter: blur(14px);
-		border-block-start: 1px solid rgba(31, 29, 27, .1);
-		box-shadow: 0 -14px 34px -26px rgba(31, 29, 27, .6);
-		transform: translateY(0);
-		transition: transform .26s ease;
-	}
-
-	.wsp-pcta[hidden] { display: flex; transform: translateY(115%); }
-	body.wsp-pb-open .wsp-pcta { inset-block-end: 46px; }
+@keyframes wsp-pcta-in {
+	from { transform: translateY(110%); opacity: 0; }
+	to   { transform: translateY(0);    opacity: 1; }
 }
+
+.wsp-pcta[hidden] { display: none; }
+
+/* Reserve page room only while the bar is actually visible. */
+body.wsp-pcta-open { padding-bottom: 72px; }
 
 .wsp-pcta img {
-	width: 42px;
-	height: 42px;
+	width: 44px;
+	height: 44px;
 	border-radius: 9px;
 	object-fit: cover;
-	background: #faf6ef;
-	flex: 0 0 42px;
+	border: 1px solid rgba(31, 29, 27, .09);
 }
 
-.wsp-pcta-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.wsp-pcta-meta strong { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wsp-pcta-meta span { font-size: 12px; color: #6f6860; }
+.wsp-pcta-meta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+.wsp-pcta-meta strong {
+	font-size: 13px;
+	font-weight: 600;
+	color: #1f1d1b;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.wsp-pcta-meta span { font-size: 12.5px; color: #6f6860; }
+.wsp-pcta-meta span del { color: #a9a29a; margin-inline-end: 4px; }
+.wsp-pcta-meta span ins { text-decoration: none; font-weight: 600; color: #1f1d1b; }
 
 .wsp-pcta-btn {
-	flex: 0 0 auto;
 	border: 0;
-	border-radius: 999px;
-	background: var(--wsp-pcta-accent);
+	border-radius: 11px;
+	padding: 11px 18px;
+	background: var(--wsp-pcta-accent, #ad8348);
 	color: #fff;
-	font-size: 12.5px;
+	font: inherit;
+	font-size: 13px;
 	font-weight: 600;
-	font-family: inherit;
-	padding: 11px 20px;
+	white-space: nowrap;
 	cursor: pointer;
 	transition: filter .15s ease;
 }
 
-.wsp-pcta-btn:hover:not([disabled]) { filter: brightness(1.08); }
-.wsp-pcta-btn[disabled] { opacity: .5; cursor: default; }
+.wsp-pcta-btn:hover { filter: brightness(1.07); }
+.wsp-pcta-btn[disabled] { opacity: .6; cursor: default; }
+
+/* The sticky bar only exists on small screens. */
+@media (min-width: 781px) {
+	.wsp-pcta { display: none !important; }
+}
+
+/* ------------------------------- countdown shortcode */
+
+.wsp-cd {
+	--wsp-cd-accent: #ad8348;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	font-size: 13px;
+}
+
+.wsp-cd-label { color: #6f6860; }
+
+.wsp-cd-units {
+	display: inline-flex;
+	gap: 6px;
+	font-variant-numeric: tabular-nums;
+}
+
+.wsp-cd-unit {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 44px;
+	padding: 6px 8px;
+	border-radius: 9px;
+	background: #1f1d1b;
+	color: #f8f1e5;
+	line-height: 1.1;
+}
+
+.wsp-cd-unit b { font-size: 15px; font-weight: 700; }
+.wsp-cd-unit i { font-style: normal; font-size: 9.5px; text-transform: uppercase; opacity: .6; letter-spacing: .05em; }
+
+/* ------------------------------- responsive */
+
+@media (max-width: 780px) {
+	.wsp-pb {
+		flex-direction: column;
+		gap: 7px;
+		padding: 11px 44px 12px 16px;
+		font-size: 12.5px;
+	}
+	.wsp-pb-close { inset-inline-end: 8px; top: 10px; transform: none; }
+	.wsp-pb-cta { width: auto; }
+
+	/* Keep the sticky CTA from covering the last rows of the page. */
+	body.single-product.wsp-pcta-open { padding-bottom: 76px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-	.wsp-pb, .wsp-pcta { transition: none; }
+	.wsp-pcta,
+	.wsp-pb,
+	.wsp-pb-cta { transition: none; }
 }

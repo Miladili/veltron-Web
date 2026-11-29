@@ -29,6 +29,7 @@ final class Spin_Win {
 	 */
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'register_submenu' ), 42 );
+		add_action( 'wp_footer', array( __CLASS__, 'maybe_render_popup' ), 30 );
 		add_shortcode( 'veltron_spin_win', array( __CLASS__, 'shortcode' ) );
 		add_shortcode( 'wsp_spin_win', array( __CLASS__, 'shortcode' ) );
 		add_action( 'wp_ajax_' . self::AJAX, array( __CLASS__, 'ajax_play' ) );
@@ -69,6 +70,16 @@ final class Spin_Win {
 				'heading'   => __( 'A little luck, on the house', 'wsp-elementor-product' ),
 				'sub'       => __( 'Leave your e-mail, spin the wheel, keep what you win.', 'wsp-elementor-product' ),
 				'cooldown'  => 30,
+				// Coupon lifetime is its own setting; reusing the cooldown meant a
+				// 30-day cooldown also produced a 30-day coupon, which a shop owner
+				// could not change independently.
+				'coupon_days' => 14,
+				// Popup mode: where and how often the wheel invites itself.
+				'popup'        => 'no',
+				'popup_delay'  => 8,
+				'popup_scroll' => 45,
+				'popup_pages'  => 'all',
+				'popup_once'   => 'yes',
 				'accent'    => '#ad8348',
 				'ink'       => '#1f1d1b',
 				'require_email' => 'yes',
@@ -117,6 +128,130 @@ final class Spin_Win {
 			}
 		}
 		return 0;
+	}
+
+	/**
+	 * Settings for the wheel, shared by the shortcode and the popup.
+	 *
+	 * Keeping one payload shape means the canvas renderer in wsp-spin-win.js
+	 * works identically in both places — a popup wheel that silently used a
+	 * different data contract would render an empty canvas.
+	 *
+	 * @param array<string, mixed> $cfg Config.
+	 * @return array<string, mixed>
+	 */
+	private static function wheel_payload( array $cfg ): array {
+		$segments = array_values( (array) $cfg['segments'] );
+		return array(
+			'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+			'nonce'    => wp_create_nonce( 'wsp_ajax_nonce' ),
+			'action'   => self::AJAX,
+			'segments' => array_map(
+				static function ( $segment ) {
+					return array( 'label' => (string) ( $segment['label'] ?? '' ) );
+				},
+				$segments
+			),
+			'accent'   => (string) $cfg['accent'],
+			'ink'      => (string) $cfg['ink'],
+			'requireEmail' => 'yes' === (string) $cfg['require_email'],
+			'rtl'      => is_rtl(),
+			'strings'  => array(
+				'email'    => __( 'Your e-mail', 'wsp-elementor-product' ),
+				'emailPh'  => __( 'you@example.com', 'wsp-elementor-product' ),
+				'spin'     => __( 'Spin the wheel', 'wsp-elementor-product' ),
+				'spinning' => __( 'Spinning…', 'wsp-elementor-product' ),
+				'won'      => __( 'You won %s', 'wsp-elementor-product' ),
+				'code'     => __( 'Your code: %s', 'wsp-elementor-product' ),
+				'copy'     => __( 'Copy code', 'wsp-elementor-product' ),
+				'copied'   => __( 'Copied', 'wsp-elementor-product' ),
+				'again'    => __( 'Come back for another spin', 'wsp-elementor-product' ),
+				'none'     => __( 'Not this time — the wheel resets tomorrow.', 'wsp-elementor-product' ),
+				'error'    => __( 'Something went wrong. Try again in a moment.', 'wsp-elementor-product' ),
+				'needEmail' => __( 'Enter your e-mail to spin.', 'wsp-elementor-product' ),
+				'used'     => __( 'You already spun the wheel. Your code is below.', 'wsp-elementor-product' ),
+			),
+		);
+	}
+
+	/**
+	 * Draw the wheel as an invitation popup.
+	 *
+	 * Rules, all configurable, because an uninvited overlay is the fastest way
+	 * to lose a customer:
+	 *  - off unless the shop owner turns popup mode on;
+	 *  - never on cart, checkout or account pages — an overlay there costs
+	 *    conversions;
+	 *  - fires on a delay OR on scroll depth, whichever the owner sets;
+	 *  - shown once per visitor unless they choose otherwise.
+	 *
+	 * @return void
+	 */
+	public static function maybe_render_popup(): void {
+		$cfg = self::config();
+		if ( 'yes' !== (string) ( $cfg['popup'] ?? 'no' ) || 'yes' !== (string) $cfg['enabled'] ) {
+			return;
+		}
+		if ( is_admin() || is_feed() || wp_doing_ajax() || is_embed() ) {
+			return;
+		}
+		if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
+			return;
+		}
+
+		$pages = (string) ( $cfg['popup_pages'] ?? 'all' );
+		if ( 'home' === $pages && ! is_front_page() ) {
+			return;
+		}
+		if ( 'shop' === $pages && ! ( function_exists( 'is_shop' ) && ( is_shop() || is_product_category() ) ) ) {
+			return;
+		}
+		if ( 'product' === $pages && ! ( function_exists( 'is_product' ) && is_product() ) ) {
+			return;
+		}
+
+		wp_enqueue_style( 'wsp-spin-win' );
+		wp_enqueue_script( 'wsp-spin-win' );
+
+		$payload = self::wheel_payload( $cfg );
+		$payload['popup'] = array(
+			'delay'  => max( 0, (int) ( $cfg['popup_delay'] ?? 8 ) ),
+			'scroll' => max( 0, min( 100, (int) ( $cfg['popup_scroll'] ?? 45 ) ) ),
+			'once'   => 'yes' === (string) ( $cfg['popup_once'] ?? 'yes' ),
+		);
+		?>
+		<div class="wsp-spin-popup" data-wsp-spin-popup role="dialog" aria-modal="true" aria-labelledby="wsp-spin-popup-title" hidden>
+			<div class="wsp-spin-popup-card" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>"
+				style="--wsp-spin-accent:<?php echo esc_attr( (string) $cfg['accent'] ); ?>;--wsp-spin-ink:<?php echo esc_attr( (string) $cfg['ink'] ); ?>">
+				<button type="button" class="wsp-spin-popup-close" aria-label="<?php esc_attr_e( 'Close', 'wsp-elementor-product' ); ?>">&times;</button>
+				<span class="wsp-spin-popup-kicker"><?php esc_html_e( 'One spin, one prize', 'wsp-elementor-product' ); ?></span>
+				<h2 id="wsp-spin-popup-title" class="wsp-spin-popup-title"><?php echo esc_html( (string) $cfg['heading'] ); ?></h2>
+				<p class="wsp-spin-popup-sub"><?php echo esc_html( (string) $cfg['sub'] ); ?></p>
+
+				<div class="wsp-spin wsp-spin--popup" data-wsp-spin="<?php echo esc_attr( (string) wp_json_encode( $payload ) ); ?>"
+					style="--wsp-spin-accent:<?php echo esc_attr( (string) $cfg['accent'] ); ?>;--wsp-spin-ink:<?php echo esc_attr( (string) $cfg['ink'] ); ?>">
+					<div class="wsp-spin-panel">
+						<div class="wsp-spin-stage">
+							<canvas class="wsp-spin-wheel" width="620" height="620" role="img" aria-label="<?php esc_attr_e( 'Prize wheel', 'wsp-elementor-product' ); ?>"></canvas>
+							<div class="wsp-spin-hub" aria-hidden="true"><span><?php esc_html_e( 'Spin', 'wsp-elementor-product' ); ?></span></div>
+						</div>
+						<div class="wsp-spin-copy">
+							<form class="wsp-spin-form" novalidate>
+								<label>
+									<span><?php esc_html_e( 'Your e-mail', 'wsp-elementor-product' ); ?></span>
+									<input type="email" name="email" placeholder="<?php esc_attr_e( 'you@example.com', 'wsp-elementor-product' ); ?>" autocomplete="email" />
+								</label>
+								<button type="submit" class="wsp-spin-btn"><?php esc_html_e( 'Spin the wheel', 'wsp-elementor-product' ); ?></button>
+							</form>
+							<div class="wsp-spin-result" role="status" aria-live="polite"></div>
+						</div>
+					</div>
+				</div>
+
+				<p class="wsp-spin-popup-foot"><?php esc_html_e( 'Your code is locked to this e-mail and works once.', 'wsp-elementor-product' ); ?></p>
+			</div>
+		</div>
+		<?php
 	}
 
 	/**
@@ -257,7 +392,8 @@ final class Spin_Win {
 			$wc->set_usage_limit( 1 );
 			$wc->set_usage_limit_per_user( 1 );
 			$wc->set_individual_use( true );
-			$wc->set_date_expires( time() + (int) $cfg['cooldown'] * DAY_IN_SECONDS );
+			$expire_days = (int) ( $cfg['coupon_days'] ?? 14 );
+			$wc->set_date_expires( time() + max( 1, $expire_days ) * DAY_IN_SECONDS );
 			if ( is_email( $email ) ) {
 				$wc->set_email_restrictions( array( $email ) );
 			}
@@ -347,6 +483,19 @@ final class Spin_Win {
 		$cfg['enabled']  = empty( $_POST['enabled'] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$cfg['require_email'] = empty( $_POST['require_email'] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
+		// Coupon lifetime, independent of the cooldown.
+		$cfg['coupon_days'] = max( 1, min( 365, Suite_Util::post_int( 'coupon_days', 14 ) ) );
+
+		// Popup rules.
+		$cfg['popup']        = empty( $_POST['popup'] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['popup_pages']  = Suite_Util::post_string( 'popup_pages', 'all' );
+		if ( ! in_array( $cfg['popup_pages'], array( 'all', 'home', 'shop', 'product' ), true ) ) {
+			$cfg['popup_pages'] = 'all';
+		}
+		$cfg['popup_delay']  = max( 0, min( 120, Suite_Util::post_int( 'popup_delay', 8 ) ) );
+		$cfg['popup_scroll'] = max( 0, min( 100, Suite_Util::post_int( 'popup_scroll', 45 ) ) );
+		$cfg['popup_once']   = empty( $_POST['popup_once'] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
 		Suite_Util::store( self::OPTION, $cfg );
 		Suite_Util::redirect( self::MENU_SLUG );
 	}
@@ -404,10 +553,39 @@ final class Spin_Win {
 							<?php
 							Suite_Util::field( __( 'Heading', 'wsp-elementor-product' ), 'heading', $cfg['heading'] );
 							Suite_Util::field( __( 'Sub-heading', 'wsp-elementor-product' ), 'sub', $cfg['sub'], array( 'type' => 'textarea', 'rows' => 2 ) );
-							Suite_Util::field( __( 'Cooldown (days)', 'wsp-elementor-product' ), 'cooldown', $cfg['cooldown'], array( 'type' => 'number', 'min' => 1, 'max' => 365, 'hint' => __( 'Also the coupon expiry.', 'wsp-elementor-product' ) ) );
+							Suite_Util::field( __( 'Cooldown (days)', 'wsp-elementor-product' ), 'cooldown', $cfg['cooldown'], array( 'type' => 'number', 'min' => 1, 'max' => 365, 'hint' => __( 'How long before the same visitor may spin again.', 'wsp-elementor-product' ) ) );
+							Suite_Util::field( __( 'Coupon valid for (days)', 'wsp-elementor-product' ), 'coupon_days', $cfg['coupon_days'] ?? 14, array( 'type' => 'number', 'min' => 1, 'max' => 365, 'hint' => __( 'Independent of the cooldown.', 'wsp-elementor-product' ) ) );
 							Suite_Util::field( __( 'Accent', 'wsp-elementor-product' ), 'accent', $cfg['accent'], array( 'type' => 'color' ) );
 							Suite_Util::field( __( 'Ink', 'wsp-elementor-product' ), 'ink', $cfg['ink'], array( 'type' => 'color' ) );
 							?>
+						</div>
+					</div>
+
+					<div class="wsp-suite-card">
+						<h2><?php esc_html_e( 'Popup mode', 'wsp-elementor-product' ); ?></h2>
+						<p class="wsp-suite-hint"><?php esc_html_e( 'Invite shoppers to spin with a popup instead of an inline section. It never appears on the cart, checkout or account pages.', 'wsp-elementor-product' ); ?></p>
+						<div class="wsp-suite-fields">
+							<label class="wsp-suite-field">
+								<span class="wsp-suite-field-label"><?php esc_html_e( 'Enable popup', 'wsp-elementor-product' ); ?></span>
+								<span class="wsp-toggle"><input type="checkbox" name="popup" value="yes" <?php checked( 'yes', (string) ( $cfg['popup'] ?? 'no' ) ); ?> /><span class="wsp-toggle-track"></span></span>
+							</label>
+							<label class="wsp-suite-field">
+								<span class="wsp-suite-field-label"><?php esc_html_e( 'Show on', 'wsp-elementor-product' ); ?></span>
+								<select name="popup_pages">
+									<option value="all" <?php selected( 'all', (string) ( $cfg['popup_pages'] ?? 'all' ) ); ?>><?php esc_html_e( 'Every page (except cart & checkout)', 'wsp-elementor-product' ); ?></option>
+									<option value="home" <?php selected( 'home', (string) ( $cfg['popup_pages'] ?? 'all' ) ); ?>><?php esc_html_e( 'Home page only', 'wsp-elementor-product' ); ?></option>
+									<option value="shop" <?php selected( 'shop', (string) ( $cfg['popup_pages'] ?? 'all' ) ); ?>><?php esc_html_e( 'Shop & categories', 'wsp-elementor-product' ); ?></option>
+									<option value="product" <?php selected( 'product', (string) ( $cfg['popup_pages'] ?? 'all' ) ); ?>><?php esc_html_e( 'Product pages', 'wsp-elementor-product' ); ?></option>
+								</select>
+							</label>
+							<?php
+							Suite_Util::field( __( 'Delay (seconds)', 'wsp-elementor-product' ), 'popup_delay', $cfg['popup_delay'] ?? 8, array( 'type' => 'number', 'min' => 0, 'max' => 120, 'hint' => __( '0 disables the timer.', 'wsp-elementor-product' ) ) );
+							Suite_Util::field( __( 'Or at scroll depth (%)', 'wsp-elementor-product' ), 'popup_scroll', $cfg['popup_scroll'] ?? 45, array( 'type' => 'number', 'min' => 0, 'max' => 100, 'hint' => __( '0 disables the scroll trigger.', 'wsp-elementor-product' ) ) );
+							?>
+							<label class="wsp-suite-field">
+								<span class="wsp-suite-field-label"><?php esc_html_e( 'Show once per visitor', 'wsp-elementor-product' ); ?></span>
+								<span class="wsp-toggle"><input type="checkbox" name="popup_once" value="yes" <?php checked( 'yes', (string) ( $cfg['popup_once'] ?? 'yes' ) ); ?> /><span class="wsp-toggle-track"></span></span>
+							</label>
 						</div>
 					</div>
 				</div>
