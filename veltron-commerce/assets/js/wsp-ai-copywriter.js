@@ -341,6 +341,86 @@
 
 	/* ----------------------------------------------------------------- bind */
 
+
+	/* ------------------------------------------------- popups & e-mails */
+
+	function loadAssets() {
+		var lists = {
+			popup: q('.wcpy-assets-list[data-kind="popup"]'),
+			email: q('.wcpy-assets-list[data-kind="email"]')
+		};
+		if (!lists.popup && !lists.email) {
+			return;
+		}
+		post(actions.assets, { kind: 'list' }).then(function (res) {
+			if (!res || !res.success || !res.data) {
+				return;
+			}
+			renderAssets(lists.popup, res.data.campaigns || [], 'popup');
+			renderAssets(lists.email, res.data.emails || [], 'email');
+		});
+	}
+
+	function renderAssets(list, rows, kind) {
+		if (!list) {
+			return;
+		}
+		list.innerHTML = '';
+		if (!rows.length) {
+			var empty = document.createElement('p');
+			empty.className = 'wcpy-assets-empty';
+			empty.textContent = kind === 'popup'
+				? (strings.noPopups || 'No popup campaigns yet.')
+				: (strings.noEmails || 'No automation e-mails yet.');
+			list.appendChild(empty);
+			return;
+		}
+		rows.forEach(function (row) {
+			var item = document.createElement('div');
+			item.className = 'wcpy-asset';
+
+			var meta = document.createElement('div');
+			meta.className = 'wcpy-asset-meta';
+			var name = document.createElement('strong');
+			name.textContent = row.name || row.id;
+			meta.appendChild(name);
+			if (row.headline) {
+				var sub = document.createElement('span');
+				sub.textContent = row.headline;
+				meta.appendChild(sub);
+			}
+			item.appendChild(meta);
+
+			var go = document.createElement('button');
+			go.type = 'button';
+			go.className = 'button button-small wcpy-asset-go';
+			go.textContent = strings.translate || 'Translate';
+			go.addEventListener('click', function () {
+				go.disabled = true;
+				var select = q('.wcpy-assets-lang');
+				post(actions.assets, {
+					kind: kind,
+					id: row.id,
+					target: select ? select.value : 'en'
+				}).then(function (res) {
+					go.disabled = false;
+					if (res && res.success && res.data) {
+						log(res.data.message || 'Translated.');
+						go.classList.add('is-done');
+						go.textContent = strings.translated || 'Translated ✓';
+					} else {
+						log((res && res.data && res.data.message) || strings.error || 'Translation failed.');
+					}
+				}).catch(function () {
+					go.disabled = false;
+					log(strings.error || 'Translation failed.');
+				});
+			});
+			item.appendChild(go);
+			list.appendChild(item);
+		});
+	}
+
 	function bind() {
 		var scanBtn = q('.wcpy-scan');
 		if (scanBtn) {
@@ -373,6 +453,29 @@
 		var bulk = q('.wcpy-bulk');
 		if (bulk) {
 			bulk.addEventListener('click', runBulk);
+		}
+
+		var assetsBox = q('.wcpy-assets');
+		if (assetsBox) {
+			var loaded = false;
+			var ensure = function () {
+				if (!loaded) {
+					loaded = true;
+					loadAssets();
+				}
+			};
+			if (assetsBox.open) {
+				ensure();
+			}
+			assetsBox.addEventListener('toggle', function () {
+				if (assetsBox.open) {
+					ensure();
+				}
+			});
+			var refresh = q('.wcpy-assets-refresh');
+			if (refresh) {
+				refresh.addEventListener('click', loadAssets);
+			}
 		}
 
 		var close = q('.wcpy-review-close');

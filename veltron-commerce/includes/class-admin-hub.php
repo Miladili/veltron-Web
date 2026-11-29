@@ -1328,6 +1328,12 @@ final class Admin_Hub {
 	 */
 	public static function is_feature_enabled( string $feature ): bool {
 		$settings = self::get_settings();
+		// A feature key added in a later release is absent on upgraded sites.
+		// Absent must mean "on" — otherwise an upgrade silently switches the
+		// module off for every existing customer.
+		if ( ! isset( $settings['features'][ $feature ] ) ) {
+			return true;
+		}
 		return ! empty( $settings['features'][ $feature ] );
 	}
 

@@ -553,9 +553,13 @@
 
 	/* --------------------------------------------------------------- AI draft */
 
-	function aiDraft() {
+	function aiDraft(brief) {
 		if (!state.active) {
 			return;
+		}
+		var payload = { action: actions.ai, session: state.active };
+		if (brief) {
+			payload.brief = brief;
 		}
 		var box = q('.wac-ai-btn');
 		var input = q('.wac-input');
@@ -564,7 +568,7 @@
 			box.dataset.label = box.innerHTML;
 			box.textContent = strings.aiThinking || 'Drafting…';
 		}
-		post({ action: actions.ai, session: state.active }).then(function (res) {
+		post(payload).then(function (res) {
 			if (box) {
 				box.disabled = false;
 				if (box.dataset.label) {
@@ -595,6 +599,58 @@
 			}
 			toast(strings.error || 'AI draft failed.');
 		});
+	}
+
+	/* ------------------------------------------------------------- AI brief */
+
+	function bindBrief() {
+		var btn = q('.wac-brief-btn');
+		var panel = q('.wac-brief');
+		if (!btn || !panel) {
+			return;
+		}
+		var input = q('.wac-brief-input');
+		var go = q('.wac-brief-go');
+		var cancel = q('.wac-brief-cancel');
+
+		btn.addEventListener('click', function () {
+			panel.hidden = !panel.hidden;
+			if (!panel.hidden && input) {
+				input.focus();
+			}
+		});
+
+		if (cancel) {
+			cancel.addEventListener('click', function () {
+				panel.hidden = true;
+			});
+		}
+
+		if (go) {
+			go.addEventListener('click', function () {
+				var text = (input && input.value || '').trim();
+				if (!text) {
+					toast(strings.briefEmpty || 'Paste the customer request first.');
+					if (input) {
+						input.focus();
+					}
+					return;
+				}
+				panel.hidden = true;
+				aiDraft(text);
+			});
+		}
+
+		if (input) {
+			input.addEventListener('keydown', function (event) {
+				if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+					event.preventDefault();
+					if (go) {
+						go.click();
+					}
+				}
+			});
+		}
 	}
 
 	/* ----------------------------------------------------------- attachments */
@@ -695,6 +751,8 @@
 		if (sendBtn) {
 			sendBtn.addEventListener('click', send);
 		}
+
+		bindBrief();
 
 		var aiBtn = q('.wac-ai-btn');
 		if (aiBtn) {

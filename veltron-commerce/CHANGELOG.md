@@ -4,6 +4,60 @@ All notable changes to **Veltron Commerce** are documented in this file.
 
 ---
 
+## [7.9.3] — 2026-11-28
+
+### Fixed — Concierge live handoff was rejected by its own nonce (403 on every poll)
+- The floating concierge opened a chat session and then polled `wsp_ai_chat_visitor_poll` with
+  `AI_Concierge::NONCE_ACTION`, while `AI_Live_Chat::route_visitor_ajax()` verifies against
+  `AI_Live_Chat::NONCE_VISITOR`. **Every handoff conversation got `403 invalid_nonce` and the
+  thread never refreshed.** `payload()` now emits a dedicated `chatNonce` (plus `sendAction`), and
+  the JS sends it on both `poll` and `send`.
+- The two `AI_Live_Chat` constants are resolved through `class_exists()` — that class is required
+  *after* `AI_Concierge` in the bootstrap, and an unguarded constant fetch would have blanked the
+  whole storefront. When live chat is absent the concierge degrades to AI-only answers.
+
+### Fixed — New AI modules were silently disabled on upgraded sites
+- `AI_Core::sync_hub_features()` ran exactly once behind the `wsp_ai_hub_synced` boolean, and
+  `Admin_Hub::is_feature_enabled()` treated a **missing** key as **off**. Any shop upgrading from
+  7.9.2 to a release with new feature keys (Smart Search, Copywriter, RFM) would have found those
+  modules dead with no visible switch to turn back on.
+  - `is_feature_enabled()` now returns `true` for a key that is not present yet, so upgrades fail
+    open rather than closed.
+  - The sync is **version-stamped** (`wsp_ai_hub_synced` stores `WSP_VERSION`), so each release
+    re-seeds newly added keys on existing installs.
+
+### Added — Per-module AI switches
+- The feature catalogue only had `ai_hub`, `ai_live_chat` and `ai_concierge`; turning `ai_hub` off
+  killed Concierge, Smart Search, Copywriter **and** RFM together. It now also exposes
+  **`ai_search`**, **`ai_copywriter`** and **`ai_rfm`**, and each module reads its own flag
+  (`AI_Search`, `AI_Copywriter`, `AI_RFM` no longer piggy-back on `ai_hub`).
+- RFM is gated on the **admin surface only**: scoring, the nightly cron and the COD-risk order
+  hooks keep running when the dashboard is hidden, so hiding a screen can never stop the store
+  from protecting itself.
+
+### Added — A3: translate popups and automation e-mails (the pipeline was unreachable)
+- `AI_Copywriter::translate_popup()` had shipped in 7.9.0 with **no AJAX route and no UI**, so no
+  code path could ever call it. Now:
+  - new endpoint `wsp_ai_copy_assets` (`AI_Copywriter::AJAX_ASSETS`) with `kind=list|popup|email`,
+  - `translatable_popups()`, `translatable_emails()` and a new `translate_email()` that walks
+    `Flow_Builder` `send_email` nodes, keeps `{name}{order}{coupon}{shop}` placeholders, writes the
+    result back through `Flow_Builder::save_flow()` and returns the exact field count,
+  - a `<details>` panel in the copywriter screen listing every popup campaign and automation e-mail
+    with a one-click **Translate** action per row and a live reload button.
+
+### Added — A1: paste-a-brief product picking in the live-chat desk (Tidio-style)
+- `ajax_admin_ai_draft` accepted only the transcript tail. Agents can now paste what the customer
+  wrote in a **"From a brief"** panel; the text (≤800 chars) becomes the search query for
+  `AI_Catalog::search()`, and the AI drafts the reply around the matched products. Wired with
+  toggle, cancel, empty-input validation and Ctrl/Cmd+Enter.
+
+### Internationalisation
+- **67 new strings** translated into Persian, German and French (20,340 translations total).
+  Catalogues now hold **6,780 entries each with 0 empty msgstr and 0 placeholder mismatches**;
+  `.mo` files recompiled.
+
+---
+
 ## [7.9.2] — 2026-11-28
 
 ### Fixed — AI Hub white screen

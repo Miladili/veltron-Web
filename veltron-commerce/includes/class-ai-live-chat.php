@@ -402,6 +402,7 @@ final class AI_Live_Chat {
 				'placeholder'  => __( 'Write a reply… (Shift + Enter for a new line)', 'wsp-elementor-product' ),
 				'send'         => __( 'Send', 'wsp-elementor-product' ),
 				'aiDraft'      => __( 'AI draft', 'wsp-elementor-product' ),
+				'briefEmpty'   => __( 'Paste the customer request first.', 'wsp-elementor-product' ),
 				'productPick'  => __( 'Attach products', 'wsp-elementor-product' ),
 				'searchProd'   => __( 'Search products by name, SKU, description…', 'wsp-elementor-product' ),
 				'attach'       => __( 'Attach', 'wsp-elementor-product' ),
@@ -556,6 +557,9 @@ final class AI_Live_Chat {
 								<button type="button" class="button wac-ai-btn">
 									<span class="dashicons dashicons-superhero"></span> <?php esc_html_e( 'AI draft', 'wsp-elementor-product' ); ?>
 								</button>
+								<button type="button" class="button wac-brief-btn" title="<?php esc_attr_e( 'Describe the customer request and let the AI pick products', 'wsp-elementor-product' ); ?>">
+									<span class="dashicons dashicons-clipboard"></span> <?php esc_html_e( 'From a brief', 'wsp-elementor-product' ); ?>
+								</button>
 								<button type="button" class="button wac-pick-btn">
 									<span class="dashicons dashicons-products"></span> <?php esc_html_e( 'Attach products', 'wsp-elementor-product' ); ?>
 								</button>
@@ -565,6 +569,17 @@ final class AI_Live_Chat {
 							<div class="wac-picker" hidden>
 								<input type="search" class="wac-picker-input" placeholder="<?php esc_attr_e( 'Search products…', 'wsp-elementor-product' ); ?>" />
 								<div class="wac-picker-results"></div>
+							</div>
+							<div class="wac-brief" hidden>
+								<div class="wac-brief-head">
+									<span class="dashicons dashicons-clipboard" aria-hidden="true"></span>
+									<?php esc_html_e( 'Paste what the customer wants — the AI finds the products and writes the reply.', 'wsp-elementor-product' ); ?>
+								</div>
+								<textarea class="wac-brief-input" rows="3" placeholder="<?php esc_attr_e( 'e.g. “She wants a birthday gift under €100, prefers gold, needs it by Friday.”', 'wsp-elementor-product' ); ?>"></textarea>
+								<div class="wac-brief-bar">
+									<button type="button" class="button button-primary wac-brief-go"><?php esc_html_e( 'Suggest products & draft', 'wsp-elementor-product' ); ?></button>
+									<button type="button" class="button wac-brief-cancel"><?php esc_html_e( 'Cancel', 'wsp-elementor-product' ); ?></button>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -899,14 +914,20 @@ final class AI_Live_Chat {
 				$last = $m['content'];
 			}
 		}
+		// The agent can paste what the customer wrote elsewhere (Instagram, a
+		// phone note) and ask for matching products without leaving the desk.
+		$brief = isset( $_POST['brief'] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST['brief'] ) ) : '';
+		$brief = mb_substr( trim( $brief ), 0, 800 );
+		$query = '' !== $brief ? $brief : $last;
+
 		$cards = array();
-		if ( '' !== $last ) {
-			$res   = AI_Catalog::search( $last, array( 'limit' => 6 ) );
+		if ( '' !== $query ) {
+			$res   = AI_Catalog::search( $query, array( 'limit' => 6 ) );
 			$cards = $res['items'];
 		}
 		$lang = (string) ( $session['lang'] ? $session['lang'] : wsp_detect_lang() );
 
-		$internal = static function () use ( $last, $cards, $lang ) {
+		$internal = static function () use ( $query, $cards, $lang ) {
 			$name = __( 'Hi!', 'wsp-elementor-product' );
 			if ( empty( $cards ) ) {
 				return array( 'text' => __( 'Thanks for reaching out — could you tell me a bit more so I can help precisely?', 'wsp-elementor-product' ) );

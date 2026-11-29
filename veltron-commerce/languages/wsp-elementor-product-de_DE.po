@@ -24051,3 +24051,226 @@ msgstr "Ihr Name"
 
 msgid "anywhere to embed an inline panel."
 msgstr "überall, um ein Inline-Panel einzubetten."
+
+msgid "%1$d fields translated to %2$s and saved to the flow."
+msgstr "%1$d Felder nach %2$s übersetzt und im Flow gespeichert."
+
+msgid "All products"
+msgstr "Alle Produkte"
+
+msgid ""
+"At-risk customers receive one email-locked coupon. Throttled per customer."
+msgstr ""
+"Gefährdete Kunden erhalten einen an ihre E-Mail gebundenen Gutschein. Pro "
+"Kunde gedrosselt."
+
+msgid "Auto-hold risky COD orders"
+msgstr "Riskante Nachnahme-Bestellungen automatisch zurückhalten"
+
+msgid "Automation e-mails"
+msgstr "Automatisierungs-E-Mails"
+
+msgid "COD risk"
+msgstr "Nachnahme-Risiko"
+
+msgid "Churn risk"
+msgstr "Abwanderungsrisiko"
+
+msgid "Customer value & risk"
+msgstr "Kundenwert & Risiko"
+
+msgid "Describe the customer request and let the AI pick products"
+msgstr ""
+"Beschreiben Sie die Kundenanfrage und lassen Sie die KI Produkte wählen"
+
+msgid "Discount %"
+msgstr "Rabatt %"
+
+msgid "Flow Builder is not available."
+msgstr "Flow Builder ist nicht verfügbar."
+
+msgid "Frequency — number of paid orders"
+msgstr "Häufigkeit — Anzahl bezahlter Bestellungen"
+
+msgid "From a brief"
+msgstr "Aus einem Briefing"
+
+msgid "Highlights (one per line)"
+msgstr "Highlights (eines pro Zeile)"
+
+msgid "How scoring works"
+msgstr "So funktioniert die Bewertung"
+
+msgid "Image ALT"
+msgstr "Bild-ALT"
+
+msgid "Inactive for (days)"
+msgstr "Inaktiv für (Tage)"
+
+msgid "Last automatic run %1$s — %2$d sent, %3$d failed."
+msgstr "Letzter automatischer Lauf %1$s — %2$d gesendet, %3$d fehlgeschlagen."
+
+msgid "Last order"
+msgstr "Letzte Bestellung"
+
+msgid "Least recent"
+msgstr "Älteste"
+
+msgid "Loading…"
+msgstr "Wird geladen…"
+
+msgid "Max emails per night"
+msgstr "Max. E-Mails pro Nacht"
+
+msgid "Missing copy / SEO"
+msgstr "Fehlender Text / SEO"
+
+msgid "Missing image ALT"
+msgstr "Fehlender Bild-ALT"
+
+msgid "Missing translations"
+msgstr "Fehlende Übersetzungen"
+
+msgid "Monetary — lifetime spend"
+msgstr "Monetär — Gesamtausgaben"
+
+msgid "Most orders"
+msgstr "Meiste Bestellungen"
+
+msgid "No automation e-mails yet."
+msgstr "Noch keine Automatisierungs-E-Mails."
+
+msgid "No popup campaigns yet."
+msgstr "Noch keine Popup-Kampagnen."
+
+msgid "Overwrite existing"
+msgstr "Bestehendes überschreiben"
+
+msgid "Paste the customer request first."
+msgstr "Bitte zuerst die Kundenanfrage einfügen."
+
+msgid ""
+"Paste what the customer wants — the AI finds the products and writes the "
+"reply."
+msgstr ""
+"Fügen Sie ein, was der Kunde möchte — die KI findet die Produkte und "
+"schreibt die Antwort."
+
+msgid ""
+"Polylang was not detected. Copy generation works, but automatic translation "
+"linking is disabled."
+msgstr ""
+"Polylang wurde nicht erkannt. Die Texterstellung funktioniert, die "
+"automatische Übersetzungsverknüpfung ist jedoch deaktiviert."
+
+msgid "Popup campaigns"
+msgstr "Popup-Kampagnen"
+
+msgid "Popups & automation e-mails"
+msgstr "Popups & Automatisierungs-E-Mails"
+
+msgid "Priority list"
+msgstr "Prioritätsliste"
+
+msgid "RFM"
+msgstr "RFM"
+
+msgid ""
+"RFM scoring, churn prediction and COD-cancellation protection, recalculated "
+"from real order data."
+msgstr ""
+"RFM-Bewertung, Abwanderungsprognose und Schutz vor Nachnahme-Stornos, neu "
+"berechnet aus echten Bestelldaten."
+
+msgid "Re-score now"
+msgstr "Jetzt neu bewerten"
+
+msgid "Recency — days since the last paid order"
+msgstr "Aktualität — Tage seit der letzten bezahlten Bestellung"
+
+msgid "Reload list"
+msgstr "Liste neu laden"
+
+msgid "Risk"
+msgstr "Risiko"
+
+msgid "Risk guard adds weight for missing phone and mismatched addresses."
+msgstr ""
+"Der Risikowächter gewichtet fehlende Telefonnummern und abweichende "
+"Adressen."
+
+msgid "Run automatically every night"
+msgstr "Jede Nacht automatisch ausführen"
+
+msgid "Run bulk job"
+msgstr "Massenauftrag starten"
+
+msgid "SEO description"
+msgstr "SEO-Beschreibung"
+
+msgid "SEO title"
+msgstr "SEO-Titel"
+
+msgid "Save automation"
+msgstr "Automatisierung speichern"
+
+msgid "Scan catalog"
+msgstr "Katalog scannen"
+
+msgid "Search by image"
+msgstr "Suche per Bild"
+
+msgid "Search e-mail or name…"
+msgstr "E-Mail oder Name suchen…"
+
+msgid "Second purchase"
+msgstr "Zweiter Kauf"
+
+msgid "Short description"
+msgstr "Kurzbeschreibung"
+
+msgid "Spent"
+msgstr "Ausgegeben"
+
+msgid "Suggest products & draft"
+msgstr "Produkte vorschlagen & Antwort entwerfen"
+
+msgid "This flow has no e-mail step."
+msgstr "Dieser Flow hat keinen E-Mail-Schritt."
+
+msgid "Throttle (days)"
+msgstr "Drosselung (Tage)"
+
+msgid "Top spend"
+msgstr "Höchste Ausgaben"
+
+msgid "Translate"
+msgstr "Übersetzen"
+
+msgid "Translate & link"
+msgstr "Übersetzen & verknüpfen"
+
+msgid "Translate into"
+msgstr "Übersetzen nach"
+
+msgid "Translate marketing surfaces that are not products"
+msgstr "Marketingflächen übersetzen, die keine Produkte sind"
+
+msgid "Translated ✓"
+msgstr "Übersetzt ✓"
+
+msgid "Voice input"
+msgstr "Spracheingabe"
+
+msgid "Win-back automation"
+msgstr "Rückgewinnungs-Automatisierung"
+
+msgid "Write copy"
+msgstr "Text schreiben"
+
+msgid ""
+"e.g. “She wants a birthday gift under €100, prefers gold, needs it by "
+"Friday.”"
+msgstr ""
+"z. B. „Sie möchte ein Geburtstagsgeschenk unter 100 €, bevorzugt Gold, "
+"braucht es bis Freitag.“"

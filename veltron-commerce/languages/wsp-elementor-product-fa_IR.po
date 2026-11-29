@@ -23142,3 +23142,222 @@ msgstr "نام شما"
 
 msgid "anywhere to embed an inline panel."
 msgstr "هر جا برای جاسازی یک پنل درون‌خطی."
+
+msgid "%1$d fields translated to %2$s and saved to the flow."
+msgstr "%1$d فیلد به %2$s ترجمه و در فلو ذخیره شد."
+
+msgid "All products"
+msgstr "همهٔ محصولات"
+
+msgid ""
+"At-risk customers receive one email-locked coupon. Throttled per customer."
+msgstr ""
+"مشتریان در معرض ریزش یک کد تخفیف قفل‌شده روی ایمیل دریافت می‌کنند. برای هر "
+"مشتری محدودیت زمانی اعمال می‌شود."
+
+msgid "Auto-hold risky COD orders"
+msgstr "نگه‌داشتن خودکار سفارش‌های پرخطر پرداخت در محل"
+
+msgid "Automation e-mails"
+msgstr "ایمیل‌های اتوماسیون"
+
+msgid "COD risk"
+msgstr "ریسک پرداخت در محل"
+
+msgid "Churn risk"
+msgstr "ریسک ریزش"
+
+msgid "Customer value & risk"
+msgstr "ارزش و ریسک مشتری"
+
+msgid "Describe the customer request and let the AI pick products"
+msgstr "درخواست مشتری را توصیف کنید تا هوش مصنوعی محصولات را انتخاب کند"
+
+msgid "Discount %"
+msgstr "درصد تخفیف"
+
+msgid "Flow Builder is not available."
+msgstr "فلوساز در دسترس نیست."
+
+msgid "Frequency — number of paid orders"
+msgstr "تکرار — تعداد سفارش‌های پرداخت‌شده"
+
+msgid "From a brief"
+msgstr "از یک خلاصه"
+
+msgid "Highlights (one per line)"
+msgstr "نقاط قوت (هر خط یک مورد)"
+
+msgid "How scoring works"
+msgstr "امتیازدهی چگونه کار می‌کند"
+
+msgid "Image ALT"
+msgstr "متن جایگزین تصویر"
+
+msgid "Inactive for (days)"
+msgstr "بدون فعالیت به مدت (روز)"
+
+msgid "Last automatic run %1$s — %2$d sent, %3$d failed."
+msgstr "آخرین اجرای خودکار %1$s — %2$d ارسال، %3$d ناموفق."
+
+msgid "Last order"
+msgstr "آخرین سفارش"
+
+msgid "Least recent"
+msgstr "قدیمی‌ترین"
+
+msgid "Loading…"
+msgstr "در حال بارگذاری…"
+
+msgid "Max emails per night"
+msgstr "حداکثر ایمیل در هر شب"
+
+msgid "Missing copy / SEO"
+msgstr "متن / سئوی ناقص"
+
+msgid "Missing image ALT"
+msgstr "متن جایگزین تصویر ناقص"
+
+msgid "Missing translations"
+msgstr "ترجمه‌های ناقص"
+
+msgid "Monetary — lifetime spend"
+msgstr "مبلغ — مجموع خرید"
+
+msgid "Most orders"
+msgstr "بیشترین سفارش"
+
+msgid "No automation e-mails yet."
+msgstr "هنوز ایمیل اتوماسیونی وجود ندارد."
+
+msgid "No popup campaigns yet."
+msgstr "هنوز کمپین پاپ‌آپی وجود ندارد."
+
+msgid "Overwrite existing"
+msgstr "بازنویسی موارد موجود"
+
+msgid "Paste the customer request first."
+msgstr "ابتدا درخواست مشتری را جای‌گذاری کنید."
+
+msgid ""
+"Paste what the customer wants — the AI finds the products and writes the "
+"reply."
+msgstr ""
+"آنچه مشتری می‌خواهد را جای‌گذاری کنید — هوش مصنوعی محصولات را پیدا و پاسخ را"
+" می‌نویسد."
+
+msgid ""
+"Polylang was not detected. Copy generation works, but automatic translation "
+"linking is disabled."
+msgstr ""
+"پالی‌لنگ یافت نشد. تولید متن کار می‌کند، اما اتصال خودکار ترجمه غیرفعال است."
+
+msgid "Popup campaigns"
+msgstr "کمپین‌های پاپ‌آپ"
+
+msgid "Popups & automation e-mails"
+msgstr "پاپ‌آپ‌ها و ایمیل‌های اتوماسیون"
+
+msgid "Priority list"
+msgstr "فهرست اولویت"
+
+msgid "RFM"
+msgstr "RFM"
+
+msgid ""
+"RFM scoring, churn prediction and COD-cancellation protection, recalculated "
+"from real order data."
+msgstr ""
+"امتیازدهی RFM، پیش‌بینی ریزش و محافظت از لغو پرداخت در محل، بازمحاسبه‌شده از"
+" دادهٔ واقعی سفارش‌ها."
+
+msgid "Re-score now"
+msgstr "امتیازدهی مجدد"
+
+msgid "Recency — days since the last paid order"
+msgstr "تازگی — روزهای سپری‌شده از آخرین سفارش پرداخت‌شده"
+
+msgid "Reload list"
+msgstr "بارگذاری مجدد فهرست"
+
+msgid "Risk"
+msgstr "ریسک"
+
+msgid "Risk guard adds weight for missing phone and mismatched addresses."
+msgstr "محافظ ریسک برای نبود تلفن و ناهماهنگی آدرس وزن اضافه می‌کند."
+
+msgid "Run automatically every night"
+msgstr "اجرای خودکار هر شب"
+
+msgid "Run bulk job"
+msgstr "اجرای کار دسته‌ای"
+
+msgid "SEO description"
+msgstr "توضیح سئو"
+
+msgid "SEO title"
+msgstr "عنوان سئو"
+
+msgid "Save automation"
+msgstr "ذخیرهٔ اتوماسیون"
+
+msgid "Scan catalog"
+msgstr "اسکن کاتالوگ"
+
+msgid "Search by image"
+msgstr "جست‌وجو با تصویر"
+
+msgid "Search e-mail or name…"
+msgstr "جست‌وجوی ایمیل یا نام…"
+
+msgid "Second purchase"
+msgstr "خرید دوم"
+
+msgid "Short description"
+msgstr "توضیح کوتاه"
+
+msgid "Spent"
+msgstr "خرید کل"
+
+msgid "Suggest products & draft"
+msgstr "پیشنهاد محصول و نوشتن پاسخ"
+
+msgid "This flow has no e-mail step."
+msgstr "این فلو هیچ گام ایمیلی ندارد."
+
+msgid "Throttle (days)"
+msgstr "محدودیت زمانی (روز)"
+
+msgid "Top spend"
+msgstr "بیشترین خرید"
+
+msgid "Translate"
+msgstr "ترجمه"
+
+msgid "Translate & link"
+msgstr "ترجمه و اتصال"
+
+msgid "Translate into"
+msgstr "ترجمه به"
+
+msgid "Translate marketing surfaces that are not products"
+msgstr "ترجمهٔ سطوح بازاریابی که محصول نیستند"
+
+msgid "Translated ✓"
+msgstr "ترجمه شد ✓"
+
+msgid "Voice input"
+msgstr "ورودی صوتی"
+
+msgid "Win-back automation"
+msgstr "اتوماسیون بازگشت مشتری"
+
+msgid "Write copy"
+msgstr "نوشتن متن"
+
+msgid ""
+"e.g. “She wants a birthday gift under €100, prefers gold, needs it by "
+"Friday.”"
+msgstr ""
+"مثلاً «یک هدیهٔ تولد زیر ۱۰۰ یورو می‌خواهد، طلایی را ترجیح می‌دهد، تا جمعه "
+"لازم دارد.»"

@@ -22891,3 +22891,280 @@ msgstr ""
 #: includes/class-ai-live-chat.php
 msgid "anywhere to embed an inline panel."
 msgstr ""
+
+#. AI Hub A-section
+msgid "%1$d fields translated to %2$s and saved to the flow."
+msgstr ""
+
+#. AI Hub A-section
+msgid "All products"
+msgstr ""
+
+#. AI Hub A-section
+msgid ""
+"At-risk customers receive one email-locked coupon. Throttled per customer."
+msgstr ""
+
+#. AI Hub A-section
+msgid "Auto-hold risky COD orders"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Automation e-mails"
+msgstr ""
+
+#. AI Hub A-section
+msgid "COD risk"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Churn risk"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Customer value & risk"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Describe the customer request and let the AI pick products"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Discount %"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Flow Builder is not available."
+msgstr ""
+
+#. AI Hub A-section
+msgid "Frequency — number of paid orders"
+msgstr ""
+
+#. AI Hub A-section
+msgid "From a brief"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Highlights (one per line)"
+msgstr ""
+
+#. AI Hub A-section
+msgid "How scoring works"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Image ALT"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Inactive for (days)"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Last automatic run %1$s — %2$d sent, %3$d failed."
+msgstr ""
+
+#. AI Hub A-section
+msgid "Last order"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Least recent"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Loading…"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Max emails per night"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Missing copy / SEO"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Missing image ALT"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Missing translations"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Monetary — lifetime spend"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Most orders"
+msgstr ""
+
+#. AI Hub A-section
+msgid "No automation e-mails yet."
+msgstr ""
+
+#. AI Hub A-section
+msgid "No popup campaigns yet."
+msgstr ""
+
+#. AI Hub A-section
+msgid "Overwrite existing"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Paste the customer request first."
+msgstr ""
+
+#. AI Hub A-section
+msgid ""
+"Paste what the customer wants — the AI finds the products and writes the "
+"reply."
+msgstr ""
+
+#. AI Hub A-section
+msgid ""
+"Polylang was not detected. Copy generation works, but automatic translation "
+"linking is disabled."
+msgstr ""
+
+#. AI Hub A-section
+msgid "Popup campaigns"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Popups & automation e-mails"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Priority list"
+msgstr ""
+
+#. AI Hub A-section
+msgid "RFM"
+msgstr ""
+
+#. AI Hub A-section
+msgid ""
+"RFM scoring, churn prediction and COD-cancellation protection, recalculated "
+"from real order data."
+msgstr ""
+
+#. AI Hub A-section
+msgid "Re-score now"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Recency — days since the last paid order"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Reload list"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Risk"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Risk guard adds weight for missing phone and mismatched addresses."
+msgstr ""
+
+#. AI Hub A-section
+msgid "Run automatically every night"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Run bulk job"
+msgstr ""
+
+#. AI Hub A-section
+msgid "SEO description"
+msgstr ""
+
+#. AI Hub A-section
+msgid "SEO title"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Save automation"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Scan catalog"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Search by image"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Search e-mail or name…"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Second purchase"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Short description"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Spent"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Suggest products & draft"
+msgstr ""
+
+#. AI Hub A-section
+msgid "This flow has no e-mail step."
+msgstr ""
+
+#. AI Hub A-section
+msgid "Throttle (days)"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Top spend"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Translate"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Translate & link"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Translate into"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Translate marketing surfaces that are not products"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Translated ✓"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Voice input"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Win-back automation"
+msgstr ""
+
+#. AI Hub A-section
+msgid "Write copy"
+msgstr ""
+
+#. AI Hub A-section
+msgid ""
+"e.g. “She wants a birthday gift under €100, prefers gold, needs it by "
+"Friday.”"
+msgstr ""

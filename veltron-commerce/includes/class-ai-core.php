@@ -92,6 +92,21 @@ final class AI_Core {
 				'desc'  => __( 'Conversational product advisor that renders real product cards with prices, stock and add-to-cart inside the chat.', 'wsp-elementor-product' ),
 				'page'  => 'wsp-ai-hub',
 			),
+			'ai_search'     => array(
+				'title' => __( 'AI Smart Search', 'wsp-elementor-product' ),
+				'desc'  => __( 'Typo, descriptive, voice and colour search.', 'wsp-elementor-product' ),
+				'page'  => 'wsp-ai-search-settings',
+			),
+			'ai_copywriter' => array(
+				'title' => __( 'AI Copywriter & Translator', 'wsp-elementor-product' ),
+				'desc'  => __( 'Bulk descriptions, SEO and Polylang translations.', 'wsp-elementor-product' ),
+				'page'  => 'wsp-ai-copywriter',
+			),
+			'ai_rfm'        => array(
+				'title' => __( 'AI RFM & Risk Guard', 'wsp-elementor-product' ),
+				'desc'  => __( 'Customer value scoring and COD risk protection.', 'wsp-elementor-product' ),
+				'page'  => 'wsp-ai-rfm',
+			),
 		);
 	}
 
@@ -102,7 +117,10 @@ final class AI_Core {
 		if ( ! class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) {
 			return;
 		}
-		if ( '1' === (string) get_option( 'wsp_ai_hub_synced', '' ) ) {
+		// Version-stamped so a release that adds new feature keys re-seeds them
+		// on already-upgraded sites, instead of running once and never again.
+		$stamp = defined( 'WSP_VERSION' ) ? (string) WSP_VERSION : '';
+		if ( '' !== $stamp && $stamp === (string) get_option( 'wsp_ai_hub_synced', '' ) ) {
 			return;
 		}
 		$settings = Admin_Hub::get_settings();
@@ -112,7 +130,7 @@ final class AI_Core {
 			}
 		}
 		Admin_Hub::save_settings( $settings );
-		update_option( 'wsp_ai_hub_synced', '1', false );
+		update_option( 'wsp_ai_hub_synced', $stamp, false );
 	}
 
 	/* ---------------------------------------------------------------------

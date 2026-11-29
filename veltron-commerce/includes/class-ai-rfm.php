@@ -89,7 +89,12 @@ final class AI_RFM {
 	 * Register hooks.
 	 */
 	public static function init(): void {
-		add_action( 'admin_menu', array( __CLASS__, 'register_submenu' ), 33 );
+		// Scoring, the nightly cron and the risk hooks stay alive even when the
+		// screen is hidden: turning the dashboard off must not stop the store
+		// from protecting itself. Only the admin surface is gated.
+		if ( ! class_exists( __NAMESPACE__ . '\\Admin_Hub' ) || Admin_Hub::is_feature_enabled( 'ai_rfm' ) ) {
+			add_action( 'admin_menu', array( __CLASS__, 'register_submenu' ), 33 );
+		}
 		add_action( self::CRON_HOOK, array( __CLASS__, 'refresh' ) );
 		if ( function_exists( 'wc_get_order' ) ) {
 			add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'on_order_status_changed' ), 20, 4 );
@@ -110,7 +115,71 @@ final class AI_RFM {
 	public static function run_nightly_scoring(): void {
 		self::refresh( true );
 		self::scan_cod_risk();
+		self::run_auto_campaigns();
 		delete_transient( 'wsp_ai_risk_count' );
+		delete_transient( 'wsp_ai_winback_digest' );
+	}
+
+	/**
+	 * Act on the scores instead of only displaying them.
+	 *
+	 * The RFM screen has always had a per-customer "send win-back" button, but
+	 * nothing ever fired it on its own — so a shop that never logged in never
+	 * recovered a lapsed customer. This walks the scored table each night and
+	 * mails the segment that needs it, inside the operator's thresholds and
+	 * throttle windows.
+	 *
+	 * @return array{sent:int,skipped:int,failed:int}
+	 */
+	public static function run_auto_campaigns(): array {
+		global $wpdb;
+		$cfg  = self::config();
+		$stat = array( 'sent' => 0, 'skipped' => 0, 'failed' => 0 );
+
+		if ( 'yes' !== (string) $cfg['winback_enabled'] || ! class_exists( 'WC_Coupon' ) ) {
+			return $stat;
+		}
+
+		$table = $wpdb->prefix . self::TABLE;
+		$days  = max( 7, (int) $cfg['winback_days'] );
+		$cap   = max( 1, (int) ( $cfg['auto_cap'] ?? 40 ) );
+		$since = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT id FROM ' . $table . " WHERE segment IN ('at_risk','churn')
+				 AND email <> ''
+				 AND ( winback_sent_at IS NULL OR winback_sent_at < %s )
+				 AND ( last_order_at IS NULL OR last_order_at < %s )
+				 ORDER BY total_spent DESC LIMIT %d",
+				gmdate( 'Y-m-d H:i:s', time() - max( 1, (int) $cfg['winback_throttle'] ) * DAY_IN_SECONDS ),
+				$since,
+				$cap
+			),
+			ARRAY_A
+		);
+
+		foreach ( (array) $rows as $r ) {
+			$res = self::send_winback( (int) $r['id'] );
+			if ( ! empty( $res['ok'] ) ) {
+				$stat['sent']++;
+			} elseif ( ! empty( $res['code'] ) ) {
+				$stat['failed']++;
+			} else {
+				$stat['skipped']++;
+			}
+		}
+
+		if ( $stat['sent'] > 0 || $stat['failed'] > 0 ) {
+			update_option(
+				'wsp_ai_winback_last_run',
+				array( 'at' => time(), 'stat' => $stat ),
+				false
+			);
+			do_action( 'wsp_ai_auto_campaign_ran', $stat );
+		}
+		return $stat;
 	}
 
 	/**
@@ -141,6 +210,7 @@ final class AI_RFM {
 			'cod_threshold'     => 3,
 			'cod_auto_hold'     => 'no',
 			'refresh_hours'     => 12,
+			'auto_cap'          => 40,
 		);
 		$saved = get_option( self::OPTION_CONFIG, array() );
 		if ( is_array( $saved ) ) {
@@ -1127,12 +1197,31 @@ final class AI_RFM {
 					<div class="wrfm-panel">
 						<h3><?php esc_html_e( 'Win-back automation', 'wsp-elementor-product' ); ?></h3>
 						<p class="wrfm-hint"><?php esc_html_e( 'At-risk customers receive one email-locked coupon. Throttled per customer.', 'wsp-elementor-product' ); ?></p>
+						<label class="wrfm-field wrfm-field-row"><span><?php esc_html_e( 'Run automatically every night', 'wsp-elementor-product' ); ?></span><input type="checkbox" class="wrfm-cfg" data-key="winback_enabled" <?php checked( 'yes', (string) $cfg['winback_enabled'] ); ?> /></label>
+						<label class="wrfm-field"><span><?php esc_html_e( 'Max emails per night', 'wsp-elementor-product' ); ?></span><input type="number" min="1" max="500" class="wrfm-cfg" data-key="auto_cap" value="<?php echo esc_attr( (string) $cfg['auto_cap'] ); ?>" /></label>
 						<label class="wrfm-field"><span><?php esc_html_e( 'Discount %', 'wsp-elementor-product' ); ?></span><input type="number" min="1" max="50" class="wrfm-cfg" data-key="winback_coupon" value="<?php echo esc_attr( (string) $cfg['winback_coupon'] ); ?>" /></label>
 						<label class="wrfm-field"><span><?php esc_html_e( 'Inactive for (days)', 'wsp-elementor-product' ); ?></span><input type="number" min="7" max="365" class="wrfm-cfg" data-key="winback_days" value="<?php echo esc_attr( (string) $cfg['winback_days'] ); ?>" /></label>
 						<label class="wrfm-field"><span><?php esc_html_e( 'Minimum spend', 'wsp-elementor-product' ); ?></span><input type="number" min="0" class="wrfm-cfg" data-key="winback_min_spend" value="<?php echo esc_attr( (string) $cfg['winback_min_spend'] ); ?>" /></label>
 						<label class="wrfm-field"><span><?php esc_html_e( 'Throttle (days)', 'wsp-elementor-product' ); ?></span><input type="number" min="1" class="wrfm-cfg" data-key="winback_throttle" value="<?php echo esc_attr( (string) $cfg['winback_throttle'] ); ?>" /></label>
 						<label class="wrfm-field wrfm-field-row"><span><?php esc_html_e( 'Auto-hold risky COD orders', 'wsp-elementor-product' ); ?></span><input type="checkbox" class="wrfm-cfg" data-key="cod_auto_hold" <?php checked( 'yes', (string) $cfg['cod_auto_hold'] ); ?> /></label>
 						<button type="button" class="button wrfm-save"><?php esc_html_e( 'Save automation', 'wsp-elementor-product' ); ?></button>
+						<?php
+						$last_run = (array) get_option( 'wsp_ai_winback_last_run', array() );
+						if ( ! empty( $last_run['at'] ) ) :
+							$lr = (array) ( $last_run['stat'] ?? array() );
+							?>
+							<p class="wrfm-hint wrfm-lastrun">
+								<?php
+								printf(
+									/* translators: 1: relative time, 2: sent count, 3: failed count */
+									esc_html__( 'Last automatic run %1$s — %2$d sent, %3$d failed.', 'wsp-elementor-product' ),
+									esc_html( human_time_diff( (int) $last_run['at'], time() ) . ' ' . __( 'ago', 'wsp-elementor-product' ) ),
+									(int) ( $lr['sent'] ?? 0 ),
+									(int) ( $lr['failed'] ?? 0 )
+								);
+								?>
+							</p>
+						<?php endif; ?>
 					</div>
 					<div class="wrfm-panel">
 						<h3><?php esc_html_e( 'How scoring works', 'wsp-elementor-product' ); ?></h3>

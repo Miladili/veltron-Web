@@ -739,3 +739,51 @@
 
 .wac-settings-note { font-size: 12px; color: #6f6860; margin: 0 0 12px; }
 .wac-settings-note code { background: #f5f0e8; padding: 1px 6px; border-radius: 5px; font-size: 11.5px; color: #8a6524; }
+
+/* --------------------------------------------------------------- AI brief */
+
+.wac-brief {
+	margin-top: 10px;
+	padding: 12px 14px;
+	border: 1px solid #e7e0d5;
+	border-radius: 12px;
+	background: #faf6ef;
+	display: grid;
+	gap: 9px;
+}
+
+.wac-brief[hidden] { display: none; }
+
+.wac-brief-head {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 12px;
+	line-height: 1.55;
+	color: #6f6860;
+}
+
+.wac-brief-head .dashicons { color: #ad8348; flex: 0 0 auto; }
+
+.wac-brief-input {
+	width: 100%;
+	border: 1px solid #e7e0d5;
+	border-radius: 9px;
+	padding: 9px 11px;
+	font: inherit;
+	font-size: 13px;
+	line-height: 1.55;
+	background: #fff;
+	color: #1f1d1b;
+	resize: vertical;
+}
+
+.wac-brief-input:focus {
+	outline: none;
+	border-color: #ad8348;
+	box-shadow: 0 0 0 3px rgba(173, 131, 72, .14);
+}
+
+.wac-brief-bar { display: flex; gap: 8px; align-items: center; }
+
+.wac-brief-btn .dashicons { color: #ad8348; }

@@ -4,7 +4,7 @@ Tags: woocommerce, elementor, woodmart, wcboost, variation swatches, single prod
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 7.9.2
+Stable tag: 7.9.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,14 @@ Complete open-source WooCommerce & Elementor commerce suite: Full Single Product
 3. Visit **Veltron Commerce -> Dashboard & Modules** (`admin.php?page=wsp-dashboard`) to inspect the **Environment & Dependency Advisor**, run the **Magic Setup Wizard**, or configure modules, shortcodes, and diagnostics.
 
 == Changelog ==
+
+= 7.9.3 =
+* Fix: concierge live handoff sent the wrong nonce, so every handoff poll returned 403 invalid_nonce.
+* Fix: new AI modules (Smart Search, Copywriter, RFM) stayed disabled on upgraded sites; missing feature keys now default to on and the feature sync is version-stamped.
+* New: per-module AI switches — ai_search, ai_copywriter and ai_rfm instead of one shared ai_hub flag.
+* New: translate popup campaigns and automation e-mails from the copywriter screen (wsp_ai_copy_assets endpoint with list / popup / email kinds).
+* New: "From a brief" panel in the live-chat desk — paste the customer message and the AI proposes matching products.
+* i18n: 67 new strings in Persian, German and French; 6,780 entries per catalogue, 0 empty, 0 placeholder mismatches.
 
 = 7.9.2 =
 * **Fixed — AI Hub white screen**: `wp_nonce_field()` was called with `WSP_AI_ADMIN_NONCE`, a constant that never existed, so `admin.php?page=wsp-ai-hub` fatalled with *Undefined constant*. Both calls now use `AI_Core::NONCE_ADMIN`, which is the nonce `AI_Core` actually verifies — the hub opens and saving engine settings works.

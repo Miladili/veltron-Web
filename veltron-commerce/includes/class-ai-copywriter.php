@@ -34,6 +34,7 @@ final class AI_Copywriter {
 	const AJAX_APPLY    = 'wsp_ai_copy_apply';
 	const AJAX_TRANSLATE = 'wsp_ai_copy_translate';
 	const AJAX_BULK     = 'wsp_ai_copy_bulk';
+	const AJAX_ASSETS   = 'wsp_ai_copy_assets';
 
 	/**
 	 * Supported target languages (Polylang slugs).
@@ -78,7 +79,7 @@ final class AI_Copywriter {
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'register_submenu' ), 32 );
 		if ( is_admin() ) {
-			foreach ( array( self::AJAX_SCAN, self::AJAX_GENERATE, self::AJAX_APPLY, self::AJAX_TRANSLATE, self::AJAX_BULK ) as $action ) {
+			foreach ( array( self::AJAX_SCAN, self::AJAX_GENERATE, self::AJAX_APPLY, self::AJAX_TRANSLATE, self::AJAX_BULK, self::AJAX_ASSETS ) as $action ) {
 				add_action( 'wp_ajax_' . $action, array( __CLASS__, 'route_ajax' ) );
 			}
 		}
@@ -88,7 +89,7 @@ final class AI_Copywriter {
 	 * Enabled?
 	 */
 	public static function is_enabled(): bool {
-		if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) && ! Admin_Hub::is_feature_enabled( 'ai_hub' ) ) {
+		if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) && ! Admin_Hub::is_feature_enabled( 'ai_copywriter' ) ) {
 			return false;
 		}
 		return true;
@@ -1035,6 +1036,23 @@ final class AI_Copywriter {
 				wp_send_json_success( $res );
 				break;
 
+			case self::AJAX_ASSETS:
+				$kind = isset( $_POST['kind'] ) ? sanitize_key( wp_unslash( (string) $_POST['kind'] ) ) : 'list';
+				if ( 'list' === $kind || '' === $kind ) {
+					wp_send_json_success( array( 'campaigns' => self::translatable_popups(), 'emails' => self::translatable_emails() ) );
+				}
+				$target = isset( $_POST['target'] ) ? sanitize_key( wp_unslash( (string) $_POST['target'] ) ) : '';
+				if ( 'popup' === $kind ) {
+					$id  = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['id'] ) ) : '';
+					$res = self::translate_popup( $id, $target );
+				} else {
+					$res = self::translate_email( isset( $_POST['id'] ) ? sanitize_key( wp_unslash( (string) $_POST['id'] ) ) : '', $target );
+				}
+				if ( is_wp_error( $res ) ) {
+					wp_send_json_error( array( 'message' => $res->get_error_message() ), 500 );
+				}
+				wp_send_json_success( $res );
+				break;
 			case self::AJAX_BULK:
 				$res = self::bulk(
 					array(
@@ -1151,6 +1169,7 @@ final class AI_Copywriter {
 				'apply'     => self::AJAX_APPLY,
 				'translate' => self::AJAX_TRANSLATE,
 				'bulk'      => self::AJAX_BULK,
+				'assets'    => self::AJAX_ASSETS,
 			),
 			'langs'    => self::languages(),
 			'targets'  => (array) $cfg['target_langs'],
@@ -1170,6 +1189,10 @@ final class AI_Copywriter {
 				'done'       => __( 'All pages processed.', 'wsp-elementor-product' ),
 				'error'      => __( 'Request failed. Please retry.', 'wsp-elementor-product' ),
 				'preview'    => __( 'Preview', 'wsp-elementor-product' ),
+				'translate'  => __( 'Translate', 'wsp-elementor-product' ),
+				'translated' => __( 'Translated ✓', 'wsp-elementor-product' ),
+				'noPopups'   => __( 'No popup campaigns yet.', 'wsp-elementor-product' ),
+				'noEmails'   => __( 'No automation e-mails yet.', 'wsp-elementor-product' ),
 			),
 		);
 		?>
@@ -1211,6 +1234,42 @@ final class AI_Copywriter {
 
 			<div class="wcpy-progress" hidden><div class="wcpy-progress-bar"></div><span class="wcpy-progress-text"></span></div>
 
+			<details class="wcpy-assets">
+				<summary>
+					<span class="dashicons dashicons-translation" aria-hidden="true"></span>
+					<?php esc_html_e( 'Popups & automation e-mails', 'wsp-elementor-product' ); ?>
+					<em><?php esc_html_e( 'Translate marketing surfaces that are not products', 'wsp-elementor-product' ); ?></em>
+				</summary>
+				<div class="wcpy-assets-body">
+					<div class="wcpy-assets-toolbar">
+						<label>
+							<?php esc_html_e( 'Translate into', 'wsp-elementor-product' ); ?>
+							<select class="wcpy-assets-lang">
+								<?php foreach ( self::languages() as $code => $label ) : ?>
+									<option value="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+						<button type="button" class="button wcpy-assets-refresh"><?php esc_html_e( 'Reload list', 'wsp-elementor-product' ); ?></button>
+					</div>
+
+					<div class="wcpy-assets-cols">
+						<section>
+							<h4><?php esc_html_e( 'Popup campaigns', 'wsp-elementor-product' ); ?></h4>
+							<div class="wcpy-assets-list" data-kind="popup">
+								<p class="wcpy-assets-empty"><?php esc_html_e( 'Loading…', 'wsp-elementor-product' ); ?></p>
+							</div>
+						</section>
+						<section>
+							<h4><?php esc_html_e( 'Automation e-mails', 'wsp-elementor-product' ); ?></h4>
+							<div class="wcpy-assets-list" data-kind="email">
+								<p class="wcpy-assets-empty"><?php esc_html_e( 'Loading…', 'wsp-elementor-product' ); ?></p>
+							</div>
+						</section>
+					</div>
+				</div>
+			</details>
+
 			<div class="wcpy-grid">
 				<div class="wcpy-list" aria-live="polite"></div>
 				<aside class="wcpy-review" hidden>
@@ -1241,5 +1300,170 @@ final class AI_Copywriter {
 			<div class="wcpy-log"></div>
 		</div>
 		<?php
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Popups & automation e-mails
+	 *
+	 * translate_popup() existed since 7.9.0 but was never reachable: no AJAX
+	 * route, no button, so nobody could use it. These three methods give it a
+	 * UI and extend the same treatment to Flow Builder e-mails.
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Popup campaigns that can be sent to the translator.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function translatable_popups(): array {
+		if ( ! class_exists( __NAMESPACE__ . '\\Popup_Studio' ) || ! method_exists( Popup_Studio::class, 'get_campaigns' ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( (array) Popup_Studio::get_campaigns() as $c ) {
+			$out[] = array(
+				'id'       => (string) ( $c['id'] ?? '' ),
+				'name'     => (string) ( $c['name'] ?? $c['title'] ?? '' ),
+				'headline' => mb_substr( (string) ( $c['headline'] ?? '' ), 0, 90 ),
+				'lang'     => (string) ( $c['lang'] ?? '' ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Flow Builder e-mail steps that can be sent to the translator.
+	 *
+	 * Each row is one flow whose `nodes` contain at least one send_email action;
+	 * the subject/body live on the node, so translation has to write back into
+	 * the node rather than a flat option.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function translatable_emails(): array {
+		if ( ! class_exists( __NAMESPACE__ . '\\Flow_Builder' ) || ! method_exists( Flow_Builder::class, 'flows' ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( (array) Flow_Builder::flows() as $flow ) {
+			$has = false;
+			foreach ( (array) ( $flow['nodes'] ?? array() ) as $node ) {
+				if ( 'action' === ( $node['type'] ?? '' ) && 'send_email' === ( $node['type_key'] ?? '' ) ) {
+					$has = true;
+					break;
+				}
+			}
+			if ( ! $has ) {
+				continue;
+			}
+			$out[] = array(
+				'id'     => (string) ( $flow['id'] ?? '' ),
+				'name'   => (string) ( $flow['name'] ?? '' ),
+				'active' => 'yes' === (string) ( $flow['enabled'] ?? 'no' ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Translate one Flow Builder e-mail step and write it back.
+	 *
+	 * @param string $flow_id Flow id (falls back to the template id).
+	 * @param string $target  Target language slug.
+	 */
+	public static function translate_email( string $flow_id, string $target ) {
+		if ( ! class_exists( __NAMESPACE__ . '\\Flow_Builder' ) || ! method_exists( Flow_Builder::class, 'flow' ) ) {
+			return new \WP_Error( 'wsp_ai_no_flow', __( 'Flow Builder is not available.', 'wsp-elementor-product' ) );
+		}
+		$langs = self::languages();
+		if ( ! isset( $langs[ $target ] ) ) {
+			return new \WP_Error( 'wsp_ai_bad_lang', __( 'Unsupported language.', 'wsp-elementor-product' ) );
+		}
+
+		$found = Flow_Builder::flow( $flow_id );
+		if ( ! $found ) {
+			return new \WP_Error( 'wsp_ai_no_flow', __( 'Campaign not found.', 'wsp-elementor-product' ) );
+		}
+
+		$emails = array();
+		foreach ( (array) ( $found['nodes'] ?? array() ) as $node ) {
+			if ( 'action' === ( $node['type'] ?? '' ) && 'send_email' === ( $node['type_key'] ?? '' ) ) {
+				$emails[] = array(
+					'subject' => (string) ( $node['subject'] ?? '' ),
+					'body'    => (string) ( $node['body'] ?? '' ),
+				);
+			}
+		}
+		if ( empty( $emails ) ) {
+			return new \WP_Error( 'wsp_ai_no_email', __( 'This flow has no e-mail step.', 'wsp-elementor-product' ) );
+		}
+
+		$payload = array( 'emails' => $emails );
+		$result  = AI_Core::complete(
+			array(
+				'module'     => 'translate',
+				'system'     => AI_Core::store_system_prompt( $target, 'Translate the JSON string values into ' . AI_Core::language_name( $target ) . '. Keep the {name} {order} {coupon} {shop} merge tags exactly as they are. Keep JSON keys identical. Output JSON only.', false ),
+				'prompt'     => wp_json_encode( $payload, JSON_UNESCAPED_UNICODE ),
+				'json'       => true,
+				'max_tokens' => 900,
+				'cache_ttl'  => 0,
+				'internal'   => static function () use ( $payload, $target ) {
+					$walked = array();
+					foreach ( (array) $payload['emails'] as $mail ) {
+						$walked[] = array(
+							'subject' => (string) ( self::translate_dictionary( array( 'v' => $mail['subject'] ), $target )['v'] ?? $mail['subject'] ),
+							'body'    => (string) ( self::translate_dictionary( array( 'v' => $mail['body'] ), $target )['v'] ?? $mail['body'] ),
+						);
+					}
+					return array( 'text' => wp_json_encode( array( 'emails' => $walked ) ) );
+				},
+			)
+		);
+
+		$out = is_array( $result['json']['emails'] ?? null ) ? $result['json']['emails'] : null;
+		if ( ! is_array( $out ) ) {
+			$decoded = AI_Core::extract_json( (string) ( $result['text'] ?? '' ) );
+			$out     = is_array( $decoded['emails'] ?? null ) ? $decoded['emails'] : null;
+		}
+		if ( ! is_array( $out ) ) {
+			return new \WP_Error( 'wsp_ai_translate_failed', __( 'Translation failed. Please try again.', 'wsp-elementor-product' ) );
+		}
+
+		// Write back into the matching nodes, in order.
+		$i = 0;
+		$written = 0;
+		foreach ( (array) ( $found['nodes'] ?? array() ) as $index => $node ) {
+			if ( 'action' !== ( $node['type'] ?? '' ) || 'send_email' !== ( $node['type_key'] ?? '' ) ) {
+				continue;
+			}
+			$tr = (array) ( $out[ $i ] ?? array() );
+			if ( isset( $tr['subject'] ) ) {
+				$found['nodes'][ $index ]['subject'] = sanitize_text_field( (string) $tr['subject'] );
+				$written++;
+			}
+			if ( isset( $tr['body'] ) ) {
+				$found['nodes'][ $index ]['body'] = wp_kses_post( (string) $tr['body'] );
+				$written++;
+			}
+			$i++;
+		}
+
+		if ( $written > 0 ) {
+			Flow_Builder::save_flow( $found );
+		}
+
+		return array(
+			'ok'      => true,
+			'flow'    => $flow_id,
+			'target'  => $target,
+			'fields'  => $written,
+			'emails'  => $out,
+			'message' => sprintf(
+				/* translators: 1: field count, 2: language name */
+				__( '%1$d fields translated to %2$s and saved to the flow.', 'wsp-elementor-product' ),
+				$written,
+				(string) ( $langs[ $target ] ?? $target )
+			),
+		);
 	}
 }

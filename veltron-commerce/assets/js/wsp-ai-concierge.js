@@ -20,6 +20,32 @@
 
 	var STORE = 'wsp_aic_';
 
+	/**
+	 * sessionStorage wrapper. Chat tokens live for the tab's lifetime rather
+	 * than the browser's — a token is scoped to one visitor conversation and
+	 * should not survive a full browser restart.
+	 */
+	var ls = {
+		get: function (key) {
+			try {
+				return window.sessionStorage.getItem(key);
+			} catch (err) {
+				return null;
+			}
+		},
+		set: function (key, value) {
+			try {
+				if (value === '' || value === null) {
+					window.sessionStorage.removeItem(key);
+				} else {
+					window.sessionStorage.setItem(key, String(value));
+				}
+			} catch (err) {
+				/* private mode — the session still works for this page view */
+			}
+		}
+	};
+
 	function esc(value) {
 		return String(value == null ? '' : value)
 			.replace(/&/g, '&amp;')
@@ -89,6 +115,11 @@
 		this.started = false;
 		this.sessionKey = STORE + 'history';
 		this.tokenKey = STORE + 'token';
+		this.cursorKey = STORE + 'cursor';
+		this.chatToken = ls.get(this.tokenKey) || '';
+		this.chatCursor = parseInt(ls.get(this.cursorKey) || '0', 10) || 0;
+		this.timer = null;
+		this.live = false;
 
 		if (!this.log || !this.form) {
 			return;
@@ -96,6 +127,7 @@
 
 		this.restore();
 		this.bind();
+		this.resume();
 	}
 
 	Concierge.prototype.bind = function () {
@@ -168,7 +200,7 @@
 
 		if (this.handoffBtn) {
 			this.handoffBtn.addEventListener('click', function () {
-				self.handoff();
+				self.askHandoff();
 			});
 		}
 
@@ -409,7 +441,42 @@
 		this.input.style.height = 'auto';
 		this.push('user', text);
 		this.historySave('user', text);
+
+		// Once a human has taken over, every message belongs in the live-chat
+		// thread — sending it to the AI instead would talk past the agent.
+		if (this.live && this.chatToken && this.cfg.sendAction) {
+			this.sendToAgent(text);
+			return;
+		}
 		this.dispatch(text, '');
+	};
+
+	Concierge.prototype.sendToAgent = function (text) {
+		var self = this;
+		this.busy = true;
+		if (this.sendBtn) {
+			this.sendBtn.disabled = true;
+		}
+		post(this.cfg.ajaxUrl, {
+			action: this.cfg.sendAction,
+			nonce: this.cfg.chatNonce,
+			token: this.chatToken,
+			message: text
+		}).then(function (res) {
+			self.busy = false;
+			if (self.sendBtn) {
+				self.sendBtn.disabled = false;
+			}
+			if (!res || !res.success) {
+				self.push('system', (res && res.data && res.data.message) || (self.strings.error || 'Could not send.'));
+			}
+		}).catch(function () {
+			self.busy = false;
+			if (self.sendBtn) {
+				self.sendBtn.disabled = false;
+			}
+			self.push('system', self.strings.error || 'Could not send.');
+		});
 	};
 
 	Concierge.prototype.dispatch = function (text, email, orderRef) {
@@ -453,7 +520,7 @@
 				self.openOrderForm();
 			}
 			if (data.handoff) {
-				self.handoff(true);
+				self.askHandoff();
 			}
 			if (data.suggest && Array.isArray(data.suggest) && self.quick) {
 				self.refreshQuick(data.suggest);
@@ -498,6 +565,72 @@
 
 	/* -------------------------------------------------------------- handoff */
 
+	/**
+	 * Guests have no e-mail on file, and the desk needs one to reply — so the
+	 * widget asks first instead of firing a request that is guaranteed to 400.
+	 */
+	Concierge.prototype.askHandoff = function () {
+		var self = this;
+		if (this.cfg.customerEmail) {
+			this.handoff();
+			return;
+		}
+		var box = this.root.querySelector('.wsp-aic-handoff');
+		if (!box) {
+			this.handoff();
+			return;
+		}
+		box.hidden = false;
+		var email = box.querySelector('.wsp-aic-handoff-email');
+		var name = box.querySelector('.wsp-aic-handoff-name');
+		if (name) {
+			name.value = this.cfg.customerName || '';
+		}
+		if (email) {
+			email.focus();
+		}
+		var go = box.querySelector('.wsp-aic-handoff-go');
+		if (go && !go.__wspBound) {
+			go.__wspBound = true;
+			go.addEventListener('click', function () {
+				var val = (email && email.value || '').trim();
+				if (val.indexOf('@') < 1) {
+					if (email) {
+						email.classList.add('is-invalid');
+						email.focus();
+					}
+					return;
+				}
+				if (email) {
+					email.classList.remove('is-invalid');
+				}
+				box.hidden = true;
+				self.cfg.customerEmail = val;
+				self.cfg.customerName = (name && name.value) || '';
+				self.handoff();
+			});
+		}
+		var cancel = box.querySelector('.wsp-aic-handoff-cancel');
+		if (cancel && !cancel.__wspBound) {
+			cancel.__wspBound = true;
+			cancel.addEventListener('click', function () {
+				box.hidden = true;
+			});
+		}
+		if (email && !email.__wspEnter) {
+			email.__wspEnter = true;
+			email.addEventListener('keydown', function (event) {
+				if (event.key === 'Enter') {
+					event.preventDefault();
+					if (go) {
+						go.click();
+					}
+				}
+			});
+		}
+	};
+
+
 	Concierge.prototype.handoff = function (already) {
 		var self = this;
 		if (this.handoffBtn) {
@@ -532,6 +665,13 @@
 					? (self.strings.handoffOk || 'You are connected to a human agent. Replies arrive in this chat.')
 					: (self.strings.handoffFail || 'The desk is offline. Leave a message and we will email you back.');
 			}
+			if (ok && res.data && res.data.token) {
+				self.chatToken = String(res.data.token);
+				self.chatCursor = 0;
+				ls.set(self.tokenKey, self.chatToken);
+				ls.set(self.cursorKey, 0);
+				self.startLive();
+			}
 			if (!already && ok) {
 				self.push('system', self.strings.handoffOk || 'Connected to a human agent.');
 			}
@@ -540,6 +680,122 @@
 				self.handoffBtn.disabled = false;
 			}
 		});
+	};
+
+	/* --------------------------------------------------------- live agent */
+
+	/**
+	 * Called after a successful handoff, and again on page load when a token is
+	 * already in localStorage. Without this the visitor would be told "a human
+	 * will reply here" and then never hear from that human, because nothing was
+	 * reading the agent's messages back into the widget.
+	 */
+	Concierge.prototype.startLive = function () {
+		var self = this;
+		if (!this.chatToken || this.live || !this.cfg.pollAction) {
+			return;
+		}
+		this.live = true;
+		var tick = function () {
+			if (!self.live || !self.chatToken) {
+				return;
+			}
+			post(self.cfg.ajaxUrl, {
+				action: self.cfg.pollAction,
+				nonce: self.cfg.chatNonce,
+				token: self.chatToken,
+				cursor: self.chatCursor
+			}).then(function (res) {
+				if (!res || !res.success || !res.data) {
+					// A dead token must not spin forever.
+					if (res && res.data && res.data.message === 'invalid_token') {
+						self.stopLive();
+						ls.set(self.tokenKey, '');
+						self.chatToken = '';
+					}
+					return;
+				}
+				var data = res.data;
+				(data.messages || []).forEach(function (m) {
+					if (m.id) {
+						self.chatCursor = m.id;
+					}
+					// The visitor's own messages were already echoed locally.
+					if (m.role === 'user') {
+						return;
+					}
+					if (m.role === 'system') {
+						self.push('system', m.content || '');
+						return;
+					}
+					var node = self.push(m.role === 'ai' ? 'ai' : 'agent', m.content || '');
+					if (node && m.created_at) {
+						node.setAttribute('title', m.created_at);
+					}
+					if (m.products && m.products.length) {
+						self.products(m.products);
+					}
+					self.notify();
+				});
+				if (self.chatCursor) {
+					ls.set(self.cursorKey, self.chatCursor);
+				}
+				if (data.status === 'closed') {
+					self.stopLive();
+					self.push('system', self.strings.chatClosed || 'This conversation is closed.');
+				}
+			}).catch(function () {
+				/* transient network failure — the next tick retries */
+			});
+		};
+		this.timer = window.setInterval(tick, 5000);
+		tick();
+	};
+
+	Concierge.prototype.stopLive = function () {
+		this.live = false;
+		if (this.timer) {
+			window.clearInterval(this.timer);
+			this.timer = null;
+		}
+	};
+
+	/** Restore a session that was still open when the page was last left. */
+	Concierge.prototype.resume = function () {
+		if (this.chatToken) {
+			this.startLive();
+		}
+	};
+
+	/** A short tone the first time an agent writes, if sound is enabled. */
+	Concierge.prototype.notify = function () {
+		if (!this.cfg.sound || this.muted) {
+			return;
+		}
+		try {
+			var Ctx = window.AudioContext || window.webkitAudioContext;
+			if (!Ctx) {
+				return;
+			}
+			if (!this.audio) {
+				this.audio = new Ctx();
+			}
+			if (this.audio.state === 'suspended') {
+				this.audio.resume();
+			}
+			var osc = this.audio.createOscillator();
+			var gain = this.audio.createGain();
+			osc.type = 'sine';
+			osc.frequency.value = 880;
+			gain.gain.setValueAtTime(0.0001, this.audio.currentTime);
+			gain.gain.exponentialRampToValueAtTime(0.12, this.audio.currentTime + 0.02);
+			gain.gain.exponentialRampToValueAtTime(0.0001, this.audio.currentTime + 0.28);
+			osc.connect(gain).connect(this.audio.destination);
+			osc.start();
+			osc.stop(this.audio.currentTime + 0.3);
+		} catch (err) {
+			/* audio is a nicety, never a failure */
+		}
 	};
 
 	/* ------------------------------------------------------------ add to cart */

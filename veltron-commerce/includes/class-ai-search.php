@@ -42,7 +42,7 @@ final class AI_Search {
 	 * Whether the module is enabled.
 	 */
 	public static function is_enabled(): bool {
-		if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) && ! Admin_Hub::is_feature_enabled( 'ai_hub' ) ) {
+		if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) && ! Admin_Hub::is_feature_enabled( 'ai_search' ) ) {
 			return false;
 		}
 		return true;

@@ -716,3 +716,97 @@
 		transition-duration: .001ms !important;
 	}
 }
+
+/* ---------------------------------------------------------- handoff gate */
+
+.wsp-aic-handoff {
+	display: grid;
+	gap: 8px;
+	padding: 12px 14px;
+	background: var(--wsp-aic-soft);
+	border-block: 1px solid var(--wsp-aic-line);
+	flex: 0 0 auto;
+}
+
+.wsp-aic-handoff[hidden] { display: none; }
+
+.wsp-aic-handoff-hint {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--wsp-aic-muted);
+}
+
+.wsp-aic-handoff-name,
+.wsp-aic-handoff-email {
+	border: 1px solid var(--wsp-aic-line);
+	border-radius: 10px;
+	padding: 8px 11px;
+	font: inherit;
+	font-size: 13.5px;
+	background: #fff;
+	color: var(--wsp-aic-ink);
+	width: 100%;
+}
+
+.wsp-aic-handoff-name:focus,
+.wsp-aic-handoff-email:focus {
+	outline: none;
+	border-color: var(--wsp-aic-accent, #ad8348);
+	box-shadow: 0 0 0 3px rgba(173, 131, 72, .14);
+}
+
+.wsp-aic-handoff-email.is-invalid {
+	border-color: #d9534f;
+	box-shadow: 0 0 0 3px rgba(217, 83, 79, .12);
+}
+
+.wsp-aic-handoff-actions {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.wsp-aic-handoff-go {
+	flex: 1 1 auto;
+	border: 0;
+	border-radius: 10px;
+	padding: 9px 14px;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	color: #fff;
+	background: var(--wsp-aic-accent, #ad8348);
+	cursor: pointer;
+	transition: filter .14s ease;
+}
+
+.wsp-aic-handoff-go:hover { filter: brightness(1.07); }
+.wsp-aic-handoff-go:disabled { opacity: .55; cursor: default; }
+
+.wsp-aic-handoff-cancel {
+	border: 1px solid var(--wsp-aic-line);
+	background: #fff;
+	color: var(--wsp-aic-muted);
+	border-radius: 10px;
+	padding: 9px 12px;
+	font: inherit;
+	font-size: 12.5px;
+	cursor: pointer;
+}
+
+.wsp-aic-handoff-cancel:hover { background: #f6f1e8; }
+
+/* System note that tells the visitor a human is now on the thread. */
+.wsp-aic-handoff-note {
+	margin: 8px 14px 0;
+	padding: 8px 11px;
+	border-radius: 9px;
+	font-size: 12px;
+	line-height: 1.6;
+	background: #eef7f1;
+	border: 1px solid #cfe7da;
+	color: #2f6b4f;
+}
+
+.wsp-aic-handoff-note[hidden] { display: none; }

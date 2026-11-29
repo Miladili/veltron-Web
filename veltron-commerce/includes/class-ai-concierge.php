@@ -158,6 +158,13 @@ final class AI_Concierge {
 			'action'    => self::AJAX_SEND,
 			'bootAction' => self::AJAX_BOOT,
 			'handoffAction' => self::AJAX_HANDOFF,
+			// Guarded: these belong to AI_Live_Chat, which is required after this
+			// class in the bootstrap. payload() only runs on shortcode/footer, so
+			// the class is always loaded — but a hard failure here would blank the
+			// whole storefront, so degrade to "no live agent" instead.
+			'chatNonce'   => class_exists( __NAMESPACE__ . '\\AI_Live_Chat' ) ? wp_create_nonce( AI_Live_Chat::NONCE_VISITOR ) : '',
+			'pollAction'  => class_exists( __NAMESPACE__ . '\\AI_Live_Chat' ) ? AI_Live_Chat::AJAX_VISITOR_POLL : '',
+			'sendAction'  => class_exists( __NAMESPACE__ . '\\AI_Live_Chat' ) ? AI_Live_Chat::AJAX_VISITOR_SEND : '',
 			'lang'      => $lang,
 			'rtl'       => wsp_lang_is_rtl( $lang ),
 			'mode'      => $mode,
@@ -204,6 +211,7 @@ final class AI_Concierge {
 			'handoffOk'     => array( 'en' => 'Connected. A team member will reply right here.', 'de' => 'Verbunden. Ein Teammitglied antwortet hier.', 'fr' => 'Connecté. Un membre de l’équipe répondra ici.', 'fa' => 'متصل شد. یک کارشناس همین‌جا پاسخ می‌دهد.', 'ar' => 'تم الاتصال. سيرد أحد الموظفين هنا.', 'nl' => 'Verbonden. Een teamlid antwoordt hier.', 'es' => 'Conectado. Un miembro del equipo responderá aquí.', 'it' => 'Connesso. Un membro del team risponderà qui.', 'tr' => 'Bağlandı. Ekibimizden biri burada yanıtlayacak.' ),
 			'error'         => array( 'en' => 'Something went wrong. Please try again.', 'de' => 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', 'fr' => 'Une erreur est survenue. Réessayez.', 'fa' => 'خطایی رخ داد. دوباره تلاش کنید.', 'ar' => 'حدث خطأ. حاول مرة أخرى.', 'nl' => 'Er ging iets mis. Probeer het opnieuw.', 'es' => 'Algo salió mal. Inténtalo de nuevo.', 'it' => 'Qualcosa è andato storto. Riprova.', 'tr' => 'Bir şeyler ters gitti. Tekrar deneyin.' ),
 			'orderLabel'    => array( 'en' => 'Order number', 'de' => 'Bestellnummer', 'fr' => 'Numéro de commande', 'fa' => 'شماره سفارش', 'ar' => 'رقم الطلب', 'nl' => 'Bestelnummer', 'es' => 'Número de pedido', 'it' => 'Numero ordine', 'tr' => 'Sipariş numarası' ),
+			'yourName'      => array( 'en' => 'Your name', 'de' => 'Ihr Name', 'fr' => 'Votre nom', 'fa' => 'نام شما', 'ar' => 'اسمك', 'nl' => 'Je naam', 'es' => 'Tu nombre', 'it' => 'Il tuo nome', 'tr' => 'Adınız' ),
 			'emailLabel'    => array( 'en' => 'Email used at checkout', 'de' => 'E-Mail der Bestellung', 'fr' => 'E-mail de la commande', 'fa' => 'ایمیل ثبت‌شده در سفارش', 'ar' => 'البريد المستخدم في الطلب', 'nl' => 'E-mail bij bestelling', 'es' => 'Email del pedido', 'it' => 'Email dell’ordine', 'tr' => 'Sipariş e-postası' ),
 			'foundOrder'    => array( 'en' => 'I found your order:', 'de' => 'Ich habe Ihre Bestellung gefunden:', 'fr' => 'J’ai trouvé votre commande :', 'fa' => 'سفارش شما را پیدا کردم:', 'ar' => 'وجدت طلبك:', 'nl' => 'Ik heb je bestelling gevonden:', 'es' => 'He encontrado tu pedido:', 'it' => 'Ho trovato il tuo ordine:', 'tr' => 'Siparişinizi buldum:' ),
 			'noOrder'       => array( 'en' => 'I could not find that order. Please check the number and email.', 'de' => 'Diese Bestellung wurde nicht gefunden. Bitte Nummer und E-Mail prüfen.', 'fr' => 'Commande introuvable. Vérifiez le numéro et l’e-mail.', 'fa' => 'سفارشی با این مشخصات پیدا نشد. شماره و ایمیل را بررسی کنید.', 'ar' => 'لم أجد الطلب. تحقق من الرقم والبريد.', 'nl' => 'Die bestelling is niet gevonden. Controleer nummer en e-mail.', 'es' => 'No encontré el pedido. Revisa el número y el email.', 'it' => 'Ordine non trovato. Controlla numero ed email.', 'tr' => 'Sipariş bulunamadı. Numara ve e-postayı kontrol edin.' ),
@@ -328,6 +336,15 @@ final class AI_Concierge {
 				<?php foreach ( (array) $p['quick'] as $q ) : ?>
 					<button type="button" class="wsp-aic-chip"><?php echo esc_html( (string) $q ); ?></button>
 				<?php endforeach; ?>
+			</div>
+			<div class="wsp-aic-handoff" hidden>
+				<p class="wsp-aic-handoff-hint"><?php echo esc_html( (string) $s['handoffAsk'] ); ?></p>
+				<input type="text" class="wsp-aic-handoff-name" placeholder="<?php echo esc_attr( (string) $s['yourName'] ); ?>" autocomplete="name" />
+				<input type="email" class="wsp-aic-handoff-email" placeholder="<?php echo esc_attr( (string) $s['emailLabel'] ); ?>" autocomplete="email" required />
+				<div class="wsp-aic-handoff-actions">
+					<button type="button" class="wsp-aic-handoff-go"><?php echo esc_html( (string) $s['handoff'] ); ?></button>
+					<button type="button" class="wsp-aic-handoff-cancel"><?php echo esc_html( (string) $s['close'] ); ?></button>
+				</div>
 			</div>
 			<div class="wsp-aic-order" hidden>
 				<p class="wsp-aic-order-hint"></p>
@@ -493,6 +510,7 @@ final class AI_Concierge {
 				'cartCount'   => ( function_exists( 'WC' ) && WC()->cart ) ? (int) WC()->cart->get_cart_contents_count() : 0,
 				'loggedIn'    => is_user_logged_in(),
 				'customerName' => is_user_logged_in() ? wp_get_current_user()->display_name : '',
+				'customerEmail' => is_user_logged_in() ? (string) wp_get_current_user()->user_email : '',
 			)
 		);
 	}
