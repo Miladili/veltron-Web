@@ -399,6 +399,12 @@ final class Suite_Util {
 		if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) {
 			Admin_Hub::render_hub_header( $slug );
 		}
+		// Admin_Hub::render_hub_header() needs a `.wsp-hub-wrap` ancestor: that is
+		// the element its CSS targets and the node its inline dir script writes
+		// to. Without it the whole header renders unstyled. Opening the wrapper
+		// here (and closing it in footer()) also fixes an unclosed container
+		// that pushed every following block out of the page.
+		echo '<div class="wrap wsp-hub-wrap">';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$state = isset( $_GET['wsp_state'] ) ? sanitize_key( wp_unslash( (string) $_GET['wsp_state'] ) ) : '';
 		if ( 'saved' === $state ) {
@@ -429,7 +435,8 @@ final class Suite_Util {
 	 * Close the page wrapper.
 	 */
 	public static function footer(): void {
-		echo '</div>';
+		echo '</div>'; // Closes .wsp-suite-page.
+		echo '</div>'; // Closes .wsp-hub-wrap opened by header().
 	}
 
 	/**

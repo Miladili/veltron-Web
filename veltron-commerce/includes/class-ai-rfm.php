@@ -1143,7 +1143,7 @@ final class AI_RFM {
 			),
 		);
 		?>
-		<div class="wrap wsp-rfm" id="wsp-rfm-app" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>"
+		<div class="wrap wsp-hub-wrap wsp-rfm" id="wsp-rfm-app" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>"
 			data-wsp-rfm="<?php echo esc_attr( (string) wp_json_encode( $payload ) ); ?>">
 			<?php if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) : ?>
 				<?php Admin_Hub::render_hub_header( self::MENU_SLUG ); ?>

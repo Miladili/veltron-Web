@@ -810,3 +810,294 @@
 }
 
 .wsp-aic-handoff-note[hidden] { display: none; }
+
+/* ============================================================================
+ * 7.9.4 — launcher & panel polish
+ *
+ * The previous launcher was a dark pill that sat awkwardly on light and dark
+ * themes alike. This layer gives it one clean circular button with a soft
+ * ring, a label that only appears on hover (desktop only, so it never covers
+ * content on phones), and a panel that reads like a modern messenger rather
+ * than a form.
+ * ========================================================================= */
+
+.wsp-aic-launcher {
+	gap: 0;
+	padding: 0;
+	width: 60px;
+	height: 60px;
+	justify-content: center;
+	border-radius: 50%;
+	background: linear-gradient(150deg, #34302b, #1f1d1b 62%);
+	box-shadow:
+		0 18px 38px -16px rgba(20, 18, 16, .62),
+		0 0 0 1px rgba(255, 255, 255, .07) inset;
+}
+
+.wsp-aic-launcher-icon {
+	width: 34px;
+	height: 34px;
+	background: transparent;
+	color: #f3e3c6;
+}
+
+.wsp-aic-launcher-icon svg {
+	width: 25px;
+	height: 25px;
+	stroke-width: 1.6;
+}
+
+/* Label slides out of the bubble on hover — it is never in the way at rest. */
+.wsp-aic-launcher-label {
+	position: absolute;
+	right: calc(100% + 12px);
+	top: 50%;
+	transform: translate(6px, -50%);
+	white-space: nowrap;
+	padding: 8px 14px;
+	border-radius: 999px;
+	background: #1f1d1b;
+	color: #f8f1e5;
+	font-size: 12.5px;
+	font-weight: 600;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .18s ease, transform .18s ease;
+	box-shadow: 0 12px 26px -14px rgba(20, 18, 16, .7);
+}
+
+.wsp-aic-launcher:hover .wsp-aic-launcher-label,
+.wsp-aic-launcher:focus-visible .wsp-aic-launcher-label {
+	opacity: 1;
+	transform: translate(0, -50%);
+}
+
+[dir="rtl"] .wsp-aic-launcher-label {
+	right: auto;
+	left: calc(100% + 12px);
+	transform: translate(-6px, -50%);
+}
+
+[dir="rtl"] .wsp-aic-launcher:hover .wsp-aic-launcher-label,
+[dir="rtl"] .wsp-aic-launcher:focus-visible .wsp-aic-launcher-label {
+	transform: translate(0, -50%);
+}
+
+/* The orb is a quiet breathing ring, not a strobe. */
+.wsp-aic-launcher-orb {
+	inset: -5px;
+	border: 2px solid color-mix(in srgb, var(--wsp-aic-accent) 45%, transparent);
+	opacity: .8;
+	animation: wsp-aic-orb 3.6s ease-in-out infinite;
+}
+
+@keyframes wsp-aic-orb {
+	0%, 100% { transform: scale(1); opacity: .3; }
+	50%      { transform: scale(1.08); opacity: .75; }
+}
+
+/* Unread dot — drawn by JS only when there is something new to read. */
+.wsp-aic-launcher-dot {
+	position: absolute;
+	top: 3px;
+	right: 3px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: #d4453b;
+	border: 2px solid #1f1d1b;
+	animation: wsp-aic-dot 1.9s ease-in-out infinite;
+}
+
+[dir="rtl"] .wsp-aic-launcher-dot { right: auto; left: 3px; }
+
+@keyframes wsp-aic-dot {
+	0%, 100% { transform: scale(1); }
+	50%      { transform: scale(1.18); }
+}
+
+/* Panel: a proper messenger card. */
+.wsp-aic-floating-panel {
+	width: min(410px, calc(100vw - 28px));
+	height: min(640px, calc(100dvh - 120px));
+	border-radius: 20px;
+	overflow: hidden;
+	background: #fff;
+	box-shadow:
+		0 40px 90px -40px rgba(20, 18, 16, .55),
+		0 0 0 1px rgba(31, 29, 27, .07);
+}
+
+/* Header: soft gradient, no hard black bar. */
+.wsp-aic-head {
+	background: linear-gradient(135deg, #2f2b26, #1f1d1b 58%, #3a3129);
+	border-bottom: 1px solid rgba(255, 255, 255, .07);
+	padding: 16px 16px 15px;
+}
+
+.wsp-aic-avatar {
+	width: 42px;
+	height: 42px;
+	border-radius: 14px;
+	background: linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04));
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, .1) inset;
+}
+
+.wsp-aic-badge {
+	font-size: 10.5px;
+	letter-spacing: .02em;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgba(120, 200, 160, .16);
+	color: #9fe0bd;
+}
+
+.wsp-aic-badge[data-mode="internal"] {
+	background: rgba(230, 190, 120, .15);
+	color: #f0d29a;
+}
+
+/* Messages: airy, with the bot side visibly distinct. */
+.wsp-aic-log {
+	background:
+		radial-gradient(circle at 12% 0%, rgba(173, 131, 72, .05), transparent 46%),
+		#fbf9f5;
+	padding: 18px 16px 10px;
+}
+
+.wsp-aic-msg { margin-bottom: 12px; }
+
+.wsp-aic-bubble {
+	max-width: 84%;
+	padding: 10px 14px;
+	border-radius: 16px;
+	font-size: 14px;
+	line-height: 1.6;
+	box-shadow: 0 1px 2px rgba(31, 29, 27, .04);
+}
+
+.wsp-aic-msg.is-bot .wsp-aic-bubble {
+	background: #fff;
+	border: 1px solid rgba(31, 29, 27, .08);
+	border-bottom-left-radius: 6px;
+	color: #26231f;
+}
+
+.wsp-aic-msg.is-user .wsp-aic-bubble {
+	background: linear-gradient(140deg, #35312b, #24211d);
+	color: #f8f1e5;
+	border-bottom-right-radius: 6px;
+}
+
+[dir="rtl"] .wsp-aic-msg.is-bot .wsp-aic-bubble { border-bottom-left-radius: 16px; border-bottom-right-radius: 6px; }
+[dir="rtl"] .wsp-aic-msg.is-user .wsp-aic-bubble { border-bottom-right-radius: 16px; border-bottom-left-radius: 6px; }
+
+/* Quick replies: pill chips that invite a tap. */
+.wsp-aic-quick {
+	padding: 4px 16px 12px;
+	gap: 8px;
+	flex-wrap: wrap;
+	background: #fbf9f5;
+}
+
+.wsp-aic-chip {
+	border: 1px solid rgba(31, 29, 27, .14);
+	background: #fff;
+	border-radius: 999px;
+	padding: 7px 13px;
+	font-size: 12.5px;
+	font-weight: 500;
+	color: #35312b;
+	transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+
+.wsp-aic-chip:hover {
+	border-color: var(--wsp-aic-accent);
+	background: #fdf8f0;
+	transform: translateY(-1px);
+}
+
+/* Composer: a single rounded field with inline controls. */
+.wsp-aic-compose {
+	margin: 0;
+	padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+	background: #fff;
+	border-top: 1px solid rgba(31, 29, 27, .07);
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: end;
+	gap: 8px;
+}
+
+.wsp-aic-input {
+	border: 1px solid rgba(31, 29, 27, .13) !important;
+	border-radius: 14px !important;
+	background: #fbf9f5 !important;
+	padding: 10px 13px !important;
+	font-size: 14px !important;
+	max-height: 108px;
+	resize: none;
+	box-shadow: none !important;
+	transition: border-color .15s ease, background .15s ease;
+}
+
+.wsp-aic-input:focus {
+	border-color: var(--wsp-aic-accent) !important;
+	background: #fff !important;
+	outline: none;
+}
+
+.wsp-aic-send {
+	width: 40px;
+	height: 40px;
+	border-radius: 13px;
+	background: linear-gradient(140deg, #3a352e, #24211d);
+	border: 0;
+	color: #f3e3c6;
+	display: grid;
+	place-items: center;
+	transition: transform .15s ease, opacity .15s ease;
+}
+
+.wsp-aic-send:hover { transform: translateY(-1px); }
+.wsp-aic-send:disabled { opacity: .45; transform: none; }
+
+.wsp-aic-voice {
+	width: 40px;
+	height: 40px;
+	border-radius: 13px;
+	border: 1px solid rgba(31, 29, 27, .12);
+	background: #fbf9f5;
+	color: #6f6860;
+}
+
+.wsp-aic-voice:hover { color: var(--wsp-aic-ink); border-color: rgba(31, 29, 27, .25); }
+
+.wsp-aic-foot {
+	padding: 0 16px calc(10px + env(safe-area-inset-bottom, 0px));
+	background: #fff;
+	font-size: 10.5px;
+	color: #9b938a;
+	text-align: center;
+	border-top: 0;
+}
+
+/* Phones: the panel becomes a sheet and the launcher tucks into the corner. */
+@media (max-width: 600px) {
+	.wsp-aic-launcher { width: 54px; height: 54px; }
+	.wsp-aic-launcher-label { display: none; }
+	.wsp-aic-floating-panel {
+		position: fixed;
+		inset: auto 0 0 0;
+		width: 100%;
+		height: min(86dvh, 720px);
+		border-radius: 22px 22px 0 0;
+	}
+}
+
+/* Respect reduced motion everywhere. */
+@media (prefers-reduced-motion: reduce) {
+	.wsp-aic-launcher-orb,
+	.wsp-aic-launcher-dot { animation: none; }
+	.wsp-aic-launcher-label { transition: none; }
+}

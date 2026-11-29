@@ -178,7 +178,7 @@ final class Admin_AI_Hub {
 		wp_enqueue_script( 'wsp-ai-admin', WSP_PLUGIN_URL . 'assets/js/wsp-ai-admin.js', array(), $ver, true );
 		$saved = isset( $_GET['ai_saved'] ) ? sanitize_key( wp_unslash( (string) $_GET['ai_saved'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		?>
-		<div class="wrap wsp-aihub" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
+		<div class="wrap wsp-hub-wrap wsp-aihub" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
 			<?php if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) : ?>
 				<?php Admin_Hub::render_hub_header( self::MENU_SLUG ); ?>
 			<?php endif; ?>

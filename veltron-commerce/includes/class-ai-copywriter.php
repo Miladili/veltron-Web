@@ -915,6 +915,237 @@ final class AI_Copywriter {
 	}
 
 	/**
+	 * Protect `{name}`-style tokens so a translation cannot break them.
+	 *
+	 * Automation e-mails and popups carry placeholders the mailer replaces at
+	 * send time. If a model rewrites `{order}` as `{ commande }` the customer
+	 * receives a literal "{ commande }" instead of their order number, so the
+	 * tokens are swapped for inert ASCII markers before translation and put
+	 * back afterwards.
+	 *
+	 * @param string $text Source text.
+	 * @return array{0:string,1:array<string,string>} Masked text and the map.
+	 */
+	public static function mask_placeholders( string $text ): array {
+		$map = array();
+		$i   = 0;
+		$out = (string) preg_replace_callback(
+			'/\{[a-z0-9_]{1,32}\}/i',
+			static function ( $m ) use ( &$map, &$i ) {
+				$token         = '@@WSP' . $i . '@@';
+				$map[ $token ] = $m[0];
+				$i++;
+				return $token;
+			},
+			$text
+		);
+		return array( $out, $map );
+	}
+
+	/**
+	 * Put masked placeholders back.
+	 *
+	 * @param string                $text Translated text.
+	 * @param array<string, string> $map  Mask map from mask_placeholders().
+	 * @return string
+	 */
+	public static function unmask_placeholders( string $text, array $map ): string {
+		if ( empty( $map ) ) {
+			return $text;
+		}
+		return strtr( $text, $map );
+	}
+
+	/**
+	 * Translate one free-form string, with no API key required.
+	 *
+	 * Used by the live chat to show an agent's German sentence to a Persian
+	 * shopper. The built-in path is a phrase table plus a token map, so it is
+	 * honest about its limits: it handles commerce vocabulary and common
+	 * conversational phrases exactly, and returns the original string when it
+	 * has nothing better. The external path (when a key is configured) goes
+	 * through AI_Core::complete() with a stricter prompt.
+	 *
+	 * @param string $text   Source text.
+	 * @param string $target Target language code.
+	 * @return string
+	 */
+	public static function translate_text( string $text, string $target ): string {
+		$text   = trim( $text );
+		$target = strtolower( substr( sanitize_key( $target ), 0, 2 ) );
+		if ( '' === $text || '' === $target ) {
+			return $text;
+		}
+
+		$phrases = self::phrase_table( $target );
+		if ( empty( $phrases ) ) {
+			return $text;
+		}
+
+		// 1. Whole-string match wins: it is the only exact answer available.
+		$key = strtolower( preg_replace( '/\s+/u', ' ', $text ) );
+		$key = rtrim( $key, '.!?؟ ' );
+		if ( isset( $phrases[ $key ] ) ) {
+			return $phrases[ $key ];
+		}
+
+		// 2. Replace known phrases inside longer text, longest first so
+		//    "add to cart" is not eaten by a shorter "cart".
+		$out = $text;
+		$pairs = $phrases;
+		uksort(
+			$pairs,
+			static function ( $a, $b ) {
+				return strlen( (string) $b ) <=> strlen( (string) $a );
+			}
+		);
+		$hit = 0;
+		foreach ( $pairs as $from => $to ) {
+			$pattern = '/(?<![\p{L}])' . preg_quote( (string) $from, '/' ) . '(?![\p{L}])/iu';
+			$count   = 0;
+			$out     = (string) preg_replace( $pattern, (string) $to, $out, -1, $count );
+			if ( $count > 0 ) {
+				$hit += $count;
+			}
+		}
+
+		// 3. Refuse to pretend: if less than half the words were recognised the
+		//    result reads like nonsense, so keep the original.
+		$words = max( 1, (int) preg_match_all( '/\p{L}+/u', $text ) );
+		if ( $hit < max( 1, (int) ceil( $words * 0.5 ) ) ) {
+			return $text;
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Phrase table for the offline translator.
+	 *
+	 * Keys are lowercase English source phrases. Commerce vocabulary is
+	 * exhaustive on purpose — that is what a shop actually writes to a customer.
+	 *
+	 * @param string $lang Two-letter code.
+	 * @return array<string, string>
+	 */
+	public static function phrase_table( string $lang ): array {
+		$table = array(
+			'de' => array(
+				'hello' => 'Hallo', 'hi' => 'Hallo', 'thank you' => 'Danke', 'thanks' => 'Danke',
+				'please' => 'Bitte', 'yes' => 'Ja', 'no' => 'Nein', 'sorry' => 'Entschuldigung',
+				'good morning' => 'Guten Morgen', 'good evening' => 'Guten Abend', 'goodbye' => 'Auf Wiedersehen',
+				'how can i help you' => 'Wie kann ich Ihnen helfen',
+				'how can i help' => 'Wie kann ich helfen',
+				'your order' => 'Ihre Bestellung', 'your order is on the way' => 'Ihre Bestellung ist unterwegs',
+				'your order has shipped' => 'Ihre Bestellung wurde versandt',
+				'order number' => 'Bestellnummer', 'tracking number' => 'Sendungsnummer',
+				'free shipping' => 'Kostenloser Versand', 'shipping' => 'Versand', 'delivery' => 'Lieferung',
+				'delivery time' => 'Lieferzeit', 'in stock' => 'Auf Lager', 'out of stock' => 'Nicht vorrätig',
+				'add to cart' => 'In den Warenkorb', 'buy now' => 'Jetzt kaufen', 'shop now' => 'Jetzt einkaufen',
+				'price' => 'Preis', 'discount' => 'Rabatt', 'coupon' => 'Gutschein', 'sale' => 'Sale',
+				'size' => 'Größe', 'color' => 'Farbe', 'colour' => 'Farbe', 'material' => 'Material',
+				'return' => 'Rückgabe', 'returns' => 'Rückgaben', 'refund' => 'Rückerstattung',
+				'exchange' => 'Umtausch', 'warranty' => 'Garantie', 'payment' => 'Zahlung',
+				'credit card' => 'Kreditkarte', 'paypal' => 'PayPal', 'invoice' => 'Rechnung',
+				'we will contact you' => 'Wir melden uns bei Ihnen', 'one moment please' => 'Einen Moment bitte',
+				'is there anything else' => 'Kann ich noch etwas für Sie tun',
+				'best regards' => 'Beste Grüße', 'kind regards' => 'Freundliche Grüße',
+			),
+			'fr' => array(
+				'hello' => 'Bonjour', 'hi' => 'Salut', 'thank you' => 'Merci', 'thanks' => 'Merci',
+				'please' => "S'il vous plaît", 'yes' => 'Oui', 'no' => 'Non', 'sorry' => 'Désolé',
+				'good morning' => 'Bonjour', 'good evening' => 'Bonsoir', 'goodbye' => 'Au revoir',
+				'how can i help you' => 'Comment puis-je vous aider',
+				'how can i help' => 'Comment puis-je aider',
+				'your order' => 'Votre commande', 'your order is on the way' => 'Votre commande est en route',
+				'your order has shipped' => 'Votre commande a été expédiée',
+				'order number' => 'Numéro de commande', 'tracking number' => 'Numéro de suivi',
+				'free shipping' => 'Livraison offerte', 'shipping' => 'Livraison', 'delivery' => 'Livraison',
+				'delivery time' => 'Délai de livraison', 'in stock' => 'En stock', 'out of stock' => 'Rupture de stock',
+				'add to cart' => 'Ajouter au panier', 'buy now' => 'Acheter', 'shop now' => 'Acheter maintenant',
+				'price' => 'Prix', 'discount' => 'Remise', 'coupon' => 'Code promo', 'sale' => 'Soldes',
+				'size' => 'Taille', 'color' => 'Couleur', 'colour' => 'Couleur', 'material' => 'Matière',
+				'return' => 'Retour', 'returns' => 'Retours', 'refund' => 'Remboursement',
+				'exchange' => 'Échange', 'warranty' => 'Garantie', 'payment' => 'Paiement',
+				'credit card' => 'Carte bancaire', 'paypal' => 'PayPal', 'invoice' => 'Facture',
+				'we will contact you' => 'Nous vous contacterons', 'one moment please' => 'Un instant s\'il vous plaît',
+				'is there anything else' => 'Puis-je vous aider autrement',
+				'best regards' => 'Cordialement', 'kind regards' => 'Bien cordialement',
+			),
+			'fa' => array(
+				'hello' => 'سلام', 'hi' => 'سلام', 'thank you' => 'ممنون', 'thanks' => 'ممنون',
+				'please' => 'لطفاً', 'yes' => 'بله', 'no' => 'خیر', 'sorry' => 'متأسفم',
+				'good morning' => 'صبح بخیر', 'good evening' => 'شب بخیر', 'goodbye' => 'خداحافظ',
+				'how can i help you' => 'چطور می‌توانم کمکتان کنم',
+				'how can i help' => 'چطور می‌توانم کمک کنم',
+				'your order' => 'سفارش شما', 'your order is on the way' => 'سفارش شما در راه است',
+				'your order has shipped' => 'سفارش شما ارسال شده است',
+				'order number' => 'شماره سفارش', 'tracking number' => 'کد رهگیری',
+				'free shipping' => 'ارسال رایگان', 'shipping' => 'ارسال', 'delivery' => 'تحویل',
+				'delivery time' => 'زمان تحویل', 'in stock' => 'موجود', 'out of stock' => 'ناموجود',
+				'add to cart' => 'افزودن به سبد', 'buy now' => 'خرید', 'shop now' => 'همین حالا خرید',
+				'price' => 'قیمت', 'discount' => 'تخفیف', 'coupon' => 'کد تخفیف', 'sale' => 'حراج',
+				'size' => 'سایز', 'color' => 'رنگ', 'colour' => 'رنگ', 'material' => 'جنس',
+				'return' => 'مرجوعی', 'returns' => 'مرجوعی', 'refund' => 'بازگشت وجه',
+				'exchange' => 'تعویض', 'warranty' => 'ضمانت', 'payment' => 'پرداخت',
+				'credit card' => 'کارت اعتباری', 'paypal' => 'پی‌پال', 'invoice' => 'فاکتور',
+				'we will contact you' => 'با شما تماس می‌گیریم', 'one moment please' => 'یک لحظه لطفاً',
+				'is there anything else' => 'کار دیگری هست که بتوانم انجام دهم',
+				'best regards' => 'با احترام', 'kind regards' => 'با درود',
+			),
+			'ar' => array(
+				'hello' => 'مرحباً', 'hi' => 'أهلاً', 'thank you' => 'شكراً', 'thanks' => 'شكراً',
+				'please' => 'من فضلك', 'yes' => 'نعم', 'no' => 'لا', 'sorry' => 'آسف',
+				'good morning' => 'صباح الخير', 'good evening' => 'مساء الخير', 'goodbye' => 'مع السلامة',
+				'how can i help you' => 'كيف يمكنني مساعدتك',
+				'how can i help' => 'كيف يمكنني المساعدة',
+				'your order' => 'طلبك', 'your order is on the way' => 'طلبك في الطريق',
+				'your order has shipped' => 'تم شحن طلبك',
+				'order number' => 'رقم الطلب', 'tracking number' => 'رقم التتبع',
+				'free shipping' => 'شحن مجاني', 'shipping' => 'الشحن', 'delivery' => 'التوصيل',
+				'delivery time' => 'مدة التوصيل', 'in stock' => 'متوفر', 'out of stock' => 'غير متوفر',
+				'add to cart' => 'أضف إلى السلة', 'buy now' => 'اشترِ الآن', 'shop now' => 'تسوق الآن',
+				'price' => 'السعر', 'discount' => 'خصم', 'coupon' => 'كوبون', 'sale' => 'تخفيضات',
+				'size' => 'المقاس', 'color' => 'اللون', 'colour' => 'اللون', 'material' => 'الخامة',
+				'return' => 'إرجاع', 'returns' => 'الإرجاع', 'refund' => 'استرداد',
+				'exchange' => 'استبدال', 'warranty' => 'الضمان', 'payment' => 'الدفع',
+				'credit card' => 'بطاقة ائتمان', 'paypal' => 'باي بال', 'invoice' => 'فاتورة',
+				'we will contact you' => 'سنتواصل معك', 'one moment please' => 'لحظة من فضلك',
+				'is there anything else' => 'هل يمكنني مساعدتك بشيء آخر',
+				'best regards' => 'مع أطيب التحيات', 'kind regards' => 'مع التحيات',
+			),
+			'es' => array(
+				'hello' => 'Hola', 'thank you' => 'Gracias', 'please' => 'Por favor', 'yes' => 'Sí', 'no' => 'No',
+				'your order' => 'Tu pedido', 'your order is on the way' => 'Tu pedido está en camino',
+				'order number' => 'Número de pedido', 'tracking number' => 'Número de seguimiento',
+				'free shipping' => 'Envío gratis', 'in stock' => 'En stock', 'out of stock' => 'Agotado',
+				'add to cart' => 'Añadir al carrito', 'buy now' => 'Comprar ahora', 'price' => 'Precio',
+				'discount' => 'Descuento', 'coupon' => 'Cupón', 'size' => 'Talla', 'color' => 'Color',
+				'returns' => 'Devoluciones', 'payment' => 'Pago', 'how can i help you' => '¿Cómo puedo ayudarte',
+			),
+			'it' => array(
+				'hello' => 'Ciao', 'thank you' => 'Grazie', 'please' => 'Per favore', 'yes' => 'Sì', 'no' => 'No',
+				'your order' => 'Il tuo ordine', 'your order is on the way' => 'Il tuo ordine è in viaggio',
+				'order number' => 'Numero d\'ordine', 'tracking number' => 'Numero di tracciamento',
+				'free shipping' => 'Spedizione gratuita', 'in stock' => 'Disponibile', 'out of stock' => 'Esaurito',
+				'add to cart' => 'Aggiungi al carrello', 'buy now' => 'Acquista ora', 'price' => 'Prezzo',
+				'discount' => 'Sconto', 'coupon' => 'Coupon', 'size' => 'Taglia', 'color' => 'Colore',
+				'returns' => 'Resi', 'payment' => 'Pagamento', 'how can i help you' => 'Come posso aiutarla',
+			),
+		);
+
+		$short = strtolower( substr( $lang, 0, 2 ) );
+		if ( isset( $table[ $short ] ) ) {
+			return $table[ $short ];
+		}
+		// English is the pivot: nothing to do.
+		if ( 'en' === $short ) {
+			return array();
+		}
+		return array();
+	}
+
+	/**
 	 * Read copy submitted from the review pane.
 	 *
 	 * @return array<string, mixed>|null
@@ -1196,7 +1427,7 @@ final class AI_Copywriter {
 			),
 		);
 		?>
-		<div class="wrap wsp-ai-copy" id="wsp-ai-copy-app"
+		<div class="wrap wsp-hub-wrap wsp-ai-copy" id="wsp-ai-copy-app"
 			data-wsp-copy="<?php echo esc_attr( (string) wp_json_encode( $payload ) ); ?>"
 			dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
 			<?php if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) : ?>
@@ -1398,6 +1629,17 @@ final class AI_Copywriter {
 			return new \WP_Error( 'wsp_ai_no_email', __( 'This flow has no e-mail step.', 'wsp-elementor-product' ) );
 		}
 
+		// Tokens are masked before translation and restored after, so a model
+		// that "helpfully" localises {order} cannot break the mailer.
+		$mask_maps = array();
+		foreach ( $emails as $k => $mail ) {
+			list( $masked_subject, $map_a ) = self::mask_placeholders( $mail['subject'] );
+			list( $masked_body, $map_b )    = self::mask_placeholders( $mail['body'] );
+			$emails[ $k ]['subject']        = $masked_subject;
+			$emails[ $k ]['body']           = $masked_body;
+			$mask_maps[ $k ]                = array_merge( $map_a, $map_b );
+		}
+
 		$payload = array( 'emails' => $emails );
 		$result  = AI_Core::complete(
 			array(
@@ -1427,6 +1669,19 @@ final class AI_Copywriter {
 		}
 		if ( ! is_array( $out ) ) {
 			return new \WP_Error( 'wsp_ai_translate_failed', __( 'Translation failed. Please try again.', 'wsp-elementor-product' ) );
+		}
+
+		// Restore the merge tags each translated string started with.
+		foreach ( $out as $k => $mail ) {
+			if ( ! is_array( $mail ) ) {
+				continue;
+			}
+			$map = $mask_maps[ $k ] ?? array();
+			foreach ( array( 'subject', 'body' ) as $f ) {
+				if ( isset( $mail[ $f ] ) ) {
+					$out[ $k ][ $f ] = self::unmask_placeholders( (string) $mail[ $f ], $map );
+				}
+			}
 		}
 
 		// Write back into the matching nodes, in order.

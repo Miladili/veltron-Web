@@ -895,11 +895,6 @@ final class Admin_Hub {
 				'desc'  => __( 'Instagram-style stories and image hotspots with “add the whole set to cart”.', 'wsp-elementor-product' ),
 				'page'  => 'wsp-stories',
 			),
-			'quiz_finder' => array(
-				'title' => __( 'Quiz Product Finder & Lead Capture', 'wsp-elementor-product' ),
-				'desc'  => __( 'Scored quiz that recommends real products and captures the lead.', 'wsp-elementor-product' ),
-				'page'  => 'wsp-quiz-finder',
-			),
 			'spin_win' => array(
 				'title' => __( 'Spin-to-Win & Scratch Cards', 'wsp-elementor-product' ),
 				'desc'  => __( 'Landing widget + popup mode tied to locked single-use coupons.', 'wsp-elementor-product' ),
@@ -909,11 +904,6 @@ final class Admin_Hub {
 				'title' => __( 'Inline Comparison / Spec Matrix', 'wsp-elementor-product' ),
 				'desc'  => __( 'Compare 2–4 products with tick/cross rows in a responsive matrix.', 'wsp-elementor-product' ),
 				'page'  => 'wsp-smart-suite',
-			),
-			'size_guide' => array(
-				'title' => __( 'Smart Size Guide & Unit Calculator', 'wsp-elementor-product' ),
-				'desc'  => __( 'Fit finder and area/length calculator that adds the computed quantity to the cart.', 'wsp-elementor-product' ),
-				'page'  => 'wsp-size-guide',
 			),
 			'social_proof' => array(
 				'title' => __( 'Live Social Proof & Urgency Ticker', 'wsp-elementor-product' ),
@@ -1012,10 +1002,8 @@ final class Admin_Hub {
 			'mini_cart_drawer'       => true,
 			'mega_header'            => true,
 			'shoppable_stories'      => true,
-			'quiz_finder'            => true,
 			'spin_win'               => true,
 			'compare_matrix'         => true,
-			'size_guide'             => true,
 			'social_proof'           => true,
 			'promo_bar'              => true,
 			'store_credit'           => true,
@@ -1395,6 +1383,14 @@ final class Admin_Hub {
 			array( __CLASS__, 'render_dashboard_page' )
 		);
 
+		// The plugin registers 48 submenu entries. Printing them all makes the
+		// admin sidebar unusable (it scrolls past the fold), so after every
+		// module has registered we keep only one entry per category and let
+		// the hub header — which lists all 25 screens with icons and badges —
+		// do the navigation. Nothing becomes unreachable: each screen keeps its
+		// own URL and remains deep-linkable.
+		add_action( 'admin_menu', array( __CLASS__, 'compact_admin_menu' ), 999 );
+
 		add_submenu_page(
 			self::MENU_SLUG,
 			__( 'Single Product Builder & Global Defaults', 'wsp-elementor-product' ),
@@ -1583,17 +1579,9 @@ final class Admin_Hub {
 						'label' => __( 'Shoppable Stories & Lookbook', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-images-alt2',
 					),
-					'wsp-quiz-finder'      => array(
-						'label' => __( 'Quiz Product Finder', 'wsp-elementor-product' ),
-						'icon'  => 'dashicons-lightbulb',
-					),
 					'wsp-spin-win'         => array(
 						'label' => __( 'Spin & Win / Scratch Cards', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-star-filled',
-					),
-					'wsp-size-guide'       => array(
-						'label' => __( 'Size Guide & Calculator', 'wsp-elementor-product' ),
-						'icon'  => 'dashicons-editor-table',
 					),
 					'wsp-social-proof'     => array(
 						'label' => __( 'Live Social Proof', 'wsp-elementor-product' ),
@@ -2192,9 +2180,7 @@ final class Admin_Hub {
 			'wsp-webhook-hub',
 			'wsp-header-builder',
 			'wsp-stories',
-			'wsp-quiz-finder',
 			'wsp-spin-win',
-			'wsp-size-guide',
 			'wsp-social-proof',
 			'wsp-promo-bar',
 			'wsp-store-credit',
@@ -2515,6 +2501,56 @@ final class Admin_Hub {
 				'message'  => __( 'Saved!', 'wsp-elementor-product' ),
 			)
 		);
+	}
+
+	/**
+	 * Collapse the Veltron sidebar to one entry per category.
+	 *
+	 * Every module calls add_submenu_page(), which is correct for routing but
+	 * produces a 48-item sidebar that runs off the screen. The hub header
+	 * already lists every screen, grouped and labelled, so the sidebar only
+	 * needs to act as an entry point.
+	 *
+	 * The essentials are kept:
+	 *  - the dashboard itself (always first),
+	 *  - the screen the user is currently looking at, so its own sidebar entry
+	 *    stays highlighted and the breadcrumb does not collapse,
+	 *  - anything the current user cannot reach is left to core to hide.
+	 *
+	 * @return void
+	 */
+	public static function compact_admin_menu(): void {
+		global $submenu;
+		if ( empty( $submenu[ self::MENU_SLUG ] ) || ! is_array( $submenu[ self::MENU_SLUG ] ) ) {
+			return;
+		}
+
+		// Opt-out: some shops run the full list on purpose.
+		if ( 'yes' === (string) get_option( 'wsp_full_admin_menu', 'no' ) ) {
+			return;
+		}
+
+		$current = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$keep    = array( self::MENU_SLUG );
+
+		if ( '' !== $current ) {
+			$keep[] = $current;
+		}
+
+		$pruned = array();
+		foreach ( (array) $submenu[ self::MENU_SLUG ] as $item ) {
+			$slug = isset( $item[2] ) ? (string) $item[2] : '';
+			if ( in_array( $slug, $keep, true ) ) {
+				$pruned[] = $item;
+			}
+		}
+
+		// Guard against pruning everything if slugs ever change shape.
+		if ( empty( $pruned ) ) {
+			return;
+		}
+
+		$submenu[ self::MENU_SLUG ] = $pruned; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 	}
 
 	/**

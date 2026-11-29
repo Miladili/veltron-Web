@@ -281,9 +281,7 @@ function wsp_bootstrap_plugin() {
 	require_once WSP_PLUGIN_DIR . 'includes/class-webhook-hub.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-header-builder.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-stories.php';
-	require_once WSP_PLUGIN_DIR . 'includes/class-quiz-finder.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-spin-win.php';
-	require_once WSP_PLUGIN_DIR . 'includes/class-size-guide.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-social-proof.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-promo-bar.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-store-credit.php';
@@ -351,9 +349,7 @@ function wsp_bootstrap_plugin() {
 			\WSP_Elementor_Product\Webhook_Hub::init();
 			\WSP_Elementor_Product\Header_Builder::init();
 			\WSP_Elementor_Product\Stories::init();
-			\WSP_Elementor_Product\Quiz_Finder::init();
 			\WSP_Elementor_Product\Spin_Win::init();
-			\WSP_Elementor_Product\Size_Guide::init();
 			\WSP_Elementor_Product\Social_Proof::init();
 			\WSP_Elementor_Product\Promo_Bar::init();
 			\WSP_Elementor_Product\Store_Credit::init();

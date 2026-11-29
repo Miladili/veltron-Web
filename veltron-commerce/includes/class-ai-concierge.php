@@ -403,6 +403,7 @@ final class AI_Concierge {
 					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4.4 0-8 2.9-8 6.5S7.6 16 12 16c.7 0 1.4-.1 2-.2l3.5 2.2-.6-3.1c1.9-1.2 3.1-3.1 3.1-5.4C20 5.9 16.4 3 12 3Z"></path><path d="M9.5 9.5h.01M12 9.5h.01M14.5 9.5h.01"></path></svg>
 				</span>
 				<span class="wsp-aic-launcher-label"><?php echo esc_html( (string) $p['title'] ); ?></span>
+				<span class="wsp-aic-launcher-dot" hidden aria-hidden="true"></span>
 			</button>
 			<div class="wsp-aic-floating-panel" hidden>
 				<?php self::render_shell( $p ); ?>

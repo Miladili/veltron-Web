@@ -107,7 +107,7 @@ final class Recovery {
 		// Hub feature gates.
 		if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) {
 			$settings = Admin_Hub::get_settings();
-			foreach ( array( 'stories', 'quiz_finder', 'spin_win', 'size_guide', 'social_proof', 'promo_bar', 'header_builder', 'store_credit', 'product_customizer', 'preorder_eta', 'wholesale', 'order_tracking', 'funnel_analytics', 'asset_optimizer', 'seo_feeds' ) as $key ) {
+			foreach ( array( 'stories', 'spin_win', 'social_proof', 'promo_bar', 'header_builder', 'store_credit', 'product_customizer', 'preorder_eta', 'wholesale', 'order_tracking', 'funnel_analytics', 'asset_optimizer', 'seo_feeds' ) as $key ) {
 				$settings['features'][ $key ] = false;
 			}
 			Admin_Hub::save_settings( $settings );

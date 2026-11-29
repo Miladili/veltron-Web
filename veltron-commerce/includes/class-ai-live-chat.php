@@ -40,6 +40,21 @@ final class AI_Live_Chat {
 	const AJAX_VISITOR_OPEN = 'wsp_ai_chat_visitor_open';
 
 	/**
+	 * Language recorded on a session.
+	 *
+	 * @param int $session_id Session ID.
+	 * @return string Two-letter code or ''.
+	 */
+	public static function session_lang( int $session_id ): string {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$lang = (string) $wpdb->get_var(
+			$wpdb->prepare( 'SELECT lang FROM ' . self::table_sessions() . ' WHERE id = %d', $session_id )
+		);
+		return strtolower( substr( sanitize_key( $lang ), 0, 2 ) );
+	}
+
+	/**
 	 * Register hooks.
 	 */
 	public static function init(): void {
@@ -232,6 +247,21 @@ final class AI_Live_Chat {
 		$content = wp_kses_post( $content );
 		$content = wp_check_invalid_utf8( $content );
 
+		// Every message records the language it was written in, so the other
+		// side can read it translated. Callers may pass one explicitly; agents
+		// are assumed to write in their own admin locale; anything else falls
+		// back to the session language and then the site language.
+		$lang = sanitize_key( (string) ( $meta['lang'] ?? '' ) );
+		if ( '' === $lang ) {
+			if ( 'agent' === $role && get_current_user_id() > 0 ) {
+				$lang = strtolower( substr( (string) get_user_locale( get_current_user_id() ), 0, 2 ) );
+			}
+			if ( '' === $lang ) {
+				$session_lang = self::session_lang( $session_id );
+				$lang         = '' !== $session_lang ? $session_lang : strtolower( substr( (string) get_locale(), 0, 2 ) );
+			}
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert(
 			self::table_messages(),
@@ -241,7 +271,7 @@ final class AI_Live_Chat {
 				'content'    => $content,
 				'products'   => empty( $products ) ? null : wp_json_encode( $products ),
 				'agent_id'   => 'agent' === $role ? get_current_user_id() : 0,
-				'lang'       => sanitize_key( (string) ( $meta['lang'] ?? '' ) ),
+				'lang'       => $lang,
 				'meta'       => empty( $meta ) ? null : wp_json_encode( $meta ),
 				'created_at' => gmdate( 'Y-m-d H:i:s' ),
 			),
@@ -431,7 +461,7 @@ final class AI_Live_Chat {
 			'orderUrl' => admin_url( 'post.php?post=' ),
 		);
 		?>
-		<div class="wrap wsp-ai-chat-admin" id="wsp-ai-chat-app"
+		<div class="wrap wsp-hub-wrap wsp-ai-chat-admin" id="wsp-ai-chat-app"
 			data-wsp-chat="<?php echo esc_attr( (string) wp_json_encode( $payload ) ); ?>"
 			dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
 			<?php if ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ) : ?>
@@ -740,6 +770,17 @@ final class AI_Live_Chat {
 		if ( $active > 0 ) {
 			$session = self::session_row( $active );
 			$messages = self::messages( $active, $cursor );
+			// The agent reads the shopper's messages in the agent's own language.
+			// Their own outbound text is left untouched so the thread still reads
+			// as what was actually sent.
+			$agent_lang = strtolower( substr( (string) get_user_meta( get_current_user_id(), 'locale', true ), 0, 2 ) );
+			$agent_lang = '' !== $agent_lang ? $agent_lang : strtolower( substr( (string) get_locale(), 0, 2 ) );
+			foreach ( $messages as $i => $m ) {
+				if ( 'agent' === (string) ( $m['role'] ?? '' ) ) {
+					continue;
+				}
+				$messages[ $i ] = self::localize_message( $m, $agent_lang );
+			}
 		}
 
 		wp_send_json_success(
@@ -1040,12 +1081,123 @@ final class AI_Live_Chat {
 			wp_send_json_error( array( 'message' => 'invalid_token' ), 403 );
 		}
 		$messages = self::messages( (int) $session['id'], $cursor );
+		// The shopper reads in their own language, whatever the agent typed in.
+		$messages = self::localize_thread( $messages, (string) ( $session['lang'] ? $session['lang'] : wsp_detect_lang() ) );
 		wp_send_json_success(
 			array(
 				'messages' => $messages,
 				'status'   => (string) $session['status'],
 			)
 		);
+	}
+
+	/**
+	 * Translate a chat message for its reader, once, and remember the result.
+	 *
+	 * A German agent writing "Ihre Bestellung ist unterwegs" to a Persian
+	 * shopper is noise. Every message therefore carries the language it was
+	 * written in, and is served to each reader in their own language.
+	 *
+	 * Cost control, because this runs on every poll:
+	 *  - the result is cached in the message's own `meta` column, so a message
+	 *    is translated exactly once per target language, ever;
+	 *  - short messages (no letters, or under 3 characters) are skipped;
+	 *  - if the message is already in the reader's language nothing happens;
+	 *  - the built-in engine answers instantly, so a shop with no API key still
+	 *    gets translation, just at dictionary quality.
+	 *
+	 * @param array<string, mixed> $row    Message row.
+	 * @param string               $target Reader's language.
+	 * @return array<string, mixed> Row with `content` in the reader's language.
+	 */
+	public static function localize_message( array $row, string $target ): array {
+		$text   = (string) ( $row['content'] ?? '' );
+		$target = strtolower( substr( sanitize_key( $target ), 0, 5 ) );
+		$source = strtolower( substr( sanitize_key( (string) ( $row['lang'] ?? '' ) ), 0, 5 ) );
+
+		if ( '' === trim( $text ) || strlen( $text ) < 3 || '' === $target ) {
+			return $row;
+		}
+		// Already readable by the target audience.
+		if ( '' !== $source && $source === $target ) {
+			return $row;
+		}
+		// Nothing to translate in pure numbers / emoji (tracking numbers, prices).
+		if ( ! preg_match( '/\p{L}{2,}/u', $text ) ) {
+			return $row;
+		}
+
+		$meta = array();
+		if ( ! empty( $row['meta'] ) ) {
+			$decoded = json_decode( (string) $row['meta'], true );
+			if ( is_array( $decoded ) ) {
+				$meta = $decoded;
+			}
+		}
+		$cache = isset( $meta['i18n'] ) && is_array( $meta['i18n'] ) ? $meta['i18n'] : array();
+		if ( isset( $cache[ $target ] ) && '' !== (string) $cache[ $target ] ) {
+			$row['content'] = (string) $cache[ $target ];
+			$row['translated'] = true;
+			return $row;
+		}
+
+		$from = '' !== $source ? AI_Core::language_name( $source ) : 'the source language';
+		$into = AI_Core::language_name( $target );
+
+		$res = AI_Core::complete(
+			array(
+				'module'     => 'chat_translate',
+				'system'     => 'You translate live-chat messages between a shop and its customer. Output the translation only, no quotes, no notes. Preserve order numbers, coupon codes, prices, product names and URLs exactly.',
+				'prompt'     => "Translate this message from {$from} into {$into}:\n\n{$text}",
+				'max_tokens' => 400,
+				'temperature' => 0.2,
+				'cache_ttl'  => WEEK_IN_SECONDS,
+				'internal'   => static function () use ( $text, $target ) {
+					if ( class_exists( __NAMESPACE__ . '\\AI_Copywriter' ) ) {
+						return array( 'text' => (string) AI_Copywriter::translate_text( $text, $target ) );
+					}
+					return array( 'text' => $text );
+				},
+			)
+		);
+
+		$out = trim( (string) ( $res['text'] ?? '' ) );
+		if ( '' === $out ) {
+			return $row;
+		}
+		// Do not cache a non-answer (model echoed the prompt back).
+		if ( strlen( $out ) > strlen( $text ) * 4 + 80 ) {
+			return $row;
+		}
+
+		$cache[ $target ] = $out;
+		$meta['i18n']     = $cache;
+		$row['content']   = $out;
+		$row['translated'] = true;
+
+		// Persist so the next poll is free. The row is already sanitised by the
+		// caller; only our own JSON goes back to the database.
+		if ( ! empty( $row['id'] ) ) {
+			global $wpdb;
+			$args = array( 'meta' => (string) wp_json_encode( $meta ) );
+			$wpdb->update( self::table_messages(), $args, array( 'id' => (int) $row['id'] ), array( '%s' ), array( '%d' ) );
+		}
+
+		return $row;
+	}
+
+	/**
+	 * Translate a whole thread into one reader's language.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   Messages.
+	 * @param string                           $target Language code.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function localize_thread( array $rows, string $target ): array {
+		foreach ( $rows as $i => $row ) {
+			$rows[ $i ] = self::localize_message( $row, $target );
+		}
+		return $rows;
 	}
 
 	/**
@@ -1126,6 +1278,17 @@ final class AI_Live_Chat {
 	public static function render_floating_widget(): void {
 		if ( is_admin() || ! self::should_float() ) {
 			return;
+		}
+		// The concierge draws its own launcher on wp_footer priority 60. If both
+		// are switched on the shopper sees two chat bubbles on top of each other
+		// — the single most common support complaint about chat plugins. The
+		// concierge wins because it also answers; the live-chat desk stays
+		// reachable from inside it through the "talk to a human" handoff.
+		if ( class_exists( __NAMESPACE__ . '\\AI_Concierge' ) ) {
+			$concierge = AI_Concierge::config();
+			if ( 'yes' === (string) ( $concierge['enabled'] ?? 'no' ) && 'yes' === (string) ( $concierge['floating'] ?? 'no' ) ) {
+				return;
+			}
 		}
 		self::render_widget( true );
 	}
