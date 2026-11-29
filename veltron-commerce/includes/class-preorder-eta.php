@@ -101,6 +101,43 @@ final class Preorder_ETA {
 	}
 
 	/**
+	 * Translate one of the module's shopper-facing strings.
+	 *
+	 * Before this, every pre-order message was English on a German storefront:
+	 * the badge, the "Ships from …" line, the made-to-order note, the quantity
+	 * limit and the checkout line. These are the sentences a customer reads
+	 * *before* deciding to order something that does not exist yet, so getting
+	 * them wrong costs real sales.
+	 *
+	 * The admin may override the English source in settings; that override is
+	 * translated, not replaced, so a shop that writes its own wording keeps it
+	 * and still gets the shopper's language.
+	 *
+	 * @param string $text Source text.
+	 * @param string $lang Target language.
+	 */
+	public static function localise( string $text, string $lang = '' ): string {
+		$text = (string) $text;
+		if ( '' === $text ) {
+			return $text;
+		}
+		if ( '' === $lang ) {
+			$lang = function_exists( __NAMESPACE__ . '\\wsp_detect_lang' ) ? wsp_detect_lang() : 'en';
+		}
+		$lang = strtolower( substr( (string) $lang, 0, 2 ) );
+		if ( '' === $lang || 'en' === $lang ) {
+			return $text;
+		}
+		if ( class_exists( __NAMESPACE__ . '\\AI_Copywriter' ) ) {
+			$out = (string) AI_Copywriter::translate_text( $text, $lang );
+			if ( '' !== $out && $out !== $text ) {
+				return $out;
+			}
+		}
+		return $text;
+	}
+
+	/**
 	 * Register the order status.
 	 */
 	public static function register_status(): void {
@@ -205,11 +242,14 @@ final class Preorder_ETA {
 		if ( ! $ts || $ts < strtotime( current_time( 'Y-m-d' ) ) ) {
 			return null;
 		}
+		$pretty = date_i18n( get_option( 'date_format' ), $ts );
 		return array(
 			'date'   => $date,
-			'label'  => (string) $cfg['label'],
-			'pretty' => date_i18n( get_option( 'date_format' ), $ts ),
-			'eta'    => sprintf( (string) $cfg['eta_format'], date_i18n( get_option( 'date_format' ), $ts ) ),
+			'label'  => self::localise( (string) $cfg['label'] ),
+			'pretty' => $pretty,
+			// sprintf() before localising the sentence, so the translated template
+			// keeps the date in the position that language expects.
+			'eta'    => self::localise( sprintf( (string) $cfg['eta_format'], $pretty ) ),
 			'max'    => max( 1, (int) $cfg['max_qty'] ),
 		);
 	}
@@ -278,7 +318,7 @@ final class Preorder_ETA {
 				<?php echo esc_html( $status['eta'] ); ?>
 			</span>
 			<?php if ( ! empty( $cfg['note'] ) ) : ?>
-				<p class="wsp-pre-note"><?php echo esc_html( (string) $cfg['note'] ); ?></p>
+				<p class="wsp-pre-note"><?php echo esc_html( self::localise( (string) $cfg['note'] ) ); ?></p>
 			<?php endif; ?>
 		</div>
 		<?php
@@ -302,7 +342,7 @@ final class Preorder_ETA {
 		}
 		$status = self::status_for( $product );
 		if ( $status && (int) $qty > (int) $status['max'] ) {
-			wc_add_notice( sprintf( /* translators: %d: max */ __( 'Pre-orders are limited to %d pieces per order.', 'wsp-elementor-product' ), (int) $status['max'] ), 'error' );
+			wc_add_notice( self::localise( sprintf( /* translators: %d: max */ __( 'Pre-orders are limited to %d pieces per order.', 'wsp-elementor-product' ), (int) $status['max'] ) ), 'error' );
 			return false;
 		}
 		return $passed;
@@ -353,7 +393,7 @@ final class Preorder_ETA {
 		$cfg = self::config();
 		$item_data[] = array(
 			'key'   => __( 'Pre-order', 'wsp-elementor-product' ),
-			'value' => sprintf( (string) $cfg['eta_format'], date_i18n( get_option( 'date_format' ), strtotime( (string) $cart_item[ self::CART_FLAG ] ) ) ),
+			'value' => self::localise( sprintf( (string) $cfg['eta_format'], date_i18n( get_option( 'date_format' ), strtotime( (string) $cart_item[ self::CART_FLAG ] ) ) ) ),
 		);
 		return $item_data;
 	}
