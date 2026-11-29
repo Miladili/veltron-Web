@@ -1,0 +1,89 @@
+/**
+ * Grouped Veltron Commerce admin menu.
+ *
+ * Forty-eight flat submenu rows under one sidebar item is a wall of text that
+ * pushes every other plugin off the fold. This stylesheets turns the same
+ * entries into eight labelled groups with indented children, so the list stays
+ * scannable and the sidebar stays short.
+ *
+ * Loaded on every admin screen, not only on Veltron pages.
+ *
+ * @package WSP_Elementor_Product
+ */
+
+/* ------------------------------------------------------------ group heading */
+
+#adminmenu #toplevel_page_wsp-dashboard .wp-submenu li.wsp-menu-group > a,
+#adminmenu .toplevel_page_wsp-dashboard .wp-submenu li.wsp-menu-group > a {
+	display: block;
+	margin-block-start: 10px;
+	padding-block: 7px 4px;
+	padding-inline: 12px 10px;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .09em;
+	text-transform: uppercase;
+	color: rgba(240, 246, 252, .5);
+	background: transparent;
+	cursor: pointer;
+	border-block-start: 1px solid rgba(255, 255, 255, .07);
+	transition: color .14s ease;
+}
+
+#adminmenu .wp-submenu li.wsp-menu-group:first-child > a {
+	margin-block-start: 0;
+	border-block-start: 0;
+}
+
+/* The heading is a real link to the group's first screen, so it must respond
+ * to hover and keyboard focus like any other menu item. */
+#adminmenu .wp-submenu li.wsp-menu-group > a:hover,
+#adminmenu .wp-submenu li.wsp-menu-group > a:focus {
+	color: rgba(240, 246, 252, .82);
+	background: transparent;
+	box-shadow: none;
+}
+
+#adminmenu .wp-submenu li.wsp-menu-group > a:focus-visible {
+	outline: 1px dashed rgba(240, 246, 252, .4);
+	outline-offset: -2px;
+}
+
+/* The very first group should not add a rule right under "Dashboard". */
+#adminmenu .wp-submenu li.wsp-menu-group > a::after { content: none; }
+
+/* ---------------------------------------------------------------- children */
+
+#adminmenu .wp-submenu li.wsp-menu-child > a {
+	padding-inline-start: 22px;
+	position: relative;
+	font-size: 12.5px;
+}
+
+/* A hairline rail so the nesting is visible without extra chrome. */
+#adminmenu .wp-submenu li.wsp-menu-child > a::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 12px;
+	inset-block: 3px;
+	width: 1px;
+	background: rgba(255, 255, 255, .1);
+}
+
+#adminmenu .wp-submenu li.wsp-menu-child.current > a::before,
+#adminmenu .wp-submenu li.wsp-menu-child > a:hover::before {
+	background: var(--wp-admin-theme-color, #c9a227);
+}
+
+/* --------------------------------------------------- compact / collapsed bar */
+
+@media screen and (max-height: 900px) {
+	#adminmenu .wp-submenu li.wsp-menu-group > a {
+		margin-block-start: 7px;
+		padding-block: 6px 3px;
+	}
+}
+
+/* RTL: the rail and padding use logical properties above, so only the tiny
+ * letter-spacing needs relaxing for scripts that join letters. */
+body.rtl #adminmenu .wp-submenu li.wsp-menu-group > a { letter-spacing: 0; }

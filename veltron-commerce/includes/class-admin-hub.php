@@ -2205,6 +2205,15 @@ final class Admin_Hub {
 	 */
 	public static function enqueue_admin_assets( string $hook_suffix ): void {
 		if ( ! self::is_hub_admin_screen( $hook_suffix ) ) {
+			// The grouped sidebar entry renders on every admin screen, not only on
+			// hub pages, so its styling has to load globally or the groups show up
+			// as unstyled anchors.
+			wp_enqueue_style(
+				'wsp-admin-menu',
+				WSP_PLUGIN_URL . 'assets/css/wsp-admin-menu.css',
+				array(),
+				WSP_VERSION
+			);
 			return;
 		}
 
@@ -2531,26 +2540,109 @@ final class Admin_Hub {
 		}
 
 		$current = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$keep    = array( self::MENU_SLUG );
 
-		if ( '' !== $current ) {
-			$keep[] = $current;
-		}
-
-		$pruned = array();
-		foreach ( (array) $submenu[ self::MENU_SLUG ] as $item ) {
-			$slug = isset( $item[2] ) ? (string) $item[2] : '';
-			if ( in_array( $slug, $keep, true ) ) {
-				$pruned[] = $item;
+		// Build slug -> parent-category index from the same taxonomy the hub
+		// header uses, so the menu and the on-screen navigation cannot disagree.
+		$cat_of = array();
+		$cats   = self::get_nav_categories();
+		foreach ( $cats as $cat_key => $cat ) {
+			foreach ( (array) ( $cat['items'] ?? array() ) as $slug => $item ) {
+				$cat_of[ (string) $slug ] = (string) $cat_key;
 			}
 		}
 
-		// Guard against pruning everything if slugs ever change shape.
-		if ( empty( $pruned ) ) {
+		// Only group what WordPress actually registered. The nav taxonomy also
+		// lists tabs and aliases (ai-concierge-settings, smart-suite, …) that are
+		// not pages; grouping by those would create headings with no children and
+		// links that 404.
+		$groups = array();
+		$orphan = array();
+		foreach ( (array) $submenu[ self::MENU_SLUG ] as $item ) {
+			$slug = isset( $item[2] ) ? (string) $item[2] : '';
+			if ( '' === $slug ) {
+				continue;
+			}
+			$key = $cat_of[ $slug ] ?? '';
+			if ( '' === $key ) {
+				$orphan[] = $item;
+				continue;
+			}
+			$groups[ $key ][] = $item;
+		}
+
+		// Drop headings whose category ended up with nothing in it.
+		$groups = array_filter( $groups );
+
+		// Keep the dashboard entry at the top, ungrouped, exactly as WordPress
+		// itself renders the parent as its own first child.
+		$out   = array();
+		$first = array();
+		foreach ( $groups as $key => $items ) {
+			if ( self::MENU_SLUG === (string) ( $items[0][2] ?? '' ) ) {
+				$first = $items;
+				unset( $groups[ $key ] );
+				break;
+			}
+		}
+
+		foreach ( $first as $item ) {
+			$out[] = $item;
+		}
+
+		// A group heading reuses its first child's slug and URL. A made-up slug
+		// would be a WordPress admin route that does not exist — clicking it
+		// would land on "Sorry, you are not allowed to access this page." Reusing
+		// a real slug means the heading is a working link to the first screen in
+		// the group, and it is visually marked as a heading by CSS.
+		foreach ( $groups as $key => $items ) {
+			if ( ! isset( $cats[ $key ] ) ) {
+				foreach ( $items as $item ) {
+					$out[] = $item;
+				}
+				continue;
+			}
+			$label  = (string) ( $cats[ $key ]['label'] ?? $key );
+			$anchor = (array) reset( $items );
+			$out[]  = array(
+				$label,
+				(string) ( $anchor[1] ?? 'read' ),
+				(string) ( $anchor[2] ?? '' ),
+				'wsp-menu-group',
+			);
+			foreach ( $items as $item ) {
+				$item[4] = trim( (string) ( $item[4] ?? '' ) . ' wsp-menu-child' );
+				$out[]   = $item;
+			}
+		}
+
+		foreach ( $orphan as $item ) {
+			$out[] = $item;
+		}
+
+		if ( empty( $out ) ) {
 			return;
 		}
 
-		$submenu[ self::MENU_SLUG ] = $pruned; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		// Any screen reached from a bookmark keeps a visible entry.
+		if ( '' !== $current ) {
+			$found = false;
+			foreach ( $out as $item ) {
+				if ( (string) ( $item[2] ?? '' ) === $current ) {
+					$found = true;
+					break;
+				}
+			}
+			if ( ! $found ) {
+				foreach ( (array) $submenu[ self::MENU_SLUG ] as $item ) {
+					if ( (string) ( $item[2] ?? '' ) === $current ) {
+						$out[] = $item;
+						break;
+					}
+				}
+			}
+		}
+
+		$submenu[ self::MENU_SLUG ] = $out; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 	}
 
 	/**
