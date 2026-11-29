@@ -31,6 +31,7 @@ final class AI_RFM {
 	const OPTION_CONFIG  = 'wsp_ai_rfm_config';
 	const NONCE_ADMIN    = 'wsp_ai_rfm_nonce';
 	const CRON_HOOK      = 'wsp_ai_rfm_refresh';
+	const DIGEST_HOOK    = 'wsp_ai_rfm_digest';
 	const WINBACK_OPTION = 'wsp_ai_winback_log';
 
 	const AJAX_REFRESH  = 'wsp_ai_rfm_refresh';
@@ -96,6 +97,8 @@ final class AI_RFM {
 			add_action( 'admin_menu', array( __CLASS__, 'register_submenu' ), 33 );
 		}
 		add_action( self::CRON_HOOK, array( __CLASS__, 'refresh' ) );
+		add_action( self::DIGEST_HOOK, array( __CLASS__, 'send_owner_digest' ) );
+		add_action( 'init', array( __CLASS__, 'maybe_schedule_digest' ), 8 );
 		if ( function_exists( 'wc_get_order' ) ) {
 			add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'on_order_status_changed' ), 20, 4 );
 			add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'flag_new_order' ), 20, 3 );
@@ -211,6 +214,8 @@ final class AI_RFM {
 			'cod_auto_hold'     => 'no',
 			'refresh_hours'     => 12,
 			'auto_cap'          => 40,
+			'digest_enabled'    => 'no',
+			'digest_email'      => '',
 		);
 		$saved = get_option( self::OPTION_CONFIG, array() );
 		if ( is_array( $saved ) ) {
@@ -783,6 +788,159 @@ final class AI_RFM {
 	}
 
 	/**
+	 * One place that sends mail and explains failure.
+	 *
+	 * wp_mail() returning false is the single most common reason a shop owner
+	 * says "the email does not work" — and the reason is almost always that the
+	 * site has no SMTP, so PHP's mail() was refused by the host. Returning only a
+	 * bool hides which of the two happened, so the caller can tell the operator
+	 * something they can act on.
+	 *
+	 * @param string $to      Recipient.
+	 * @param string $subject Subject.
+	 * @param string $body    HTML body.
+	 * @return array{sent:bool,error:string}
+	 */
+	private static function deliver( string $to, string $subject, string $body ): array {
+		$to = sanitize_email( $to );
+		if ( '' === $to || ! is_email( $to ) ) {
+			return array( 'sent' => false, 'error' => __( 'The recipient address is not valid.', 'wsp-elementor-product' ) );
+		}
+
+		$error = '';
+		$capture = static function ( $wp_error ) use ( &$error ) {
+			if ( is_object( $wp_error ) && method_exists( $wp_error, 'get_error_message' ) ) {
+				$error = (string) $wp_error->get_error_message();
+			}
+		};
+		add_action( 'wp_mail_failed', $capture );
+
+		$sent = wp_mail(
+			$to,
+			$subject,
+			$body,
+			array( 'Content-Type: text/html; charset=UTF-8' )
+		);
+
+		remove_action( 'wp_mail_failed', $capture );
+
+		if ( ! $sent && '' === $error ) {
+			$error = __( 'WordPress could not hand the message to a mail server. Install an SMTP plugin — most hosts block PHP mail().', 'wsp-elementor-product' );
+		}
+		return array( 'sent' => (bool) $sent, 'error' => $error );
+	}
+
+	/**
+	 * Schedule the daily owner digest if it should be running.
+	 */
+	public static function maybe_schedule_digest(): void {
+		$cfg  = self::config();
+		$want = 'yes' === (string) ( $cfg['digest_enabled'] ?? 'no' );
+		$has  = (bool) wp_next_scheduled( self::DIGEST_HOOK );
+
+		if ( $want && ! $has ) {
+			wp_schedule_event( strtotime( 'tomorrow 08:00' ), 'daily', self::DIGEST_HOOK );
+		} elseif ( ! $want && $has ) {
+			wp_clear_scheduled_hook( self::DIGEST_HOOK );
+		}
+	}
+
+	/**
+	 * Daily value-and-risk digest for the shop owner.
+	 *
+	 * The Value & Risk screen only ever appeared inside the admin. That is fine
+	 * for someone who logs in every morning and useless for everyone else: the
+	 * shop owner who needs to know that eleven customers quietly became
+	 * at-risk, or that a COD cluster needs checking before the courier call,
+	 * is not sitting in wp-admin. This is the same data, sent to the address
+	 * they read.
+	 */
+	public static function send_owner_digest(): void {
+		$cfg = self::config();
+		if ( 'yes' !== (string) ( $cfg['digest_enabled'] ?? 'no' ) ) {
+			return;
+		}
+		$to = sanitize_email( (string) ( $cfg['digest_email'] ?? '' ) );
+		if ( '' === $to ) {
+			$to = sanitize_email( (string) get_option( 'admin_email' ) );
+		}
+		if ( '' === $to ) {
+			return;
+		}
+
+		$counts = self::segment_counts(); // key => customer count.
+		$labels = array(
+			'vip'       => __( 'VIP', 'wsp-elementor-product' ),
+			'loyal'     => __( 'Loyal', 'wsp-elementor-product' ),
+			'second'    => __( 'Likely to buy again', 'wsp-elementor-product' ),
+			'new'       => __( 'New', 'wsp-elementor-product' ),
+			'promising' => __( 'Promising', 'wsp-elementor-product' ),
+			'at_risk'   => __( 'At risk', 'wsp-elementor-product' ),
+			'churned'   => __( 'Churned', 'wsp-elementor-product' ),
+		);
+		$store = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$rows  = '';
+
+		foreach ( $labels as $key => $label ) {
+			$n = (int) ( $counts[ $key ] ?? 0 );
+			if ( $n < 1 ) {
+				continue;
+			}
+			$rows .= '<tr>'
+				. '<td style="padding:9px 12px;border-bottom:1px solid #efe9df">' . esc_html( $label ) . '</td>'
+				. '<td style="padding:9px 12px;border-bottom:1px solid #efe9df;text-align:end;font-variant-numeric:tabular-nums">' . esc_html( number_format_i18n( $n ) ) . '</td>'
+				. '</tr>';
+		}
+		if ( '' === $rows ) {
+			$rows = '<tr><td colspan="2" style="padding:12px;color:#7b736a">' . esc_html__( 'No customers scored yet.', 'wsp-elementor-product' ) . '</td></tr>';
+		}
+
+		$risk      = self::risk_order_count();
+		$risk_note = '';
+		if ( $risk > 0 ) {
+			$risk_note = '<p style="margin:0 0 16px;padding:12px 14px;border-inline-start:3px solid #b42318;background:#fef3f2;color:#7a1c14;border-radius:6px">'
+				. esc_html( sprintf(
+					/* translators: %d: order count */
+					_n( '%d COD order is waiting for verification before shipping.', '%d COD orders are waiting for verification before shipping.', $risk, 'wsp-elementor-product' ),
+					$risk
+				) )
+				. '</p>';
+		}
+
+		$subject = sprintf(
+			/* translators: %s: store name */
+			__( '%s — your daily value & risk summary', 'wsp-elementor-product' ),
+			$store
+		);
+
+		$body = '<div style="font-family:Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;background:#faf6ef;border-radius:16px;overflow:hidden">'
+			. '<div style="background:#1f1d1b;color:#f3e7d3;padding:26px 30px;font-size:18px">' . esc_html( $store ) . '</div>'
+			. '<div style="padding:28px 30px;color:#1f1d1b;font-size:14px;line-height:1.65">'
+			. '<p style="margin:0 0 18px">' . esc_html__( 'Yesterday, your customer base looked like this:', 'wsp-elementor-product' ) . '</p>'
+			. $risk_note
+			. '<table style="width:100%;border-collapse:collapse;font-size:13.5px">'
+			. '<thead><tr>'
+			. '<th style="text-align:start;padding:8px 12px;border-bottom:2px solid #e3ded4;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#7b736a">' . esc_html__( 'Segment', 'wsp-elementor-product' ) . '</th>'
+			. '<th style="text-align:end;padding:8px 12px;border-bottom:2px solid #e3ded4;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#7b736a">' . esc_html__( 'Customers', 'wsp-elementor-product' ) . '</th>'
+			. '</tr></thead><tbody>' . $rows . '</tbody></table>'
+			. '<p style="text-align:center;margin:26px 0 0"><a href="' . esc_url( admin_url( 'admin.php?page=' . self::MENU_SLUG ) ) . '" style="display:inline-block;background:#ad8348;color:#fff;text-decoration:none;padding:13px 26px;border-radius:999px;font-weight:600">' . esc_html__( 'Open Value & Risk', 'wsp-elementor-product' ) . '</a></p>'
+			. '</div></div>';
+
+		$res = self::deliver( $to, $subject, $body );
+		update_option(
+			'wsp_ai_rfm_digest_state',
+			array(
+				'at'    => time(),
+				'to'    => $to,
+				'sent'  => (bool) $res['sent'],
+				'error' => (string) $res['error'],
+			),
+			false
+		);
+		do_action( 'wsp_ai_rfm_digest_sent', $to, $res );
+	}
+
+	/**
 	 * Localised win-back email.
 	 *
 	 * @param string $code   Coupon code.
@@ -970,13 +1128,7 @@ final class AI_RFM {
 		if ( ! $screen || ! in_array( $screen->id, array( 'edit-shop_order', 'woocommerce_page_wc-orders', 'dashboard', 'toplevel_page_' . ( class_exists( __NAMESPACE__ . '\\Admin_Hub' ) ? Admin_Hub::MENU_SLUG : '' ) ), true ) ) {
 			return;
 		}
-		$cache = get_transient( 'wsp_ai_risk_count' );
-		if ( false === $cache && function_exists( 'wc_get_orders' ) ) {
-			$orders = wc_get_orders( array( 'limit' => 50, 'status' => array( 'wc-processing', 'wc-on-hold' ), 'meta_key' => '_wsp_risk_flagged', 'meta_compare' => 'EXISTS' ) );
-			$cache  = is_array( $orders ) ? count( $orders ) : 0;
-			set_transient( 'wsp_ai_risk_count', $cache, 10 * MINUTE_IN_SECONDS );
-		}
-		$count = (int) $cache;
+		$count = self::risk_order_count();
 		if ( $count < 1 ) {
 			return;
 		}
@@ -987,6 +1139,32 @@ final class AI_RFM {
 			esc_url( admin_url( 'admin.php?page=' . self::MENU_SLUG . '&view=cod' ) ),
 			esc_html__( 'Review now', 'wsp-elementor-product' )
 		);
+	}
+
+	/**
+	 * COD orders flagged for verification.
+	 *
+	 * Shared by the admin notice and the digest so the two cannot disagree — an
+	 * earlier draft had the notice query one way and the digest another.
+	 */
+	public static function risk_order_count(): int {
+		if ( ! function_exists( 'wc_get_orders' ) ) {
+			return 0;
+		}
+		$cache = get_transient( 'wsp_ai_risk_count' );
+		if ( false === $cache ) {
+			$orders = wc_get_orders(
+				array(
+					'limit'      => 100,
+					'status'     => array( 'wc-processing', 'wc-on-hold' ),
+					'meta_key'   => '_wsp_risk_flagged', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key
+					'meta_compare' => 'EXISTS',
+				)
+			);
+			$cache = is_array( $orders ) ? count( $orders ) : 0;
+			set_transient( 'wsp_ai_risk_count', $cache, 10 * MINUTE_IN_SECONDS );
+		}
+		return (int) $cache;
 	}
 
 	/**
@@ -1221,6 +1399,45 @@ final class AI_RFM {
 								);
 								?>
 							</p>
+						<?php endif; ?>
+					</div>
+					<div class="wrfm-panel">
+						<h3><?php esc_html_e( 'Daily summary email', 'wsp-elementor-product' ); ?></h3>
+						<p class="wrfm-hint"><?php esc_html_e( 'The value and risk picture, sent to the address you actually read. Without this the numbers only exist inside wp-admin.', 'wsp-elementor-product' ); ?></p>
+						<label class="wrfm-field wrfm-field-row"><span><?php esc_html_e( 'Email me every morning', 'wsp-elementor-product' ); ?></span><input type="checkbox" class="wrfm-cfg" data-key="digest_enabled" <?php checked( 'yes', (string) ( $cfg['digest_enabled'] ?? 'no' ) ); ?> /></label>
+						<label class="wrfm-field"><span><?php esc_html_e( 'Send to', 'wsp-elementor-product' ); ?></span><input type="email" class="wrfm-cfg" data-key="digest_email" value="<?php echo esc_attr( (string) ( $cfg['digest_email'] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( (string) get_option( 'admin_email' ) ); ?>" /></label>
+						<button type="button" class="button wrfm-save"><?php esc_html_e( 'Save automation', 'wsp-elementor-product' ); ?></button>
+						<?php
+						$dstate = (array) get_option( 'wsp_ai_rfm_digest_state', array() );
+						if ( ! empty( $dstate['at'] ) ) :
+							?>
+							<p class="wrfm-hint wrfm-lastrun">
+								<?php
+								if ( ! empty( $dstate['sent'] ) ) {
+									printf(
+										/* translators: 1: relative time, 2: email */
+										esc_html__( 'Last summary sent %1$s to %2$s.', 'wsp-elementor-product' ),
+										esc_html( human_time_diff( (int) $dstate['at'], time() ) . ' ' . __( 'ago', 'wsp-elementor-product' ) ),
+										esc_html( (string) ( $dstate['to'] ?? '' ) )
+									);
+								} else {
+									printf(
+										/* translators: 1: relative time, 2: reason */
+										esc_html__( 'Last attempt %1$s failed: %2$s', 'wsp-elementor-product' ),
+										esc_html( human_time_diff( (int) $dstate['at'], time() ) . ' ' . __( 'ago', 'wsp-elementor-product' ) ),
+										esc_html( (string) ( $dstate['error'] ?? __( 'unknown reason', 'wsp-elementor-product' ) ) )
+									);
+								}
+								?>
+							</p>
+						<?php endif; ?>
+						<?php
+						$next = wp_next_scheduled( self::DIGEST_HOOK );
+						if ( $next ) :
+							?>
+							<p class="wrfm-hint"><?php printf( /* translators: %s: date */ esc_html__( 'Next run: %s', 'wsp-elementor-product' ), esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), $next ) ) ); ?></p>
+						<?php else : ?>
+							<p class="wrfm-hint wrfm-warn"><?php esc_html_e( 'Not scheduled yet. Save with the box ticked, or wait for the next page load.', 'wsp-elementor-product' ); ?></p>
 						<?php endif; ?>
 					</div>
 					<div class="wrfm-panel">

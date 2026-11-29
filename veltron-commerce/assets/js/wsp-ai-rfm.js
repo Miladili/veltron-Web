@@ -237,14 +237,17 @@
 			}
 			config[key] = input.type === 'checkbox' ? (input.checked ? 'yes' : 'no') : input.value;
 		});
-		var button = q('.wrfm-save');
-		if (button) {
-			button.disabled = true;
-		}
+		// Every panel has its own Save. Binding only the first left the second
+		// one looking dead: it submitted, but nothing disabled, nothing toasted
+		// its own press, and on a slow save the operator clicked it again.
+		var buttons = root.querySelectorAll('.wrfm-save');
+		Array.prototype.forEach.call(buttons, function (b) {
+			b.disabled = true;
+		});
 		post({ action: actions.save, config: JSON.stringify(config) }).then(function (res) {
-			if (button) {
-				button.disabled = false;
-			}
+			Array.prototype.forEach.call(buttons, function (b) {
+				b.disabled = false;
+			});
 			if (res && res.success) {
 				toast('Saved.');
 			}
@@ -257,10 +260,11 @@
 			refreshBtn.addEventListener('click', refresh);
 		}
 
-		var saveBtn = q('.wrfm-save');
-		if (saveBtn) {
-			saveBtn.addEventListener('click', saveConfig);
-		}
+		// Bind every Save button, not just the first. With one automation panel
+		// that was invisible; adding the digest panel made its Save button inert.
+		Array.prototype.forEach.call(root.querySelectorAll('.wrfm-save'), function (btn) {
+			btn.addEventListener('click', saveConfig);
+		});
 
 		var orderby = q('.wrfm-orderby');
 		if (orderby) {

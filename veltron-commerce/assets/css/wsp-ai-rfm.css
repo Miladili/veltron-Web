@@ -267,3 +267,4 @@
 	.wrfm-card strong { font-size: 19px; }
 	.wrfm-toolbar { align-items: flex-start; }
 }
+.wrfm-hint.wrfm-warn { color: #8a5a00; }
