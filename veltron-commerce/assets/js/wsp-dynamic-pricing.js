@@ -45,6 +45,8 @@
 		if (event.target.name === 'scope') {
 			syncScope();
 		}
+		// The picker's own handler covers .wsp-picker-item; keep the legacy grid
+		// working for any other module still rendering .wsp-suite-pick.
 		if (event.target.type === 'checkbox' && event.target.closest('.wsp-suite-pick')) {
 			event.target.closest('.wsp-suite-pick').classList.toggle('is-on', event.target.checked);
 		}

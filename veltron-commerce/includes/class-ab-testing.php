@@ -684,7 +684,75 @@ final class AB_Testing {
 							</select>
 						</label>
 						<?php
-						Suite_Util::field( __( 'Variant B value', 'wsp-elementor-product' ), 'value_b', $editing['value_b'] ?? '', array( 'hint' => __( 'Price, button label, threshold amount or badge copy — depending on the test type.', 'wsp-elementor-product' ) ) );
+						// One unlabelled "value" box was the vagueness people complained
+						// about: it could mean a price, a button label or a threshold and
+						// nothing on screen said which. Each kind now states exactly what
+						// it wants, what A will show, and gives a filled example.
+						$ab_kind = (string) ( $editing['kind'] ?? 'price' );
+						$ab_specs = array(
+							'price'    => array(
+								'label'   => __( 'Variant B price', 'wsp-elementor-product' ),
+								'type'    => 'number',
+								'hint'    => __( 'A shows the product’s normal price; B shows this number instead. Do not include the currency symbol.', 'wsp-elementor-product' ),
+								'example' => '39.90',
+								'control' => __( 'normal price', 'wsp-elementor-product' ),
+							),
+							'cta'      => array(
+								'label'   => __( 'Variant B button label', 'wsp-elementor-product' ),
+								'type'    => 'text',
+								'hint'    => __( 'A keeps the theme’s add-to-cart label; B replaces it with this text. Keep it short enough for a button.', 'wsp-elementor-product' ),
+								'example' => __( 'Add to bag', 'wsp-elementor-product' ),
+								'control' => __( 'theme button label', 'wsp-elementor-product' ),
+							),
+							'shipping' => array(
+								'label'   => __( 'Variant B free-shipping threshold', 'wsp-elementor-product' ),
+								'type'    => 'number',
+								'hint'    => __( 'Cart total above which shipping is free. A uses the store default; B uses this amount.', 'wsp-elementor-product' ),
+								'example' => '75',
+								'control' => __( 'store threshold', 'wsp-elementor-product' ),
+							),
+							'headline' => array(
+								'label'   => __( 'Variant B badge text', 'wsp-elementor-product' ),
+								'type'    => 'text',
+								'hint'    => __( 'Text shown beside the product price. Placeholders {price} and {percent} are replaced automatically.', 'wsp-elementor-product' ),
+								'example' => __( 'Only {price} today', 'wsp-elementor-product' ),
+								'control' => __( 'no badge', 'wsp-elementor-product' ),
+							),
+						);
+						$spec = $ab_specs[ $ab_kind ] ?? $ab_specs['price'];
+						?>
+						<div class="wsp-ab-variant-box">
+							<table class="wsp-ab-variant-table">
+								<thead>
+									<tr>
+										<th><?php esc_html_e( 'Arm', 'wsp-elementor-product' ); ?></th>
+										<th><?php esc_html_e( 'What the visitor sees', 'wsp-elementor-product' ); ?></th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<td><span class="wsp-ab-tag">A · <?php esc_html_e( 'Control', 'wsp-elementor-product' ); ?></span></td>
+										<td><?php echo esc_html( $spec['control'] ); ?></td>
+									</tr>
+									<tr>
+										<td><span class="wsp-ab-tag is-b">B · <?php esc_html_e( 'Variant', 'wsp-elementor-product' ); ?></span></td>
+										<td><?php echo esc_html( $spec['label'] ); ?> — <?php esc_html_e( 'the value you enter below', 'wsp-elementor-product' ); ?></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<?php
+						Suite_Util::field(
+							$spec['label'],
+							'value_b',
+							$editing['value_b'] ?? '',
+							array(
+								'type'        => $spec['type'],
+								'step'        => 'number' === $spec['type'] ? '0.01' : '',
+								'placeholder' => $spec['example'],
+								'hint'        => $spec['hint'] . ' ' . sprintf( /* translators: %s: example */ __( 'Example: %s', 'wsp-elementor-product' ), $spec['example'] ),
+							)
+						);
 						Suite_Util::field( __( 'Traffic to A (%)', 'wsp-elementor-product' ), 'split', $editing['split'] ?? 50, array( 'type' => 'number', 'min' => 1, 'max' => 99, 'hint' => __( 'Remaining traffic sees variant B.', 'wsp-elementor-product' ) ) );
 						Suite_Util::field( __( 'Starts', 'wsp-elementor-product' ), 'starts', $editing['starts'] ?? '', array( 'type' => 'date' ) );
 						Suite_Util::field( __( 'Ends', 'wsp-elementor-product' ), 'ends', $editing['ends'] ?? '', array( 'type' => 'date' ) );
@@ -697,13 +765,22 @@ final class AB_Testing {
 				</form>
 
 				<div class="wsp-suite-card">
-					<h3><?php esc_html_e( 'How measurement works', 'wsp-elementor-product' ); ?></h3>
+					<h3><?php esc_html_e( 'How a decision is reached', 'wsp-elementor-product' ); ?></h3>
+					<ol class="wsp-suite-hint wsp-ab-steps">
+						<li><?php esc_html_e( 'A visitor lands on a product page. They are assigned to A or B by the split you chose, and the cookie keeps them there.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Each relevant page view counts as one impression for that arm.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Orders placed are stamped with the arm the visitor saw, so the revenue is real money, not an estimate.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Once both arms have at least 30 orders, the panel reports a confidence figure and names a leader.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Press “Apply winner” and the store permanently keeps that variant. Nothing changes for shoppers until you do.', 'wsp-elementor-product' ); ?></li>
+					</ol>
+					<h3 style="margin-block-start:16px"><?php esc_html_e( 'What each test type changes', 'wsp-elementor-product' ); ?></h3>
 					<ul class="wsp-suite-hint" style="padding-inline-start:16px">
-						<li><?php esc_html_e( 'Each visitor is assigned once and stays in the same variant (cookie + account).', 'wsp-elementor-product' ); ?></li>
-						<li><?php esc_html_e( 'An impression is logged only on relevant product or shop views.', 'wsp-elementor-product' ); ?></li>
-						<li><?php esc_html_e( 'Orders are stamped with the variant, so revenue is attributable — not estimated.', 'wsp-elementor-product' ); ?></li>
-						<li><?php esc_html_e( 'A winner is suggested at 95% confidence and 30+ orders.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Product price override — the price shown on the product page and added to the cart.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Add-to-cart button label — the button text only; the product and price are unchanged.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Free-shipping threshold — the cart total that unlocks free shipping.', 'wsp-elementor-product' ); ?></li>
+						<li><?php esc_html_e( 'Product price headline badge — extra text beside the price, e.g. “Only €39 today”.', 'wsp-elementor-product' ); ?></li>
 					</ul>
+					<p class="wsp-suite-hint"><?php esc_html_e( 'Leave the product field on “Any / all products” to test the whole catalogue, or pick one product to keep the test narrow and the result quick.', 'wsp-elementor-product' ); ?></p>
 				</div>
 			</aside>
 		</div>

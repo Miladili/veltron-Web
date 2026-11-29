@@ -68,7 +68,7 @@
 
 .wsp-dyp-products,
 .wsp-dyp-cats { display: none; }
-.wsp-dyp-products .wsp-suite-picker { max-height: 210px; }
+/* The 210px cap belonged to the old flat grid; the picker owns its own height. */
 .wsp-dyp-cats {
 	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
 	gap: 7px;

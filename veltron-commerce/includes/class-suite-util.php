@@ -533,7 +533,7 @@ final class Suite_Util {
 					placeholder="<?php echo esc_attr( $placeholder ); ?>"
 					<?php echo isset( $args['min'] ) ? 'min="' . esc_attr( (string) $args['min'] ) . '"' : ''; ?>
 					<?php echo isset( $args['max'] ) ? 'max="' . esc_attr( (string) $args['max'] ) . '"' : ''; ?>
-					<?php echo isset( $args['step'] ) ? 'step="' . esc_attr( (string) $args['step'] ) . '"' : ''; ?>
+					<?php echo ( isset( $args['step'] ) && '' !== (string) $args['step'] ) ? 'step="' . esc_attr( (string) $args['step'] ) . '"' : ''; ?>
 				/>
 			<?php endif; ?>
 			<?php if ( '' !== $hint ) : ?>
@@ -590,27 +590,270 @@ final class Suite_Util {
 	 * @param string             $search   Pre-filter.
 	 */
 	public static function product_picker( string $name, array $selected, string $search = '' ): void {
-		$items = self::search_products( $search, 40 );
-		echo '<div class="wsp-suite-picker">';
-		if ( empty( $items ) ) {
-			echo '<p class="wsp-suite-hint">' . esc_html__( 'No products found.', 'wsp-elementor-product' ) . '</p>';
+		$selected = array_map( 'intval', $selected );
+		$cats     = self::picker_categories();
+
+		// Every selected product must be visible even when it is not in the first
+		// page of its category — otherwise saving the form silently drops it.
+		$known = array();
+		foreach ( $cats as $cat ) {
+			foreach ( $cat['products'] as $p ) {
+				$known[ (int) $p['id'] ] = $p;
+			}
 		}
-		foreach ( $items as $item ) {
-			$checked = in_array( (int) $item['id'], array_map( 'intval', $selected ), true );
-			?>
-			<label class="wsp-suite-pick <?php echo $checked ? 'is-on' : ''; ?>">
-				<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[]" value="<?php echo (int) $item['id']; ?>" <?php checked( $checked ); ?> />
-				<?php if ( ! empty( $item['image'] ) ) : ?>
-					<img src="<?php echo esc_url( (string) $item['image'] ); ?>" alt="" loading="lazy" />
-				<?php endif; ?>
-				<span>
-					<strong><?php echo esc_html( (string) $item['title'] ); ?></strong>
-					<em><?php echo esc_html( wc_price( (float) $item['price'] ) ); ?></em>
+		$orphans = array();
+		foreach ( $selected as $sid ) {
+			if ( $sid > 0 && ! isset( $known[ $sid ] ) ) {
+				$product = function_exists( 'wc_get_product' ) ? wc_get_product( $sid ) : null;
+				if ( $product instanceof \WC_Product ) {
+					$orphans[] = array(
+						'id'    => $product->get_id(),
+						'title' => $product->get_name(),
+						'price' => (float) $product->get_price(),
+						'image' => wp_get_attachment_image_url( (int) $product->get_image_id(), 'thumbnail' ),
+					);
+				}
+			}
+		}
+		$uid = 'wsp-pick-' . substr( md5( $name . uniqid( '', true ) ), 0, 7 );
+		?>
+		<div class="wsp-picker" id="<?php echo esc_attr( $uid ); ?>" data-wsp-picker>
+			<div class="wsp-picker-bar">
+				<span class="wsp-picker-icon" aria-hidden="true">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
 				</span>
-			</label>
-			<?php
+				<input type="search" class="wsp-picker-search" placeholder="<?php esc_attr_e( 'Search this category by name or SKU…', 'wsp-elementor-product' ); ?>" autocomplete="off" />
+				<span class="wsp-picker-count" data-count><?php echo esc_html( sprintf( /* translators: %d: count */ __( '%d selected', 'wsp-elementor-product' ), count( array_filter( $selected ) ) ) ); ?></span>
+			</div>
+
+			<div class="wsp-picker-body">
+				<nav class="wsp-picker-cats" role="tablist" aria-label="<?php esc_attr_e( 'Product categories', 'wsp-elementor-product' ); ?>">
+					<button type="button" class="wsp-picker-cat is-active" role="tab" data-cat="all" aria-selected="true">
+						<?php esc_html_e( 'All products', 'wsp-elementor-product' ); ?>
+						<em data-total="<?php echo esc_attr( (string) array_sum( array_column( $cats, 'count' ) ) ); ?>"><?php echo esc_html( (string) array_sum( array_column( $cats, 'count' ) ) ); ?></em>
+					</button>
+					<?php foreach ( $cats as $cat ) : ?>
+						<button type="button" class="wsp-picker-cat" role="tab" data-cat="<?php echo esc_attr( (string) $cat['slug'] ); ?>" aria-selected="false">
+							<?php echo esc_html( (string) $cat['name'] ); ?>
+							<em data-total="<?php echo esc_attr( (string) $cat['count'] ); ?>"><?php echo esc_html( (string) $cat['count'] ); ?></em>
+						</button>
+					<?php endforeach; ?>
+					<?php if ( ! empty( $orphans ) ) : ?>
+						<button type="button" class="wsp-picker-cat" role="tab" data-cat="selected" aria-selected="false">
+							<?php esc_html_e( 'Selected only', 'wsp-elementor-product' ); ?>
+							<em><?php echo esc_html( (string) count( $orphans ) ); ?></em>
+						</button>
+					<?php endif; ?>
+				</nav>
+
+				<div class="wsp-picker-panes">
+					<?php
+					// "All products" needs a pane of its own: it used to be a tab with
+					// no matching panel, so clicking it showed an empty area.
+					$all_products = self::search_products( '', 200 );
+					$panes        = array_merge(
+						array(
+							array(
+								'slug'     => 'all',
+								'name'     => __( 'All products', 'wsp-elementor-product' ),
+								'count'    => count( $all_products ),
+								'products' => $all_products,
+							),
+						),
+						$cats
+					);
+					if ( ! empty( $orphans ) ) {
+						$panes[] = array( 'slug' => 'selected', 'name' => __( 'Selected only', 'wsp-elementor-product' ), 'count' => count( $orphans ), 'products' => $orphans );
+					}
+					foreach ( $panes as $cat ) :
+						?>
+						<div class="wsp-picker-pane<?php echo 'all' === $cat['slug'] ? ' is-active' : ''; ?>" data-pane="<?php echo esc_attr( (string) $cat['slug'] ); ?>" role="tabpanel"<?php echo 'all' === $cat['slug'] ? '' : ' hidden'; ?>>
+							<?php if ( empty( $cat['products'] ) ) : ?>
+								<p class="wsp-picker-empty"><?php esc_html_e( 'No products in this category yet.', 'wsp-elementor-product' ); ?></p>
+							<?php else : ?>
+								<div class="wsp-picker-grid">
+									<?php foreach ( $cat['products'] as $item ) : ?>
+										<?php $checked = in_array( (int) $item['id'], $selected, true ); ?>
+										<label class="wsp-picker-item<?php echo $checked ? ' is-on' : ''; ?>" data-search="<?php echo esc_attr( mb_strtolower( (string) $item['title'] . ' ' . (string) ( $item['sku'] ?? '' ) ) ); ?>">
+											<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[]" value="<?php echo (int) $item['id']; ?>" <?php checked( $checked ); ?> />
+											<span class="wsp-picker-thumb">
+												<?php if ( ! empty( $item['image'] ) ) : ?>
+													<img src="<?php echo esc_url( (string) $item['image'] ); ?>" alt="" loading="lazy" />
+												<?php endif; ?>
+												<i class="wsp-picker-tick" aria-hidden="true">✓</i>
+											</span>
+											<span class="wsp-picker-meta">
+												<strong><?php echo esc_html( (string) $item['title'] ); ?></strong>
+												<em><?php echo wp_kses_post( wc_price( (float) $item['price'] ) ); ?></em>
+											</span>
+										</label>
+									<?php endforeach; ?>
+								</div>
+							<?php endif; ?>
+						</div>
+					<?php endforeach; ?>
+
+					<?php if ( array_sum( array_column( $cats, 'count' ) ) > 220 ) : ?>
+						<p class="wsp-picker-empty wsp-picker-trunc"><?php
+							printf(
+								/* translators: %d: per-category cap */
+								esc_html__( 'Showing up to %d products per category. Use the search box to reach the rest — the picker searches the whole catalogue, not just what is on screen.', 'wsp-elementor-product' ),
+								200
+							);
+						?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+			<p class="wsp-picker-hint"><?php esc_html_e( 'Pick a category on the left, then tick the products it should apply to. Ctrl/⌘-click to select several categories at once.', 'wsp-elementor-product' ); ?></p>
+		</div>
+		<script>
+		(function () {
+			var root = document.getElementById(<?php echo wp_json_encode( $uid ); ?>);
+			if (!root || root.dataset.wspPickBound === '1') { return; }
+			root.dataset.wspPickBound = '1';
+
+			var cats = root.querySelectorAll('.wsp-picker-cat');
+			var panes = root.querySelectorAll('.wsp-picker-pane');
+			var search = root.querySelector('.wsp-picker-search');
+			var countEl = root.querySelector('[data-count]');
+			var active = 'all';
+
+			function syncCount() {
+				var n = root.querySelectorAll('input[type="checkbox"]:checked').length;
+				if (countEl) {
+					countEl.textContent = n + ' <?php echo esc_js( __( 'selected', 'wsp-elementor-product' ) ); ?>';
+				}
+			}
+
+			function filter() {
+				var term = (search && search.value ? search.value : '').trim().toLowerCase();
+				Array.prototype.forEach.call(panes, function (pane) {
+					var visible = 0;
+					Array.prototype.forEach.call(pane.querySelectorAll('.wsp-picker-item'), function (item) {
+						var hay = item.getAttribute('data-search') || '';
+						var show = !term || hay.indexOf(term) !== -1;
+						item.hidden = !show;
+						if (show) { visible++; }
+					});
+					var empty = pane.querySelector('.wsp-picker-empty');
+					// When searching, every pane may show a hit, so reveal panes
+					// that contain matches even if they are not the active tab.
+					if (term) {
+						pane.classList.toggle('is-active', visible > 0);
+						pane.hidden = visible === 0;
+					} else {
+						var on = pane.getAttribute('data-pane') === active;
+						pane.classList.toggle('is-active', on);
+						pane.hidden = !on;
+					}
+					if (empty && empty.classList.contains('wsp-picker-trunc')) {
+						empty.hidden = !!term;
+					}
+				});
+			}
+
+			Array.prototype.forEach.call(cats, function (btn) {
+				btn.addEventListener('click', function () {
+					active = btn.getAttribute('data-cat');
+					Array.prototype.forEach.call(cats, function (b) {
+						var on = b === btn;
+						b.classList.toggle('is-active', on);
+						b.setAttribute('aria-selected', on ? 'true' : 'false');
+					});
+					Array.prototype.forEach.call(panes, function (pane) {
+						var on = pane.getAttribute('data-pane') === active;
+						pane.classList.toggle('is-active', on);
+						pane.hidden = !on;
+					});
+					search.value = '';
+					filter();
+				});
+			});
+
+			if (search) {
+				search.addEventListener('input', filter);
+			}
+
+			root.addEventListener('change', function (event) {
+				var box = event.target;
+				if (box && box.type === 'checkbox') {
+					var label = box.closest('.wsp-picker-item');
+					if (label) { label.classList.toggle('is-on', box.checked); }
+					syncCount();
+				}
+			});
+		})();
+		</script>
+		<?php
+	}
+
+	/**
+	 * Products grouped by category, for the picker.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function picker_categories(): array {
+		if ( ! function_exists( 'get_terms' ) || ! function_exists( 'wc_get_products' ) ) {
+			return array();
 		}
-		echo '</div>';
+		$terms = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => true,
+				'parent'     => 0,
+			)
+		);
+		$out = array();
+		if ( is_wp_error( $terms ) ) {
+			return $out;
+		}
+		foreach ( (array) $terms as $term ) {
+			$products = self::products_in_category( (string) $term->slug, 200 );
+			$out[]    = array(
+				'slug'     => (string) $term->slug,
+				'name'     => (string) $term->name,
+				'count'    => (int) $term->count,
+				'products' => $products,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Published products in one category, newest first.
+	 *
+	 * @param string $slug  Category slug.
+	 * @param int    $limit Cap.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function products_in_category( string $slug, int $limit = 60 ): array {
+		if ( ! function_exists( 'wc_get_products' ) || '' === $slug ) {
+			return array();
+		}
+		$products = wc_get_products(
+			array(
+				'limit'    => max( 1, min( 200, $limit ) ),
+				'status'   => 'publish',
+				'orderby'  => 'date',
+				'order'    => 'DESC',
+				'category' => array( $slug ),
+				'return'   => 'objects',
+			)
+		);
+		$out = array();
+		foreach ( (array) $products as $product ) {
+			if ( ! $product instanceof \WC_Product ) {
+				continue;
+			}
+			$out[] = array(
+				'id'    => $product->get_id(),
+				'title' => $product->get_name(),
+				'sku'   => $product->get_sku(),
+				'price' => (float) $product->get_price(),
+				'image' => wp_get_attachment_image_url( (int) $product->get_image_id(), 'thumbnail' ),
+			);
+		}
+		return $out;
 	}
 
 	/**

@@ -456,3 +456,201 @@
 .wsp-suite-list { margin: 0; padding-inline-start: 18px; font-size: 12.5px; line-height: 1.75; color: var(--ws-muted); }
 .wsp-suite-list li { margin-bottom: 5px; }
 .wsp-suite-list li::marker { color: var(--ws-gold); }
+
+/* ============================================================================
+ * Category product picker
+ *
+ * The old control was a flat 40-item checkbox grid with no categories, no
+ * search and no way past the first page — on a 443-product catalogue that made
+ * product-level rules effectively impossible to author. This is a real picker:
+ * a category rail, a searchable grid per category, and a running count.
+ * ========================================================================= */
+
+.wsp-picker {
+	border: 1px solid var(--ws-line);
+	border-radius: 14px;
+	background: #fff;
+	overflow: hidden;
+	margin-block-end: 6px;
+}
+
+.wsp-picker-bar {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 9px 13px;
+	background: #fbf9f5;
+	border-block-end: 1px solid var(--ws-line);
+}
+
+.wsp-picker-icon { display: grid; place-items: center; color: var(--ws-muted); flex: 0 0 auto; }
+
+.wsp-picker-search {
+	flex: 1 1 auto;
+	min-width: 0;
+	border: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	font-size: 12.5px;
+	padding: 2px 0 !important;
+}
+
+.wsp-picker-search:focus { outline: none; box-shadow: none !important; }
+
+.wsp-picker-count {
+	flex: 0 0 auto;
+	padding: 3px 9px;
+	border-radius: 999px;
+	background: var(--ws-soft);
+	color: var(--ws-muted);
+	font-size: 10.5px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.wsp-picker-body { display: grid; grid-template-columns: 178px minmax(0, 1fr); }
+
+.wsp-picker-cats {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding: 8px;
+	background: #fdfcf9;
+	border-inline-end: 1px solid var(--ws-line);
+	max-height: 330px;
+	overflow-y: auto;
+}
+
+.wsp-picker-cat {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 7px 9px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: #3a352f;
+	font-size: 12px;
+	font-weight: 500;
+	text-align: start;
+	cursor: pointer;
+	transition: background .12s ease, color .12s ease;
+}
+
+.wsp-picker-cat:hover { background: color-mix(in srgb, var(--ws-gold) 8%, transparent); }
+
+.wsp-picker-cat.is-active {
+	background: #fff;
+	color: #1f1d1b;
+	font-weight: 600;
+	box-shadow: 0 1px 0 rgba(31, 29, 27, .06), inset 2px 0 0 var(--ws-gold);
+}
+
+.wsp-picker-cat em {
+	font-style: normal;
+	font-size: 10px;
+	color: var(--ws-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.wsp-picker-panes { padding: 9px; max-height: 330px; overflow-y: auto; }
+
+.wsp-picker-pane { display: none; }
+.wsp-picker-pane.is-active { display: block; }
+.wsp-picker-pane[hidden] { display: none !important; }
+
+.wsp-picker-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+	gap: 7px;
+}
+
+.wsp-picker-item {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 6px 9px;
+	border: 1px solid var(--ws-line);
+	border-radius: 10px;
+	background: #fff;
+	cursor: pointer;
+	transition: border-color .13s ease, background .13s ease;
+}
+
+.wsp-picker-item:hover { border-color: color-mix(in srgb, var(--ws-gold) 45%, transparent); }
+.wsp-picker-item.is-on { border-color: var(--ws-gold); background: color-mix(in srgb, var(--ws-gold) 6%, #fff); }
+.wsp-picker-item[hidden] { display: none; }
+.wsp-picker-item input { position: absolute; opacity: 0; pointer-events: none; }
+
+.wsp-picker-thumb {
+	position: relative;
+	flex: 0 0 auto;
+	width: 34px;
+	height: 34px;
+	border-radius: 7px;
+	background: var(--ws-soft);
+	overflow: hidden;
+}
+
+.wsp-picker-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.wsp-picker-tick {
+	position: absolute;
+	inset: 0;
+	display: none;
+	place-items: center;
+	background: color-mix(in srgb, var(--ws-gold) 88%, #000);
+	color: #fff;
+	font-size: 15px;
+	font-style: normal;
+	line-height: 1;
+}
+
+.wsp-picker-item.is-on .wsp-picker-tick { display: grid; }
+
+.wsp-picker-meta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+.wsp-picker-meta strong {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #2b2723;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wsp-picker-meta em { font-style: normal; font-size: 10.5px; color: var(--ws-muted); }
+
+.wsp-picker-empty {
+	margin: 0;
+	padding: 20px 12px;
+	text-align: center;
+	font-size: 12px;
+	color: var(--ws-muted);
+}
+
+.wsp-picker-trunc { padding: 8px 4px 2px; text-align: start; font-size: 11px; }
+
+.wsp-picker-hint {
+	margin: 0;
+	padding: 8px 13px;
+	background: #fbf9f5;
+	border-block-start: 1px solid var(--ws-line);
+	font-size: 11px;
+	color: var(--ws-muted);
+}
+
+@media (max-width: 900px) {
+	.wsp-picker-body { grid-template-columns: 1fr; }
+	.wsp-picker-cats {
+		flex-direction: row;
+		overflow-x: auto;
+		overflow-y: hidden;
+		border-inline-end: 0;
+		border-block-end: 1px solid var(--ws-line);
+		max-height: none;
+	}
+	.wsp-picker-cat { white-space: nowrap; }
+	.wsp-picker-panes { max-height: 300px; }
+}
