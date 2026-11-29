@@ -731,9 +731,9 @@ def check_smart_cart_conversion() -> list[str]:
 def check_branding_shortcodes_and_repo_audit() -> list[str]:
     errors: list[str] = []
 
-    # 1. Verify Veltron Commerce v8.0.0 main file, uninstall, and directory index.php files
+    # 1. Verify Veltron Commerce v8.0.1 main file, uninstall, and directory index.php files
     main_txt = (ROOT / "veltron-commerce.php").read_text(encoding="utf-8")
-    for tok in ("Plugin Name:       Veltron Commerce", "Version:           8.0.0", "WSP_VERSION', '8.0.0'", "https://veltroncommerce.com/"):
+    for tok in ("Plugin Name:       Veltron Commerce", "Version:           8.0.1", "WSP_VERSION', '8.0.1'", "https://veltroncommerce.com/"):
         if tok not in main_txt:
             errors.append(f"veltron-commerce.php missing expected header/version token: {tok}")
     if not (ROOT / "uninstall.php").is_file():

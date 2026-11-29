@@ -4,7 +4,7 @@ Tags: woocommerce, elementor, woodmart, wcboost, variation swatches, single prod
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 8.0.0
+Stable tag: 8.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,15 @@ Complete open-source WooCommerce & Elementor commerce suite: Full Single Product
 3. Visit **Veltron Commerce -> Dashboard & Modules** (`admin.php?page=wsp-dashboard`) to inspect the **Environment & Dependency Advisor**, run the **Magic Setup Wizard**, or configure modules, shortcodes, and diagnostics.
 
 == Changelog ==
+
+= 8.0.1 =
+* Display Rules: per-surface page/device/audience/schedule control.
+* Product Customizer and Order Tracking removed entirely.
+* Concierge no longer requires WooCommerce to render.
+* Live-chat widget localisation; inline errors instead of alert().
+* Wallet panel layout, wholesale tier hierarchy, search trigger anchoring.
+* Translation falls back to the engine instead of returning English.
+* Value & Risk daily digest by e-mail.
 
 = 8.0.0 =
 **This release is mostly about features that existed but could not be reached, or ran and produced nothing.**
