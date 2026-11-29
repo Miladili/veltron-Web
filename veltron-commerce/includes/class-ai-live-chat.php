@@ -1301,6 +1301,50 @@ final class AI_Live_Chat {
 		return $text;
 	}
 
+	/**
+	 * Widget copy in the shopper's language.
+	 *
+	 * These strings used to come from __(), which translates into the *admin's*
+	 * locale. On a Persian admin panel with a German storefront every label in
+	 * the chat widget — the launcher's accessible name, the placeholder, the
+	 * start button, the error line — was Persian for German customers and English
+	 * for everyone else. Same trap that was fixed in the reply payloads; the
+	 * markup had not been fixed with them.
+	 *
+	 * A static dictionary rather than a round-trip: these are 15 short labels
+	 * that appear on every page load, and an engine call per label would make
+	 * opening the chat feel slow for a sentence we already know.
+	 *
+	 * @param string $lang Language code.
+	 * @return array<string, string>
+	 */
+	public static function strings( string $lang ): array {
+		$dict = array(
+			'open'        => array( 'en' => 'Chat with us', 'de' => 'Chatten Sie mit uns', 'fr' => 'Discutez avec nous', 'fa' => 'با ما گفتگو کنید', 'ar' => 'تحدث معنا', 'nl' => 'Chat met ons', 'es' => 'Chatea con nosotros', 'it' => 'Chatta con noi', 'tr' => 'Bizimle sohbet edin' ),
+			'openLabel'   => array( 'en' => 'Open live chat', 'de' => 'Live-Chat öffnen', 'fr' => 'Ouvrir le chat en direct', 'fa' => 'باز کردن چت زنده', 'ar' => 'افتح الدردشة المباشرة', 'nl' => 'Livechat openen', 'es' => 'Abrir chat en directo', 'it' => 'Apri la chat dal vivo', 'tr' => 'Canlı sohbeti aç' ),
+			'placeholder' => array( 'en' => 'Write your message…', 'de' => 'Schreiben Sie Ihre Nachricht…', 'fr' => 'Écrivez votre message…', 'fa' => 'پیام خود را بنویسید…', 'ar' => 'اكتب رسالتك…', 'nl' => 'Schrijf je bericht…', 'es' => 'Escribe tu mensaje…', 'it' => 'Scrivi il tuo messaggio…', 'tr' => 'Mesajınızı yazın…' ),
+			'send'        => array( 'en' => 'Send', 'de' => 'Senden', 'fr' => 'Envoyer', 'fa' => 'ارسال', 'ar' => 'إرسال', 'nl' => 'Verzenden', 'es' => 'Enviar', 'it' => 'Invia', 'tr' => 'Gönder' ),
+			'intro'       => array( 'en' => 'Hello! Ask about a product, sizing, delivery or your order.', 'de' => 'Hallo! Fragen Sie nach einem Produkt, der Größe, der Lieferung oder Ihrer Bestellung.', 'fr' => 'Bonjour ! Posez vos questions sur un produit, les tailles, la livraison ou votre commande.', 'fa' => 'سلام! درباره محصول، سایز، ارسال یا سفارش خود بپرسید.', 'ar' => 'مرحبًا! اسأل عن منتج أو المقاس أو التوصيل أو طلبك.', 'nl' => 'Hallo! Vraag naar een product, maat, levering of je bestelling.', 'es' => '¡Hola! Pregunta por un producto, tallas, envío o tu pedido.', 'it' => 'Ciao! Chiedi di un prodotto, delle taglie, della consegna o del tuo ordine.', 'tr' => 'Merhaba! Ürün, beden, teslimat veya siparişiniz hakkında sorun.' ),
+			'name'        => array( 'en' => 'Your name', 'de' => 'Ihr Name', 'fr' => 'Votre nom', 'fa' => 'نام شما', 'ar' => 'اسمك', 'nl' => 'Je naam', 'es' => 'Tu nombre', 'it' => 'Il tuo nome', 'tr' => 'Adınız' ),
+			'email'       => array( 'en' => 'Your e-mail', 'de' => 'Ihre E-Mail', 'fr' => 'Votre e-mail', 'fa' => 'ایمیل شما', 'ar' => 'بريدك الإلكتروني', 'nl' => 'Je e-mail', 'es' => 'Tu email', 'it' => 'La tua email', 'tr' => 'E-postanız' ),
+			'start'       => array( 'en' => 'Start the chat', 'de' => 'Chat starten', 'fr' => 'Démarrer le chat', 'fa' => 'شروع گفتگو', 'ar' => 'ابدأ الدردشة', 'nl' => 'Start de chat', 'es' => 'Iniciar el chat', 'it' => 'Avvia la chat', 'tr' => 'Sohbeti başlat' ),
+			'close'       => array( 'en' => 'Close', 'de' => 'Schließen', 'fr' => 'Fermer', 'fa' => 'بستن', 'ar' => 'إغلاق', 'nl' => 'Sluiten', 'es' => 'Cerrar', 'it' => 'Chiudi', 'tr' => 'Kapat' ),
+			'minimise'    => array( 'en' => 'Minimise', 'de' => 'Minimieren', 'fr' => 'Réduire', 'fa' => 'کوچک کردن', 'ar' => 'تصغير', 'nl' => 'Minimaliseren', 'es' => 'Minimizar', 'it' => 'Riduci a icona', 'tr' => 'Küçült' ),
+			'sending'     => array( 'en' => 'Sending…', 'de' => 'Wird gesendet…', 'fr' => 'Envoi…', 'fa' => 'در حال ارسال…', 'ar' => 'جارٍ الإرسال…', 'nl' => 'Versturen…', 'es' => 'Enviando…', 'it' => 'Invio…', 'tr' => 'Gönderiliyor…' ),
+			'error'       => array( 'en' => 'Something went wrong. Please try again.', 'de' => 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', 'fr' => 'Une erreur est survenue. Réessayez.', 'fa' => 'خطایی رخ داد. دوباره تلاش کنید.', 'ar' => 'حدث خطأ. حاول مرة أخرى.', 'nl' => 'Er ging iets mis. Probeer het opnieuw.', 'es' => 'Algo salió mal. Inténtalo de nuevo.', 'it' => 'Qualcosa è andato storto. Riprova.', 'tr' => 'Bir şeyler ters gitti. Tekrar deneyin.' ),
+			'ended'       => array( 'en' => 'This conversation is closed. Refresh to start a new one.', 'de' => 'Dieses Gespräch ist beendet. Laden Sie neu, um ein neues zu beginnen.', 'fr' => 'Cette conversation est fermée. Actualisez pour en démarrer une nouvelle.', 'fa' => 'این گفتگو بسته شده است. برای شروع گفتگوی تازه صفحه را نوسازی کنید.', 'ar' => 'أُغلقت هذه المحادثة. حدّث الصفحة لبدء محادثة جديدة.', 'nl' => 'Dit gesprek is gesloten. Vernieuw om een nieuw gesprek te starten.', 'es' => 'Esta conversación está cerrada. Recarga para iniciar otra.', 'it' => 'Questa conversazione è chiusa. Ricarica per iniziarne una nuova.', 'tr' => 'Bu sohbet kapandı. Yenisini başlatmak için sayfayı yenileyin.' ),
+			'hours'       => array( 'en' => 'We reply during', 'de' => 'Wir antworten während', 'fr' => 'Nous répondons pendant', 'fa' => 'پاسخ‌گویی در', 'ar' => 'نرد خلال', 'nl' => 'Wij reageren tijdens', 'es' => 'Respondemos durante', 'it' => 'Rispondiamo durante', 'tr' => 'Şu saatlerde yanıtlıyoruz' ),
+			'emailNeeded' => array( 'en' => 'Please enter your e-mail so we can reply.', 'de' => 'Bitte geben Sie Ihre E-Mail an, damit wir antworten können.', 'fr' => 'Saisissez votre e-mail pour que nous puissions répondre.', 'fa' => 'ایمیل خود را وارد کنید تا بتوانیم پاسخ دهیم.', 'ar' => 'أدخل بريدك الإلكتروني حتى نتمكن من الرد.', 'nl' => 'Vul je e-mail in zodat we kunnen antwoorden.', 'es' => 'Introduce tu email para que podamos responder.', 'it' => 'Inserisci la tua email così possiamo rispondere.', 'tr' => 'Yanıt verebilmemiz için e-postanızı girin.' ),
+			'repliesDuring' => array( 'en' => 'Replies during %s', 'de' => 'Antwortet während %s', 'fr' => 'Répond pendant %s', 'fa' => 'پاسخ‌گویی در %s', 'ar' => 'يرد خلال %s', 'nl' => 'Reageert tijdens %s', 'es' => 'Responde durante %s', 'it' => 'Risponde durante %s', 'tr' => 'Şu saatlerde yanıtlar: %s' ),
+		);
+		$short = strtolower( substr( (string) $lang, 0, 2 ) );
+		$out   = array();
+		foreach ( $dict as $key => $tr ) {
+			$out[ $key ] = $tr[ $short ] ?? $tr['en'];
+		}
+		return $out;
+	}
+
 	public static function render_floating_widget(): void {
 		if ( is_admin() || ! self::should_float() ) {
 			return;
@@ -1349,6 +1393,8 @@ final class AI_Live_Chat {
 		wp_enqueue_script( 'wsp-ai-chat-front', WSP_PLUGIN_URL . 'assets/js/wsp-ai-chat-front.js', array(), $ver, true );
 
 		$heading = '' !== $title ? $title : ( '' !== (string) $cfg['agent_name'] ? (string) $cfg['agent_name'] : get_bloginfo( 'name' ) );
+		$lang    = wsp_detect_lang();
+		$t       = self::strings( $lang );
 
 		$payload = array(
 			'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
@@ -1364,23 +1410,24 @@ final class AI_Live_Chat {
 			'hours'    => (string) $cfg['working_hours'],
 			'requireEmail' => 'yes' === (string) $cfg['require_email_handoff'],
 			'pageUrl'  => home_url( add_query_arg( array() ) ),
-			'lang'     => wsp_detect_lang(),
+			'lang'     => $lang,
 			'strings'  => array(
 				'title'       => $heading,
 				'avatar'      => (string) $cfg['agent_avatar'],
-				'open'        => __( 'Chat with us', 'wsp-elementor-product' ),
-				'placeholder' => __( 'Write your message…', 'wsp-elementor-product' ),
-				'send'        => __( 'Send', 'wsp-elementor-product' ),
-				'intro'       => __( 'Hello! Ask about a product, sizing, delivery or your order.', 'wsp-elementor-product' ),
-				'name'        => __( 'Your name', 'wsp-elementor-product' ),
-				'email'       => __( 'Your e-mail', 'wsp-elementor-product' ),
-				'start'       => __( 'Start the chat', 'wsp-elementor-product' ),
-				'close'       => __( 'Close', 'wsp-elementor-product' ),
-				'minimize'    => __( 'Minimise', 'wsp-elementor-product' ),
-				'sending'     => __( 'Sending…', 'wsp-elementor-product' ),
-				'error'       => __( 'Something went wrong. Please try again.', 'wsp-elementor-product' ),
-				'ended'       => __( 'This conversation is closed. Refresh to start a new one.', 'wsp-elementor-product' ),
-				'hours'       => __( 'We reply during', 'wsp-elementor-product' ),
+				'open'        => $t['open'],
+				'placeholder' => $t['placeholder'],
+				'send'        => $t['send'],
+				'intro'       => $t['intro'],
+				'name'        => $t['name'],
+				'email'       => $t['email'],
+				'start'       => $t['start'],
+				'close'       => $t['close'],
+				'minimize'    => $t['minimise'],
+				'sending'     => $t['sending'],
+				'error'       => $t['error'],
+				'ended'       => $t['ended'],
+				'hours'       => $t['hours'],
+				'emailNeeded' => $t['emailNeeded'],
 			),
 		);
 
@@ -1390,7 +1437,7 @@ final class AI_Live_Chat {
 			id="wsp-lc-<?php echo $floating ? 'float' : 'inline'; ?>"
 			data-wsp-lc="<?php echo esc_attr( (string) wp_json_encode( $payload ) ); ?>">
 			<?php if ( $floating ) : ?>
-				<button type="button" class="wsp-lc-bubble" aria-label="<?php esc_attr_e( 'Open live chat', 'wsp-elementor-product' ); ?>">
+				<button type="button" class="wsp-lc-bubble" aria-label="<?php echo esc_attr( $t['openLabel'] ); ?>">
 					<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>
 					<span class="wsp-lc-bubble-dot" aria-hidden="true"></span>
 				</button>
@@ -1404,20 +1451,20 @@ final class AI_Live_Chat {
 					<?php endif; ?>
 					<div class="wsp-lc-who">
 						<strong><?php echo esc_html( $heading ); ?></strong>
-						<small><?php echo esc_html( sprintf( /* translators: %s: hours */ __( 'Replies during %s', 'wsp-elementor-product' ), (string) $cfg['working_hours'] ) ); ?></small>
+						<small><?php echo esc_html( sprintf( $t['repliesDuring'], (string) $cfg['working_hours'] ) ); ?></small>
 					</div>
-					<button type="button" class="wsp-lc-min" aria-label="<?php esc_attr_e( 'Minimise', 'wsp-elementor-product' ); ?>">−</button>
+					<button type="button" class="wsp-lc-min" aria-label="<?php echo esc_attr( $t['minimise'] ); ?>">−</button>
 				</header>
 				<div class="wsp-lc-log" aria-live="polite"></div>
 				<form class="wsp-lc-start">
-					<p class="wsp-lc-intro"><?php esc_html_e( 'Hello! Ask about a product, sizing, delivery or your order.', 'wsp-elementor-product' ); ?></p>
-					<input type="text" name="name" placeholder="<?php esc_attr_e( 'Your name', 'wsp-elementor-product' ); ?>" autocomplete="name" />
-					<input type="email" name="email" placeholder="<?php esc_attr_e( 'Your e-mail', 'wsp-elementor-product' ); ?>" autocomplete="email" />
-					<button type="submit"><?php esc_html_e( 'Start the chat', 'wsp-elementor-product' ); ?></button>
+					<p class="wsp-lc-intro"><?php echo esc_html( $t['intro'] ); ?></p>
+					<input type="text" name="name" placeholder="<?php echo esc_attr( $t['name'] ); ?>" autocomplete="name" />
+					<input type="email" name="email" placeholder="<?php echo esc_attr( $t['email'] ); ?>" autocomplete="email" />
+					<button type="submit"><?php echo esc_html( $t['start'] ); ?></button>
 				</form>
 				<form class="wsp-lc-form" hidden>
-					<textarea class="wsp-lc-input" rows="1" maxlength="1200" placeholder="<?php esc_attr_e( 'Write your message…', 'wsp-elementor-product' ); ?>"></textarea>
-					<button type="submit" class="wsp-lc-send" aria-label="<?php esc_attr_e( 'Send', 'wsp-elementor-product' ); ?>">
+					<textarea class="wsp-lc-input" rows="1" maxlength="1200" placeholder="<?php echo esc_attr( $t['placeholder'] ); ?>"></textarea>
+					<button type="submit" class="wsp-lc-send" aria-label="<?php echo esc_attr( $t['send'] ); ?>">
 						<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z" fill="currentColor"/></svg>
 					</button>
 				</form>

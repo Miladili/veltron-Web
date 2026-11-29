@@ -252,12 +252,35 @@
 			if (state.sending) {
 				return;
 			}
+			// A chat error belongs inside the conversation, not in a browser
+			// alert(). alert() is blocking, unstylable, untranslatable by CSS,
+			// and on mobile it interrupts the soft keyboard — the shopper closes
+			// the dialog and has lost the message they were typing.
+			var errorLine = function (message) {
+				var text = message || strings.error || 'Error';
+				var node = log.querySelector('.wsp-lc-error');
+				if (!node) {
+					node = el('p', 'wsp-lc-error');
+					node.setAttribute('role', 'alert');
+					log.appendChild(node);
+				}
+				node.textContent = text;
+				log.scrollTop = log.scrollHeight;
+			};
+			var clearError = function () {
+				var node = log.querySelector('.wsp-lc-error');
+				if (node) {
+					node.remove();
+				}
+			};
+
 			var nameField = startForm.querySelector('[name="name"]');
 			var emailField = startForm.querySelector('[name="email"]');
 			var email = (emailField && emailField.value || '').trim();
 			if (cfg.requireEmail && (!email || email.indexOf('@') < 1)) {
 				if (emailField) {
 					emailField.focus();
+					errorLine(strings.emailNeeded || 'Please enter your e-mail so we can reply.');
 				}
 				return;
 			}
@@ -269,7 +292,7 @@
 			}).then(function (payload) {
 				state.sending = false;
 				if (!payload || !payload.success || !payload.data) {
-					window.alert((payload && payload.data && payload.data.message) || strings.error || 'Error');
+					errorLine(payload && payload.data && payload.data.message);
 					return;
 				}
 				state.token = payload.data.token;
@@ -285,7 +308,7 @@
 				startTimer();
 			}).catch(function () {
 				state.sending = false;
-				window.alert(strings.error || 'Error');
+				errorLine();
 			});
 		});
 
@@ -297,17 +320,18 @@
 			}
 			state.sending = true;
 			input.value = '';
+			clearError();
 			addMessage({ role: 'user', content: text });
 
 			post(actions.send, { token: state.token, message: text }).then(function (payload) {
 				state.sending = false;
 				if (!payload || !payload.success) {
-					window.alert((payload && payload.data && payload.data.message) || strings.error || 'Error');
+					errorLine(payload && payload.data && payload.data.message);
 				}
 				pollOnce();
 			}).catch(function () {
 				state.sending = false;
-				window.alert(strings.error || 'Error');
+				errorLine();
 			});
 		});
 
