@@ -261,6 +261,53 @@ final class Suite_Util {
 	}
 
 	/**
+	 * Purge the page cache after Veltron changes something a cached page shows.
+	 *
+	 * A promo bar, popup, story rail or spin wheel is baked into the cached
+	 * HTML. Saving a change and then seeing the old bar is not "a LiteSpeed
+	 * conflict" from the customer's point of view — it is the plugin not
+	 * working. Every module that mutates front-end output calls this.
+	 *
+	 * Covers the caches actually seen in the wild; each check is a no-op when
+	 * that plugin is absent.
+	 *
+	 * @param string $reason Human-readable note for cache logs.
+	 * @return void
+	 */
+	public static function purge_caches( string $reason = '' ): void {
+		do_action( 'wsp_purge_caches', $reason );
+
+		// LiteSpeed Cache
+		if ( has_action( 'litespeed_purge_all' ) ) {
+			do_action( 'litespeed_purge_all', $reason );
+		}
+		// WP Rocket
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain();
+		}
+		// W3 Total Cache
+		if ( function_exists( 'w3tc_flush_all' ) ) {
+			w3tc_flush_all();
+		}
+		// WP Super Cache
+		if ( function_exists( 'wp_cache_clear_cache' ) ) {
+			wp_cache_clear_cache();
+		}
+		// WP Fastest Cache
+		if ( function_exists( 'wpfc_clear_all_cache' ) ) {
+			wpfc_clear_all_cache( true );
+		}
+		// Autoptimize
+		if ( class_exists( 'autoptimizeCache' ) && method_exists( 'autoptimizeCache', 'clearall' ) ) {
+			\autoptimizeCache::clearall();
+		}
+		// Hosting-level object cache
+		if ( function_exists( 'wp_cache_flush' ) ) {
+			wp_cache_flush();
+		}
+	}
+
+	/**
 	 * Feature toggle check (Admin Hub).
 	 *
 	 * @param string $feature Feature key.

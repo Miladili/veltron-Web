@@ -84,6 +84,7 @@ final class Stories {
 			$cfg['auto_where'] = 'shop';
 		}
 		update_option( self::OPTION, $cfg, false );
+		Suite_Util::purge_caches( 'Veltron stories placement updated' );
 
 		wp_safe_redirect( add_query_arg( 'wsp_state', 'saved', admin_url( 'admin.php?page=' . self::MENU_SLUG ) ) );
 		exit;

@@ -497,6 +497,7 @@ final class Spin_Win {
 		$cfg['popup_once']   = empty( $_POST['popup_once'] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
 		Suite_Util::store( self::OPTION, $cfg );
+		Suite_Util::purge_caches( 'Veltron spin-to-win updated' );
 		Suite_Util::redirect( self::MENU_SLUG );
 	}
 

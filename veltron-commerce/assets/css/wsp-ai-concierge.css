@@ -1101,3 +1101,21 @@
 	.wsp-aic-launcher-dot { animation: none; }
 	.wsp-aic-launcher-label { transition: none; }
 }
+
+/* Opening / handoff states the JS toggles. Without these the class is applied
+   and nothing changes, so the panel and the handoff button give no feedback. */
+.wsp-ai-concierge.is-open .wsp-aic-floating-panel {
+	display: block;
+	animation: wsp-aic-pop .22s cubic-bezier(.22, .9, .32, 1.06) both;
+}
+
+.wsp-aic-handoff-btn.is-waiting {
+	opacity: .6;
+	pointer-events: none;
+}
+
+.wsp-aic-handoff-btn.is-waiting svg {
+	animation: wsp-aic-spin 1s linear infinite;
+}
+
+@keyframes wsp-aic-spin { to { transform: rotate(360deg); } }

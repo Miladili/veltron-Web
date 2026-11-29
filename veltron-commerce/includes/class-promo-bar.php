@@ -311,6 +311,7 @@ final class Promo_Bar {
 			$cfg[ $flag ] = empty( $_POST[ $flag ] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		}
 		Suite_Util::store( self::OPTION, $cfg );
+		Suite_Util::purge_caches( 'Veltron promo bar updated' );
 		Suite_Util::redirect( self::MENU_SLUG );
 	}
 
