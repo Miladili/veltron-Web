@@ -274,6 +274,7 @@ function wsp_bootstrap_plugin() {
 	require_once WSP_PLUGIN_DIR . 'includes/class-ai-settings.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-recovery.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-suite-util.php';
+	require_once WSP_PLUGIN_DIR . 'includes/class-cache-compat.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-flow-builder.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-oneclick-upsell.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-dynamic-pricing.php';
@@ -342,6 +343,9 @@ function wsp_bootstrap_plugin() {
 
 		if ( $wsp_storefront ) {
 			\WSP_Elementor_Product\Suite_Util::init();
+			// Cache compatibility must boot before any module prints a nonce, so it
+			// runs first in the storefront block.
+			\WSP_Elementor_Product\Cache_Compat::init();
 			\WSP_Elementor_Product\Flow_Builder::init();
 			\WSP_Elementor_Product\Oneclick_Upsell::init();
 			\WSP_Elementor_Product\Dynamic_Pricing::init();
