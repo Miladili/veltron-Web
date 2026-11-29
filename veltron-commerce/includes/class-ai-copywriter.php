@@ -860,11 +860,45 @@ final class AI_Copywriter {
 		if ( ! is_array( $out ) ) {
 			return new \WP_Error( 'wsp_ai_translate_failed', __( 'Translation failed. Please try again.', 'wsp-elementor-product' ) );
 		}
+		$clean = array_map( 'sanitize_text_field', $out );
+
+		// Persist the result. Before this, translate_popup() returned a preview
+		// and discarded it, so pressing the button changed nothing on the site —
+		// which is exactly how it was reported.
+		$saved = false;
+		if ( '' !== (string) $target ) {
+			$lang = strtolower( substr( sanitize_key( $target ), 0, 2 ) );
+			foreach ( $campaigns as $i => $c ) {
+				if ( (string) ( $c['id'] ?? '' ) !== $campaign_id ) {
+					continue;
+				}
+				$map = array(
+					'title'    => 'title',
+					'headline' => 'headline',
+					'subtitle' => 'subheadline',
+					'cta'      => 'cta_label',
+				);
+				$copy = isset( $c['copy_i18n'] ) && is_array( $c['copy_i18n'] ) ? $c['copy_i18n'] : array();
+				$entry = isset( $copy[ $lang ] ) && is_array( $copy[ $lang ] ) ? $copy[ $lang ] : array();
+				foreach ( $map as $key => $field ) {
+					if ( isset( $clean[ $key ] ) && '' !== (string) $clean[ $key ] ) {
+						$entry[ $field ] = (string) $clean[ $key ];
+					}
+				}
+				$copy[ $lang ]         = $entry;
+				$campaigns[ $i ]['copy_i18n'] = $copy;
+				Popup_Studio::save_campaigns( $campaigns );
+				$saved = true;
+				break;
+			}
+		}
+
 		return array(
 			'ok'      => true,
-			'copy'    => array_map( 'sanitize_text_field', $out ),
+			'copy'    => $clean,
 			'mode'    => (string) ( $translated['mode'] ?? 'internal' ),
 			'preview' => $out,
+			'saved'   => $saved,
 		);
 	}
 

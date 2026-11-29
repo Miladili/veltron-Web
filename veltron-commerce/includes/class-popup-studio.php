@@ -915,7 +915,7 @@ final class Popup_Studio {
 		$c_lang   = ( '' === $raw_lang || 'all' === $raw_lang ) ? 'all' : substr( $raw_lang, 0, 2 );
 		$now      = time();
 
-		return array(
+		$camp = array(
 			'id'                    => $id,
 			'name'                  => sanitize_text_field( (string) ( $raw['name'] ?? $d['name'] ) ) ?: $d['name'],
 			'enabled'               => ( ! empty( $raw['enabled'] ) && 'no' !== $raw['enabled'] ) ? 'yes' : 'no',
@@ -972,6 +972,30 @@ final class Popup_Studio {
 			'created_at'            => ! empty( $raw['created_at'] ) ? absint( $raw['created_at'] ) : $now,
 			'updated_at'            => $now,
 		);
+
+		// Translations written by AI_Copywriter::translate_popup(). Kept here so
+		// the storefront can serve real copy instead of guessing from the preset
+		// dictionary on every request.
+		$copy = array();
+		if ( isset( $raw['copy_i18n'] ) && is_array( $raw['copy_i18n'] ) ) {
+			foreach ( $raw['copy_i18n'] as $lang => $fields ) {
+				$lang = strtolower( substr( sanitize_key( (string) $lang ), 0, 2 ) );
+				if ( '' === $lang || ! is_array( $fields ) ) {
+					continue;
+				}
+				$clean = array();
+				foreach ( array( 'title', 'headline', 'subtitle', 'cta' ) as $field ) {
+					if ( isset( $fields[ $field ] ) && '' !== (string) $fields[ $field ] ) {
+						$clean[ $field ] = sanitize_text_field( (string) $fields[ $field ] );
+					}
+				}
+				if ( ! empty( $clean ) ) {
+					$copy[ $lang ] = $clean;
+				}
+			}
+		}
+		$camp['copy_i18n'] = $copy;
+		return $camp;
 	}
 
 	/**
@@ -1517,10 +1541,16 @@ final class Popup_Studio {
 				$acc    = ( 'custom' === $c['visual_theme'] || empty( $t_def['accent'] ) ) ? (string) $c['accent_color'] : (string) $t_def['accent'];
 				$muted  = ! empty( $t_def['muted'] ) ? (string) $t_def['muted'] : ( Industry_Presets::is_dark( $bg ) ? '#B5AEA3' : '#6E6459' );
 				$btn_tx = class_exists( __NAMESPACE__ . '\\Industry_Presets' ) ? Industry_Presets::best_text_contrast( $acc ) : '#FFFFFF';
+				// A saved translation always beats the preset guess: it was written
+				// deliberately for this campaign, in this language.
+				$saved_copy = array();
+				if ( isset( $c['copy_i18n'][ $ui_lang ] ) && is_array( $c['copy_i18n'][ $ui_lang ] ) ) {
+					$saved_copy = $c['copy_i18n'][ $ui_lang ];
+				}
 				$badge_out  = self::smart_localize_preset_text( (string) $c['badge_text'], $ui_lang );
-				$head_out   = self::smart_localize_preset_text( (string) $c['headline'], $ui_lang );
-				$sub_out    = self::smart_localize_preset_text( (string) $c['subheadline'], $ui_lang );
-				$cta_out    = self::smart_localize_preset_text( (string) $c['cta_label'], $ui_lang );
+				$head_out   = ! empty( $saved_copy['headline'] ) ? (string) $saved_copy['headline'] : self::smart_localize_preset_text( (string) $c['headline'], $ui_lang );
+				$sub_out    = ! empty( $saved_copy['subheadline'] ) ? (string) $saved_copy['subheadline'] : self::smart_localize_preset_text( (string) $c['subheadline'], $ui_lang );
+				$cta_out    = ! empty( $saved_copy['cta_label'] ) ? (string) $saved_copy['cta_label'] : self::smart_localize_preset_text( (string) $c['cta_label'], $ui_lang );
 				$teaser_raw = (string) $c['teaser_label'] ?: $badge_out;
 				$teaser_out = $teaser_raw ? self::smart_localize_preset_text( $teaser_raw, $ui_lang ) : self::i18n( 'teaser_default', $ui_lang );
 
