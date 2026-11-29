@@ -275,6 +275,8 @@ function wsp_bootstrap_plugin() {
 	require_once WSP_PLUGIN_DIR . 'includes/class-recovery.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-suite-util.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-cache-compat.php';
+	require_once WSP_PLUGIN_DIR . 'includes/class-display-rules.php';
+	require_once WSP_PLUGIN_DIR . 'includes/class-display-rules-admin.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-flow-builder.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-oneclick-upsell.php';
 	require_once WSP_PLUGIN_DIR . 'includes/class-dynamic-pricing.php';
@@ -331,6 +333,9 @@ function wsp_bootstrap_plugin() {
 	\WSP_Elementor_Product\AI_RFM::init();
 	\WSP_Elementor_Product\AI_Settings::init();
 	\WSP_Elementor_Product\Recovery::init();
+	// Admin screen, not a storefront module: it must be reachable in safe mode,
+	// which is exactly when someone needs to switch a surface off.
+	\WSP_Elementor_Product\Display_Rules_Admin::init();
 		// ------------------------------------------------------------------
 		// Storefront modules — the ones that can change what the theme renders.
 		// They are skipped entirely in safe mode (WSP_SAFE_MODE, or

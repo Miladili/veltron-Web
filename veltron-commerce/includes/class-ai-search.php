@@ -162,6 +162,9 @@ final class AI_Search {
 		if ( ! self::should_auto_place() ) {
 			return;
 		}
+		if ( class_exists( __NAMESPACE__ . '\\Display_Rules' ) && ! Display_Rules::allowed( 'ai_search' ) ) {
+			return;
+		}
 		$lang = wsp_detect_lang();
 		self::enqueue();
 		?>

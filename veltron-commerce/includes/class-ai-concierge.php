@@ -430,6 +430,12 @@ final class AI_Concierge {
 		if ( 'yes' !== $cfg['enabled'] || 'yes' !== $cfg['floating'] ) {
 			return;
 		}
+		// Display rules are the difference between a chat bubble a shop owner
+		// trusts and one they switch off entirely because it turns up in the
+		// checkout.
+		if ( class_exists( __NAMESPACE__ . '\\Display_Rules' ) && ! Display_Rules::allowed( 'ai_concierge' ) ) {
+			return;
+		}
 		if ( 'yes' === $cfg['hide_on_cart_checkout']
 			&& function_exists( 'is_cart' ) && ( is_cart() || ( function_exists( 'is_checkout' ) && is_checkout() ) ) ) {
 			return;

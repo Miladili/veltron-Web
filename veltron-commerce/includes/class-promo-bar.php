@@ -167,6 +167,12 @@ final class Promo_Bar {
 	 * Render the promo bar in the footer.
 	 */
 	public static function render_bar(): void {
+		// Only the automatic placement obeys display rules. A shortcode or an
+		// Elementor widget is an explicit instruction from the shop owner on a
+		// specific page, so second-guessing it here would make those silent.
+		if ( class_exists( __NAMESPACE__ . '\\Display_Rules' ) && ! Display_Rules::allowed( 'promo_bar' ) ) {
+			return;
+		}
 		echo self::bar_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 

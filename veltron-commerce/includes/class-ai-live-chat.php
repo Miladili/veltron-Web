@@ -1271,6 +1271,10 @@ final class AI_Live_Chat {
 			&& function_exists( 'is_cart' ) && ( is_cart() || ( function_exists( 'is_checkout' ) && is_checkout() ) ) ) {
 			return false;
 		}
+		// Display rules decide page, device, audience and hours.
+		if ( class_exists( __NAMESPACE__ . '\\Display_Rules' ) && ! Display_Rules::allowed( 'ai_live_chat' ) ) {
+			return false;
+		}
 		// Do not double up when the shortcode already put a widget on the page.
 		return ! did_action( 'wsp_ai_livechat_rendered' );
 	}

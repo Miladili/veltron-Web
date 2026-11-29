@@ -997,13 +997,17 @@ final class Admin_Hub {
 			'social_proof'           => true,
 			'promo_bar'              => true,
 			'store_credit'           => true,
-			'product_customizer'     => true,
 			'preorder_eta'           => true,
 			'wholesale_b2b'          => true,
-			'order_tracking'         => true,
 			'funnel_analytics'       => true,
 			'asset_optimizer'        => true,
 			'seo_feeds'              => true,
+			// Surfaces that carry Display Rules. Present in the defaults so a
+			// site that never saves the rules screen still reports "on", and
+			// saving the screen cannot create a phantom key.
+			'ai_concierge'           => true,
+			'ai_live_chat'           => true,
+			'ai_search'              => true,
 		);
 		$features         = isset( $saved['features'] ) && is_array( $saved['features'] )
 			? array_merge( $default_features, array_map( 'boolval', $saved['features'] ) )
@@ -1018,6 +1022,41 @@ final class Admin_Hub {
 			'disabled_widgets' => $disabled_widgets,
 		);
 		return self::$settings_cache;
+	}
+
+	/**
+	 * Persist a whole set of feature flags at once.
+	 *
+	 * The Display Rules screen submits one checkbox per surface, so an absent
+	 * key means "unticked" rather than "untouched". Writing only the keys it
+	 * owns keeps the dashboard's other switches intact.
+	 *
+	 * @param array<int, string> $enabled Keys that were ticked.
+	 */
+	public static function set_feature_flags( array $enabled ): void {
+		$settings = self::get_settings();
+		$known    = array_keys( self::default_feature_keys() );
+
+		foreach ( $known as $key ) {
+			$settings['features'][ $key ] = in_array( $key, $enabled, true );
+		}
+		self::save_settings( $settings );
+	}
+
+	/**
+	 * Every feature key the plugin knows about.
+	 *
+	 * Reads the same array get_settings() uses rather than restating it. An
+	 * earlier version of this method listed the keys by hand, and the hand list
+	 * had drifted: thirteen real keys were missing, so saving the Display Rules
+	 * screen would have written `false` for modules the shop owner never touched
+	 * — silently switching off reviews, abandoned cart, the AI hub and more.
+	 *
+	 * @return array<string, bool>
+	 */
+	public static function default_feature_keys(): array {
+		$settings = self::get_settings();
+		return is_array( $settings['features'] ?? null ) ? $settings['features'] : array();
 	}
 
 	/**
@@ -1580,6 +1619,10 @@ final class Admin_Hub {
 					'wsp-promo-bar'        => array(
 						'label' => __( 'Smart Promo Bar', 'wsp-elementor-product' ),
 						'icon'  => 'dashicons-megaphone',
+					),
+					'wsp-display-rules'      => array(
+						'label' => __( 'Display Rules', 'wsp-elementor-product' ),
+						'icon'  => 'dashicons-visibility',
 					),
 				),
 			),
@@ -2171,6 +2214,7 @@ final class Admin_Hub {
 			'wsp-funnel-analytics',
 			'wsp-asset-optimizer',
 			'wsp-seo-feeds',
+			'wsp-display-rules',
 		);
 		if ( in_array( $page, $all_pages, true ) ) {
 			return true;

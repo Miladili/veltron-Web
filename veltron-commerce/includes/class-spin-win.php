@@ -195,7 +195,7 @@ final class Spin_Win {
 		if ( is_admin() || is_feed() || wp_doing_ajax() || is_embed() ) {
 			return;
 		}
-		if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
+		if ( class_exists( __NAMESPACE__ . '\\Display_Rules' ) && ! Display_Rules::allowed( 'spin_win' ) ) {
 			return;
 		}
 
