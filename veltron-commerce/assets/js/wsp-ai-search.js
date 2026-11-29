@@ -799,3 +799,112 @@
 		});
 	}
 })();
+
+/* ---------------------------------------------------------------------------
+ * Auto-placed search overlay.
+ *
+ * The search widget already knows how to search; this only owns open/close,
+ * focus and the "/" shortcut. Kept separate so the widget can be embedded via
+ * shortcode without dragging overlay behaviour along with it.
+ * ------------------------------------------------------------------------- */
+(function () {
+	'use strict';
+
+	function init() {
+		var root = document.querySelector('[data-wsp-as-overlay]');
+		if (!root || root.dataset.wspOvBound === '1') {
+			return;
+		}
+		root.dataset.wspOvBound = '1';
+
+		var trigger = root.querySelector('.wsp-as-ov-trigger');
+		var sheet = root.querySelector('.wsp-as-ov-sheet');
+		var veil = root.querySelector('.wsp-as-ov-veil');
+		var close = root.querySelector('.wsp-as-ov-close');
+		var input = root.querySelector('.was-input');
+		var lastFocus = null;
+
+		if (!trigger || !sheet || !veil) {
+			return;
+		}
+
+		function open() {
+			lastFocus = document.activeElement;
+			veil.hidden = false;
+			sheet.hidden = false;
+			document.body.classList.add('wsp-as-ov-open');
+			trigger.setAttribute('aria-expanded', 'true');
+			if (input) {
+				// Wait a frame so the sheet is laid out before focusing,
+				// otherwise iOS refuses to raise the keyboard.
+				window.requestAnimationFrame(function () {
+					input.focus();
+					if (input.value) {
+						input.dispatchEvent(new Event('input', { bubbles: true }));
+					}
+				});
+			}
+		}
+
+		function shut() {
+			veil.hidden = true;
+			sheet.hidden = true;
+			document.body.classList.remove('wsp-as-ov-open');
+			trigger.setAttribute('aria-expanded', 'false');
+			if (lastFocus && typeof lastFocus.focus === 'function') {
+				lastFocus.focus();
+			}
+		}
+
+		trigger.addEventListener('click', open);
+		if (close) {
+			close.addEventListener('click', shut);
+		}
+		veil.addEventListener('click', shut);
+
+		document.addEventListener('keydown', function (event) {
+			var typing = event.target && (
+				/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) ||
+				event.target.isContentEditable
+			);
+
+			if (event.key === '/' && !typing && sheet.hidden) {
+				event.preventDefault();
+				open();
+				return;
+			}
+			if (event.key === 'Escape' && !sheet.hidden) {
+				event.preventDefault();
+				shut();
+			}
+		});
+
+		// Keep keyboard focus inside the dialog while it is open.
+		sheet.addEventListener('keydown', function (event) {
+			if (event.key !== 'Tab') {
+				return;
+			}
+			var focusable = sheet.querySelectorAll(
+				'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), [tabindex]:not([tabindex="-1"])'
+			);
+			if (!focusable.length) {
+				return;
+			}
+			var first = focusable[0];
+			var last = focusable[focusable.length - 1];
+			if (event.shiftKey && document.activeElement === first) {
+				event.preventDefault();
+				last.focus();
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault();
+				first.focus();
+			}
+		});
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', init);
+	} else {
+		init();
+	}
+})();

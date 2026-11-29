@@ -136,6 +136,9 @@ final class AI_Settings {
 					'placeholder'    => 'text',
 					'llm_rerank'     => 'toggle',
 					'rate_limit'     => 'int:5,600',
+					'auto_place'     => 'toggle',
+					'auto_mode'      => 'enum:overlay,inline',
+					'auto_pages'     => 'enum:all,shop,home',
 				);
 				$cfg = self::apply( $cfg, $raw, $map );
 				update_option( 'wsp_ai_search_config', $cfg, false );
@@ -405,9 +408,40 @@ final class AI_Settings {
 			</form>
 
 			<section class="wai-card">
-				<h3><?php esc_html_e( 'Where to place it', 'wsp-elementor-product' ); ?></h3>
+				<h3><?php esc_html_e( 'Placement', 'wsp-elementor-product' ); ?></h3>
+				<p class="wai-hint"><?php esc_html_e( 'A shortcode on its own is inert until someone adds it. Turn this on and search appears by itself on the storefront.', 'wsp-elementor-product' ); ?></p>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="wsp_ai_module_save" />
+					<input type="hidden" name="wsp_module" value="search" />
+					<?php wp_nonce_field( self::NONCE ); ?>
+					<div class="wai-form-grid">
+						<label class="wai-field wai-field-check"><input type="checkbox" name="cfg[auto_place]" value="1" <?php checked( 'yes', (string) $cfg['auto_place'] ); ?> /><span><?php esc_html_e( 'Show search automatically on the storefront', 'wsp-elementor-product' ); ?></span></label>
+						<label class="wai-field"><span><?php esc_html_e( 'Mode', 'wsp-elementor-product' ); ?></span>
+							<select name="cfg[auto_mode]">
+								<option value="overlay" <?php selected( (string) $cfg['auto_mode'], 'overlay' ); ?>><?php esc_html_e( 'Floating trigger + full-width overlay', 'wsp-elementor-product' ); ?></option>
+								<option value="inline" <?php selected( (string) $cfg['auto_mode'], 'inline' ); ?>><?php esc_html_e( 'Inline only (use the shortcode)', 'wsp-elementor-product' ); ?></option>
+							</select>
+						</label>
+						<label class="wai-field"><span><?php esc_html_e( 'Pages', 'wsp-elementor-product' ); ?></span>
+							<select name="cfg[auto_pages]">
+								<option value="all" <?php selected( (string) $cfg['auto_pages'], 'all' ); ?>><?php esc_html_e( 'Every page', 'wsp-elementor-product' ); ?></option>
+								<option value="shop" <?php selected( (string) $cfg['auto_pages'], 'shop' ); ?>><?php esc_html_e( 'Shop and categories only', 'wsp-elementor-product' ); ?></option>
+								<option value="home" <?php selected( (string) $cfg['auto_pages'], 'home' ); ?>><?php esc_html_e( 'Home page only', 'wsp-elementor-product' ); ?></option>
+							</select>
+						</label>
+					</div>
+					<p class="wai-hint"><?php esc_html_e( 'Skipped on cart, checkout and account pages. If the Veltron store header is on and shows its own search, this stays quiet to avoid two search boxes.', 'wsp-elementor-product' ); ?></p>
+					<p class="wai-hint"><?php esc_html_e( 'Press / anywhere to open the overlay, Esc to close.', 'wsp-elementor-product' ); ?></p>
+					<div class="wai-form-actions">
+						<button type="submit" class="button button-primary"><?php esc_html_e( 'Save placement', 'wsp-elementor-product' ); ?></button>
+					</div>
+				</form>
+			</section>
+
+			<section class="wai-card">
+				<h3><?php esc_html_e( 'Embed it yourself', 'wsp-elementor-product' ); ?></h3>
 				<ul class="wai-list">
-					<li><code>[veltron_ai_search]</code> — <?php esc_html_e( 'full search panel with suggestions.', 'wsp-elementor-product' ); ?></li>
+					<li><code>[veltron_ai_search]</code> — <?php esc_html_e( 'full search panel with suggestions, wherever you paste it.', 'wsp-elementor-product' ); ?></li>
 					<li><code>[veltron_ai_search layout="minimal"]</code> — <?php esc_html_e( 'slim bar for headers.', 'wsp-elementor-product' ); ?></li>
 					<li><?php esc_html_e( 'Elementor widget “Veltron AI Smart Search” (same options as widget controls).', 'wsp-elementor-product' ); ?></li>
 				</ul>

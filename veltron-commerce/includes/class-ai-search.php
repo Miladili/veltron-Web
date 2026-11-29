@@ -36,6 +36,7 @@ final class AI_Search {
 		add_action( 'wp_ajax_' . self::AJAX_VISUAL, array( __CLASS__, 'ajax_visual_search' ) );
 		add_action( 'wp_ajax_nopriv_' . self::AJAX_VISUAL, array( __CLASS__, 'ajax_visual_search' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 20 );
+		add_action( 'wp_footer', array( __CLASS__, 'maybe_render_overlay' ), 30 );
 	}
 
 	/**
@@ -68,7 +69,13 @@ final class AI_Search {
 			'layout'           => 'pill',
 			'placeholder'      => '',
 			'llm_rerank'       => 'yes',
-			'rate_limit'       => 40,
+					'rate_limit'       => 40,
+			// Placement. A shortcode alone meant the feature existed but never
+			// appeared on the storefront; overlay mode puts a live trigger on
+			// every page without fighting whatever header the theme ships.
+			'auto_place'       => 'yes',
+			'auto_mode'        => 'overlay',
+			'auto_pages'       => 'all',
 		);
 		if ( ! is_array( $saved ) ) {
 			return $defs;
@@ -102,6 +109,81 @@ final class AI_Search {
 		}
 		wp_enqueue_style( 'wsp-ai-search' );
 		wp_enqueue_script( 'wsp-ai-search' );
+	}
+
+	/**
+	 * Whether the current request should get an automatic search surface.
+	 */
+	public static function should_auto_place(): bool {
+		$cfg = self::config();
+		if ( 'yes' !== (string) $cfg['auto_place'] || ! self::is_enabled() ) {
+			return false;
+		}
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			return false;
+		}
+		// Never in admin, feeds, embeds, AJAX or REST.
+		if ( is_admin() || is_feed() || is_embed() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return false;
+		}
+		// Never on cart/checkout/account: a modal mid-purchase is a distraction.
+		if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
+			return false;
+		}
+		// If the store header already renders a search box, a second floating
+		// icon is clutter. The header's field is the search surface in that case.
+		if ( class_exists( __NAMESPACE__ . '\\Header_Builder' ) ) {
+			$hdr = Header_Builder::config();
+			if ( 'yes' === (string) ( $hdr['header'] ?? 'no' ) && 'yes' === (string) ( $hdr['show_search'] ?? 'yes' ) ) {
+				return false;
+			}
+		}
+
+		$scope = (string) $cfg['auto_pages'];
+		if ( 'shop' === $scope ) {
+			return function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
+		}
+		if ( 'home' === $scope ) {
+			return is_front_page();
+		}
+		return true;
+	}
+
+	/**
+	 * Print the overlay trigger and the overlay shell.
+	 *
+	 * The overlay is a sibling of the page, not a child of the header, so a
+	 * theme update or a WoodMart-derived header cannot clip it, inherit its
+	 * stacking context or fight its z-index.
+	 *
+	 * @return void
+	 */
+	public static function maybe_render_overlay(): void {
+		if ( ! self::should_auto_place() ) {
+			return;
+		}
+		$lang = wsp_detect_lang();
+		self::enqueue();
+		?>
+		<div class="wsp-as-ov" dir="<?php echo wsp_lang_is_rtl( $lang ) ? 'rtl' : 'ltr'; ?>" data-wsp-as-overlay>
+			<button type="button" class="wsp-as-ov-trigger" aria-label="<?php esc_attr_e( 'Search products', 'wsp-elementor-product' ); ?>" aria-haspopup="dialog" aria-expanded="false">
+				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+				<span class="wsp-as-ov-label"><?php esc_html_e( 'Search', 'wsp-elementor-product' ); ?></span>
+				<kbd class="wsp-as-ov-kbd" aria-hidden="true">/</kbd>
+			</button>
+			<div class="wsp-as-ov-veil" hidden></div>
+			<div class="wsp-as-ov-sheet" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Product search', 'wsp-elementor-product' ); ?>" hidden>
+				<?php
+				// The shortcode carries all its own markup, payload and strings,
+				// so the overlay reuses it rather than duplicating the renderer.
+				echo self::shortcode( array( 'class' => 'wsp-as-ov-search' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				?>
+				<button type="button" class="wsp-as-ov-close" aria-label="<?php esc_attr_e( 'Close search', 'wsp-elementor-product' ); ?>">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+				</button>
+			</div>
+		</div>
+		<?php
 	}
 
 	/**
