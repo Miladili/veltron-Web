@@ -1,8 +1,8 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Veltron Commerce 7.0.0\n"
-"PO-Revision-Date: 2026-11-14 20:00+0000\n"
+"Project-Id-Version: Veltron Commerce 8.0.0\n"
+"PO-Revision-Date: 2026-11-28 16:00+0000\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -24274,3 +24274,2276 @@ msgid ""
 msgstr ""
 "z. B. „Sie möchte ein Geburtstagsgeschenk unter 100 €, bevorzugt Gold, "
 "braucht es bis Freitag.“"
+
+#: includes/class-webhook-hub.php:758
+msgid "%1$d delivered · %2$d failed"
+msgstr "%1$d zugestellt · %2$d fehlgeschlagen"
+
+#: includes/class-seo-feeds.php:1006
+msgid "%1$d rows · %2$s · %3$d ms"
+msgstr "%1$d Zeilen · %2$s · %3$d ms"
+
+#: includes/class-wholesale.php:571
+msgid "%1$s of %2$s"
+msgstr "%1$s von %2$s"
+
+#: includes/class-wholesale.php:254
+msgid "%1$s – %2$s"
+msgstr "%1$s – %2$s"
+
+#: includes/class-suite-util.php:626
+msgid "%d selected"
+msgstr "%d ausgewählt"
+
+#: includes/class-wholesale.php:538
+msgid "%s%% off retail"
+msgstr "%s%% unter Ladenpreis"
+
+#: includes/class-flow-builder.php:1309
+msgid "+ New flow"
+msgstr "+ Neuer Ablauf"
+
+#: includes/class-promo-bar.php:413
+msgid ""
+"A calm bar that states the threshold and links to the shop. No code, no "
+"timer."
+msgstr ""
+"Eine ruhige Leiste, die die Schwelle nennt und zum Shop verlinkt. Kein Code,"
+" kein Timer."
+
+#: includes/class-header-builder.php:721
+msgid ""
+"A fixed, thumb-reachable bar on screens under 780 px. Uses a live cart "
+"count."
+msgstr ""
+"Eine feste, mit dem Daumen erreichbare Leiste auf Bildschirmen unter 780 px."
+" Nutzt den Live-Warenkorbstand."
+
+#: includes/class-promo-bar.php:396
+msgid ""
+"A short, high-contrast announcement with a countdown and a copyable code."
+msgstr ""
+"Eine kurze, kontrastreiche Ankündigung mit Countdown und kopierbarem Code."
+
+#: includes/class-admin-hub.php:1561
+msgid "A/B Testing & Auto Winner"
+msgstr "A/B-Tests & automatischer Gewinner"
+
+#: includes/class-admin-hub.php:874
+msgid "A/B Testing with Auto Winner"
+msgstr "A/B-Tests mit automatischem Gewinner"
+
+#: includes/class-admin-hub.php:849
+msgid "AI Copywriter & Polylang Translator"
+msgstr "KI-Texter & Polylang-Übersetzer"
+
+#: includes/class-admin-hub.php:1473
+msgid "AI Hub & Engine"
+msgstr "KI-Zentrale & Engine"
+
+#: includes/class-admin-hub.php:854
+msgid "AI RFM & Order Risk Guard"
+msgstr "KI-RFM & Bestellrisiko-Schutz"
+
+#: includes/class-admin-hub.php:834
+msgid "AI Shopping Concierge"
+msgstr "KI-Einkaufsberater"
+
+#: includes/class-ai-settings.php:256
+msgid "AI answers first, human takes over on request"
+msgstr "Erst antwortet die KI, auf Wunsch übernimmt ein Mensch"
+
+#: includes/class-wholesale.php:939
+msgid "Add a partner"
+msgstr "Partner hinzufügen"
+
+#: includes/class-store-credit.php:574
+msgid "Add money"
+msgstr "Guthaben aufladen"
+
+#: includes/class-store-credit.php:792
+msgid "Adjust a wallet"
+msgstr "Guthaben anpassen"
+
+#: includes/class-ai-settings.php:260
+msgid "Agent display name"
+msgstr "Anzeigename des Agenten"
+
+#: includes/class-ai-settings.php:265
+msgid "Agent quick replies (one per line)"
+msgstr "Schnellantworten des Agenten (eine pro Zeile)"
+
+#: includes/class-ai-settings.php:284
+msgid "Allow handoff to a human agent"
+msgstr "Übergabe an einen Menschen erlauben"
+
+#: includes/class-ai-settings.php:283
+msgid "Allow order-status questions"
+msgstr "Fragen zum Bestellstatus erlauben"
+
+#: includes/widgets/class-promo-bar-widget.php:131
+msgid "Always show"
+msgstr "Immer anzeigen"
+
+#: includes/class-preorder-eta.php:673
+msgid "An order holds until its latest item is released."
+msgstr ""
+"Eine Bestellung bleibt zurückgehalten, bis der letzte Artikel freigegeben "
+"ist."
+
+#: includes/class-header-builder.php:678
+msgid "Announcement bar"
+msgstr "Ankündigungsleiste"
+
+#: includes/class-ab-testing.php:676
+msgid "Any / all products"
+msgstr "Beliebiges / alle Produkte"
+
+#: includes/class-wholesale.php:872
+msgid "Application form copy"
+msgstr "Text des Antragsformulars"
+
+#: includes/class-store-credit.php:669
+msgid "Applied automatically when you tick “use store credit” at checkout."
+msgstr ""
+"Automatisch angewendet, wenn an der Kasse „Guthaben verwenden“ angehakt "
+"wird."
+
+#: includes/class-wholesale.php:508
+msgid "Apply for wholesale"
+msgstr "Für Großhandel bewerben"
+
+#: includes/class-ab-testing.php:728
+msgid "Arm"
+msgstr "Zweig"
+
+#: includes/class-ai-settings.php:286
+msgid "Auto-open after (seconds, 0 = never)"
+msgstr "Automatisch öffnen nach (Sekunden, 0 = nie)"
+
+#: includes/class-ai-settings.php:319
+msgid "Auto-open only once per visitor"
+msgstr "Automatisch nur einmal pro Besucher öffnen"
+
+#: includes/class-store-credit.php:566
+msgid "Available balance"
+msgstr "Verfügbares Guthaben"
+
+#: includes/widgets/class-promo-bar-widget.php:52
+msgid "Bar content"
+msgstr "Inhalt der Leiste"
+
+#: includes/class-header-builder.php:529
+msgid "Bestsellers"
+msgstr "Bestseller"
+
+#: includes/class-promo-bar.php:429
+msgid "Black Friday countdown"
+msgstr "Black-Friday-Countdown"
+
+#: includes/class-ai-settings.php:300
+msgid "Bottom left"
+msgstr "Unten links"
+
+#: includes/class-ai-settings.php:299
+msgid "Bottom right"
+msgstr "Unten rechts"
+
+#: includes/class-promo-bar.php:417
+msgid "Browse bestsellers"
+msgstr "Bestseller ansehen"
+
+#: includes/class-ai-settings.php:258
+msgid "Browser desktop notifications"
+msgstr "Desktop-Benachrichtigungen im Browser"
+
+#: includes/class-ai-settings.php:297
+msgid "Bubble position"
+msgstr "Position der Sprechblase"
+
+#: includes/class-ai-settings.php:303
+msgid "Bubble style"
+msgstr "Stil der Sprechblase"
+
+#: includes/class-seo-feeds.php:1026
+msgid "Build & validate now"
+msgstr "Jetzt erstellen & prüfen"
+
+#: includes/class-seo-feeds.php:995
+msgid "Built"
+msgstr "Erstellt"
+
+#: includes/class-seo-feeds.php:938
+msgid "Built from %1$d rows in %2$d ms"
+msgstr "Aus %1$d Zeilen in %2$d ms erstellt"
+
+#: includes/widgets/class-promo-bar-widget.php:117
+msgid "Button link"
+msgstr "Schaltflächen-Link"
+
+#: includes/class-promo-bar.php:529
+msgid "Campaign bar"
+msgstr "Kampagnenleiste"
+
+#: includes/class-store-credit.php:820
+msgid "Caps accidental large top-ups."
+msgstr "Begrenzt versehentlich hohe Aufladungen."
+
+#: includes/class-ai-settings.php:312
+msgid "Cards"
+msgstr "Karten"
+
+#: includes/class-ab-testing.php:710
+msgid ""
+"Cart total above which shipping is free. A uses the store default; B uses "
+"this amount."
+msgstr ""
+"Warenkorbsumme, ab der der Versand kostenlos ist. A nutzt den Shop-Standard,"
+" B diesen Betrag."
+
+#: includes/class-header-builder.php:663
+msgid "Categories in the mega panel"
+msgstr "Kategorien im Mega-Panel"
+
+#: includes/class-header-builder.php:668
+msgid "Category thumbnails"
+msgstr "Kategorie-Vorschaubilder"
+
+#: includes/class-header-builder.php:643
+msgid "Centered logo above menu"
+msgstr "Zentriertes Logo über dem Menü"
+
+#: includes/class-seo-feeds.php:766
+msgid "Channel is switched off."
+msgstr "Kanal ist ausgeschaltet."
+
+#: includes/class-header-builder.php:642
+msgid "Classic (brand left)"
+msgstr "Klassisch (Marke links)"
+
+#: includes/class-seo-feeds.php:1031
+msgid "Clear cache only"
+msgstr "Nur Cache leeren"
+
+#: includes/class-promo-bar.php:231
+msgid "Close promotion"
+msgstr "Aktion schließen"
+
+#: includes/class-ai-search.php:181
+msgid "Close search"
+msgstr "Suche schließen"
+
+#: includes/class-ai-settings.php:392
+msgid "Colour palette"
+msgstr "Farbpalette"
+
+#: includes/widgets/class-promo-bar-widget.php:141
+msgid "Colours"
+msgstr "Farben"
+
+#: includes/class-store-credit.php:821
+msgid "Comma separated, e.g. 25,50,100,200"
+msgstr "Mit Komma trennen, z. B. 25,50,100,200"
+
+#: includes/class-wholesale.php:450
+msgid "Company"
+msgstr "Firma"
+
+#: includes/class-header-builder.php:732
+msgid "Compatibility note"
+msgstr "Kompatibilitätshinweis"
+
+#: includes/class-flow-builder.php:1224
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+#: includes/class-flow-builder.php:1388
+msgid "Conditions read live order totals, lifetime spend, coupons and tags."
+msgstr ""
+"Bedingungen lesen Live-Bestellsummen, Gesamtausgaben, Gutscheine und Tags."
+
+#: includes/widgets/class-promo-bar-widget.php:60
+msgid "Content source"
+msgstr "Inhaltsquelle"
+
+#: includes/class-store-credit.php:603
+msgid "Continue to payment"
+msgstr "Weiter zur Zahlung"
+
+#: includes/class-ab-testing.php:602 includes/class-ab-testing.php:734
+msgid "Control"
+msgstr "Kontrolle"
+
+#: includes/widgets/class-promo-bar-widget.php:96
+msgid "Countdown ends"
+msgstr "Countdown endet"
+
+#: includes/class-promo-bar.php:624
+msgid "Countdown shortcode"
+msgstr "Countdown-Shortcode"
+
+#: includes/class-wholesale.php:453
+msgid "Country"
+msgstr "Land"
+
+#: includes/widgets/class-promo-bar-widget.php:85
+msgid "Coupon code"
+msgstr "Gutscheincode"
+
+#: includes/class-store-credit.php:824
+msgid "Customers can top up their wallet"
+msgstr "Kunden können ihr Guthaben aufladen"
+
+#: includes/class-seo-feeds.php:963
+msgid "Data check"
+msgstr "Datenprüfung"
+
+#: includes/class-webhook-hub.php:710
+msgid "Delivered"
+msgstr "Zugestellt"
+
+#: includes/class-webhook-hub.php:802
+msgid "Delivery log"
+msgstr "Zustellprotokoll"
+
+#: includes/class-flow-builder.php:1410
+msgid "Delivery: enabled."
+msgstr "Zustellung: aktiviert."
+
+#: includes/class-header-builder.php:264
+msgid "Dismiss announcement"
+msgstr "Ankündigung ausblenden"
+
+#: includes/class-ai-settings.php:334
+msgid "Elementor"
+msgstr "Elementor"
+
+#: includes/class-ai-settings.php:255
+msgid "Enable live chat handoff"
+msgstr "Übergabe an Live-Chat aktivieren"
+
+#: includes/class-header-builder.php:636
+msgid "Enable the Veltron header"
+msgstr "Veltron-Header aktivieren"
+
+#: includes/class-ai-settings.php:280
+msgid "Enable the concierge"
+msgstr "Concierge aktivieren"
+
+#: includes/class-flow-builder.php:1225
+msgid "Ended early"
+msgstr "Vorzeitig beendet"
+
+#: includes/class-webhook-hub.php:727 includes/class-webhook-hub.php:814
+msgid "Endpoint"
+msgstr "Endpunkt"
+
+#: includes/class-webhook-hub.php:709
+msgid "Endpoints"
+msgstr "Endpunkte"
+
+#: includes/class-webhook-hub.php:813 includes/class-webhook-hub.php:882
+msgid "Event"
+msgstr "Ereignis"
+
+#: includes/class-webhook-hub.php:728
+msgid "Events"
+msgstr "Ereignisse"
+
+#: includes/class-webhook-hub.php:856
+msgid "Every event"
+msgstr "Jedes Ereignis"
+
+#: includes/class-ab-testing.php:753
+msgid "Example: %s"
+msgstr "Beispiel: %s"
+
+#: includes/class-wholesale.php:461
+msgid "Expected monthly volume"
+msgstr "Erwartetes Monatsvolumen"
+
+#: includes/class-seo-feeds.php:908
+msgid "Feed URLs"
+msgstr "Feed-URLs"
+
+#: includes/class-seo-feeds.php:867
+msgid "Feed cache"
+msgstr "Feed-Cache"
+
+#: includes/class-ai-settings.php:335
+msgid "Floating bubble"
+msgstr "Schwebende Sprechblase"
+
+#: includes/class-flow-builder.php:1314
+msgid "Flow"
+msgstr "Ablauf"
+
+#: includes/class-flow-builder.php:1246
+msgid "Flow name"
+msgstr "Name des Ablaufs"
+
+#: includes/class-flow-builder.php:1222
+msgid "Flows"
+msgstr "Abläufe"
+
+#: includes/class-promo-bar.php:415
+msgid "Free shipping on every order over €50."
+msgstr "Kostenloser Versand ab 50 € Bestellwert."
+
+#: includes/class-promo-bar.php:412
+msgid "Free shipping threshold"
+msgstr "Versandkostengrenze"
+
+#: includes/class-wholesale.php:951
+msgid "Grant wholesale access"
+msgstr "Großhandelszugang gewähren"
+
+#: includes/class-ai-settings.php:290
+msgid "Greeting message"
+msgstr "Begrüßungsnachricht"
+
+#: includes/class-admin-hub.php:1545
+msgid "Growth Automation"
+msgstr "Wachstums-Automatisierung"
+
+#: includes/class-preorder-eta.php:572 includes/class-preorder-eta.php:649
+msgid "Held orders"
+msgstr "Zurückgehaltene Bestellungen"
+
+#: includes/class-preorder-eta.php:671
+msgid "Hourly cron flips released orders back to “Processing”."
+msgstr ""
+"Ein stündlicher Cron setzt freigegebene Bestellungen zurück auf „In "
+"Bearbeitung“."
+
+#: includes/class-ab-testing.php:768
+msgid "How a decision is reached"
+msgstr "Wie eine Entscheidung zustande kommt"
+
+#: includes/class-flow-builder.php:1384
+msgid "How the engine works"
+msgstr "So funktioniert die Engine"
+
+#: includes/class-ai-settings.php:331
+msgid "How to place it"
+msgstr "So platzieren Sie es"
+
+#: includes/class-webhook-hub.php:712
+msgid "Inbound"
+msgstr "Eingehend"
+
+#: includes/class-store-credit.php:740
+msgid "Issued"
+msgstr "Ausgestellt"
+
+#: includes/class-ai-settings.php:263
+msgid "Keep conversations (days)"
+msgstr "Gespräche aufbewahren (Tage)"
+
+#: includes/class-header-builder.php:670
+msgid "Language switcher"
+msgstr "Sprachumschalter"
+
+#: includes/class-promo-bar.php:395
+msgid "Launch week — 15% off"
+msgstr "Eröffnungswoche — 15 % Rabatt"
+
+#: includes/widgets/class-promo-bar-widget.php:100
+msgid "Leave empty for no countdown."
+msgstr "Leer lassen für keinen Countdown."
+
+#: includes/class-store-credit.php:816
+msgid ""
+"Lets customers add money in My Account. The amount is charged through the "
+"shop payment gateways"
+msgstr ""
+"Kunden können in „Mein Konto“ Guthaben aufladen. Der Betrag wird über die "
+"Shop-Zahlungsarten abgebucht"
+
+#: includes/class-ai-settings.php:313
+msgid "List"
+msgstr "Liste"
+
+#: includes/class-admin-hub.php:1587 includes/class-recovery.php:39
+msgid "Live Social Proof"
+msgstr "Live-Social-Proof"
+
+#: includes/class-admin-hub.php:909
+msgid "Live Social Proof & Urgency Ticker"
+msgstr "Live-Social-Proof & Dringlichkeits-Ticker"
+
+#: includes/class-header-builder.php:669
+msgid "Live bestsellers"
+msgstr "Live-Bestseller"
+
+#: includes/class-ai-settings.php:244
+msgid "Live chat agents"
+msgstr "Live-Chat-Agenten"
+
+#: includes/class-ai-settings.php:243
+msgid "Look & feel"
+msgstr "Look & Feel"
+
+#: includes/class-store-credit.php:820
+msgid "Maximum"
+msgstr "Maximum"
+
+#: includes/class-header-builder.php:409 includes/class-header-builder.php:648
+msgid "Menu"
+msgstr "Menü"
+
+#: includes/class-header-builder.php:682
+msgid "Messages"
+msgstr "Nachrichten"
+
+#: includes/class-flow-builder.php:1390
+msgid "Messages are translated into the language the customer shopped in."
+msgstr ""
+"Nachrichten werden in die Sprache übersetzt, in der der Kunde eingekauft "
+"hat."
+
+#: includes/class-wholesale.php:652
+msgid "Min. qty"
+msgstr "Mindestmenge"
+
+#: includes/class-store-credit.php:819
+msgid "Minimum"
+msgstr "Minimum"
+
+#: includes/class-ai-settings.php:400
+msgid "Minimum characters"
+msgstr "Mindestzeichen"
+
+#: includes/class-wholesale.php:549
+msgid "Minimum order"
+msgstr "Mindestbestellung"
+
+#: includes/class-wholesale.php:653
+msgid "Net price"
+msgstr "Nettopreis"
+
+#: includes/class-wholesale.php:567
+msgid "Next level: %s"
+msgstr "Nächste Stufe: %s"
+
+#: includes/class-flow-builder.php:1419
+msgid "Next tick: %s"
+msgstr "Nächster Lauf: %s"
+
+#: includes/class-webhook-hub.php:806
+msgid "No deliveries yet."
+msgstr "Noch keine Zustellungen."
+
+#: includes/class-wholesale.php:906
+msgid "No pending applications."
+msgstr "Keine offenen Anträge."
+
+#: includes/class-suite-util.php:672
+msgid "No products in this category yet."
+msgstr "Noch keine Produkte in dieser Kategorie."
+
+#: includes/class-preorder-eta.php:651
+msgid "Nothing waiting for release."
+msgstr "Nichts wartet auf Freigabe."
+
+#: includes/class-flow-builder.php:1329
+msgid "Open canvas"
+msgstr "Leinwand öffnen"
+
+#: includes/class-store-credit.php:752
+msgid "Open ledger"
+msgstr "Hauptbuch öffnen"
+
+#: includes/class-admin-hub.php:940
+msgid ""
+"Order number + e-mail/phone lookup with carrier code links and a visual "
+"timeline."
+msgstr ""
+"Bestellnummer + E-Mail/Telefon-Abfrage mit Sendungsnummer-Links und "
+"visueller Zeitleiste."
+
+#: includes/class-promo-bar.php:568
+msgid "Other ways to place it"
+msgstr "Andere Platzierungen"
+
+#: includes/class-webhook-hub.php:719
+msgid "Outbound endpoints"
+msgstr "Ausgehende Endpunkte"
+
+#: includes/class-seo-feeds.php:986
+msgid "Output"
+msgstr "Ausgabe"
+
+#: includes/class-store-credit.php:741
+msgid "Outstanding"
+msgstr "Ausstehend"
+
+#: includes/class-ai-settings.php:425
+msgid "Pages"
+msgstr "Seiten"
+
+#: includes/class-wholesale.php:842
+msgid "Partners"
+msgstr "Partner"
+
+#: includes/class-webhook-hub.php:879
+msgid "Payload reference"
+msgstr "Payload-Referenz"
+
+#: includes/class-wholesale.php:904
+msgid "Pending applications"
+msgstr "Offene Anträge"
+
+#: includes/class-admin-hub.php:1623
+msgid "Performance & SEO"
+msgstr "Performance & SEO"
+
+#: includes/class-header-builder.php:662
+msgid "Phone number"
+msgstr "Telefonnummer"
+
+#: includes/class-ai-settings.php:387
+msgid "Pill (rounded)"
+msgstr "Pille (abgerundet)"
+
+#: includes/class-flow-builder.php:993
+msgid "Points added: %s"
+msgstr "Punkte hinzugefügt: %s"
+
+#: includes/class-admin-hub.php:1609 includes/class-recovery.php:40
+msgid "Pre-Order & ETA"
+msgstr "Vorbestellung & Lieferzeit"
+
+#: includes/class-admin-hub.php:929
+msgid "Pre-Order, Deposit & Delivery ETA"
+msgstr "Vorbestellung, Anzahlung & Liefertermin"
+
+#: includes/class-admin-hub.php:930
+msgid ""
+"Pre-order and deposit payments plus a cutoff-aware delivery estimator with "
+"holidays."
+msgstr ""
+"Vorbestellungs- und Anzahlungszahlungen plus Lieferzeitschätzung mit "
+"Stichtagen und Feiertagen."
+
+#: includes/class-header-builder.php:342 includes/class-header-builder.php:361
+msgid "Primary"
+msgstr "Primär"
+
+#: includes/class-suite-util.php:630
+msgid "Product categories"
+msgstr "Produktkategorien"
+
+#: includes/class-ai-search.php:175
+msgid "Product search"
+msgstr "Produktsuche"
+
+#: includes/class-promo-bar.php:208
+msgid "Promotion"
+msgstr "Aktion"
+
+#: includes/class-seo-feeds.php:973
+msgid "Prove the feeds work"
+msgstr "Nachweisen, dass die Feeds funktionieren"
+
+#: includes/class-store-credit.php:821
+msgid "Quick amounts"
+msgstr "Schnellbeträge"
+
+#: includes/class-header-builder.php:273
+msgid "Quick store navigation"
+msgstr "Schnelle Shop-Navigation"
+
+#: includes/class-preorder-eta.php:631
+msgid "Release"
+msgstr "Freigabe"
+
+#: includes/class-wholesale.php:582
+msgid "Reaching it raises your discount from %1$s%% to %2$s%%."
+msgstr "Beim Erreichen steigt Ihr Rabatt von %1$s %% auf %2$s %%."
+
+#: includes/class-seo-feeds.php:985 includes/class-webhook-hub.php:815
+msgid "Result"
+msgstr "Ergebnis"
+
+#: includes/class-ai-settings.php:399
+msgid "Results per query"
+msgstr "Ergebnisse pro Suchanfrage"
+
+#: includes/class-admin-hub.php:935
+msgid "Role-based prices, fast bulk order table and quote-to-PDF."
+msgstr "Rollenbasierte Preise, schnelle Bestelltabelle und Angebot-als-PDF."
+
+#: includes/class-webhook-hub.php:874
+msgid "Rotate token"
+msgstr "Token erneuern"
+
+#: includes/class-preorder-eta.php:581
+msgid "Rules"
+msgstr "Regeln"
+
+#: includes/class-flow-builder.php:1268
+msgid "Run controls"
+msgstr "Ausführungssteuerung"
+
+#: includes/class-ab-testing.php:590
+msgid "Running"
+msgstr "Läuft"
+
+#: includes/class-admin-hub.php:1635
+msgid "SEO & Merchant Feeds"
+msgstr "SEO & Händler-Feeds"
+
+#: includes/class-preorder-eta.php:679
+msgid "Save pre-order rules"
+msgstr "Vorbestellregeln speichern"
+
+#: includes/class-store-credit.php:830
+msgid "Save rules"
+msgstr "Regeln speichern"
+
+#: includes/class-promo-bar.php:631
+msgid "Save campaign"
+msgstr "Kampagne speichern"
+
+#: includes/class-ai-settings.php:324
+msgid "Save concierge settings"
+msgstr "Concierge-Einstellungen speichern"
+
+#: includes/class-flow-builder.php:1252
+msgid "Save flow"
+msgstr "Ablauf speichern"
+
+#: includes/class-header-builder.php:738
+msgid "Save header settings"
+msgstr "Header-Einstellungen speichern"
+
+#: includes/class-ai-settings.php:436 includes/class-stories.php:599
+msgid "Save placement"
+msgstr "Platzierung speichern"
+
+#: includes/class-ai-settings.php:406
+msgid "Save search settings"
+msgstr "Sucheinstellungen speichern"
+
+#: includes/class-seo-feeds.php:902
+msgid "Save SEO settings"
+msgstr "SEO-Einstellungen speichern"
+
+#: includes/class-wholesale.php:963
+msgid "Save wholesale settings"
+msgstr "Großhandelseinstellungen speichern"
+
+#: includes/class-flow-builder.php:1401
+msgid "Scheduler: running."
+msgstr "Scheduler: läuft."
+
+#: includes/class-seo-feeds.php:866
+msgid "Schema"
+msgstr "Schema"
+
+#: includes/class-ai-settings.php:364
+msgid "Search that understands people"
+msgstr "Suche, die Menschen versteht"
+
+#: includes/class-promo-bar.php:451
+msgid "See the bundle"
+msgstr "Bundle ansehen"
+
+#: includes/class-wholesale.php:455
+msgid "Select"
+msgstr "Auswählen"
+
+#: includes/class-suite-util.php:643 includes/class-suite-util.php:666
+msgid "Selected only"
+msgstr "Nur ausgewählte"
+
+#: includes/class-store-credit.php:815
+msgid "Self-service top-up"
+msgstr "Selbstaufladung"
+
+#: includes/class-wholesale.php:470
+msgid "Send application"
+msgstr "Antrag senden"
+
+#: includes/class-webhook-hub.php:854
+msgid "Send me"
+msgstr "Sende mir"
+
+#: includes/class-ai-settings.php:235 includes/class-ai-settings.php:333
+#: includes/class-ai-settings.php:368
+msgid "Shortcode"
+msgstr "Shortcode"
+
+#: includes/class-wholesale.php:594
+msgid "Show my price list"
+msgstr "Meine Preisliste anzeigen"
+
+#: includes/class-ai-settings.php:318
+msgid "Show the “AI” badge in the header"
+msgstr "Das „KI“-Abzeichen im Header anzeigen"
+
+#: includes/class-ai-settings.php:281
+msgid "Show the floating bubble on every page"
+msgstr "Schwebende Sprechblase auf jeder Seite anzeigen"
+
+#: includes/class-ai-settings.php:383
+msgid "Show trending searches when empty"
+msgstr "Trend-Suchen bei leerer Eingabe anzeigen"
+
+#: includes/class-ai-settings.php:259
+msgid "Show typing indicator to visitors"
+msgstr "Tippanzeige für Besucher anzeigen"
+
+#: includes/class-admin-hub.php:1583
+msgid "Spin & Win / Scratch Cards"
+msgstr "Glücksrad / Rubbellose"
+
+#: includes/class-admin-hub.php:899
+msgid "Spin-to-Win & Scratch Cards"
+msgstr "Glücksrad & Rubbellose"
+
+#: includes/class-header-builder.php:644
+msgid "Split (menu either side)"
+msgstr "Geteilt (Menü beidseitig)"
+
+#: includes/class-promo-bar.php:578
+msgid "Start from a template"
+msgstr "Mit Vorlage starten"
+
+#: includes/class-store-credit.php:569
+msgid "Start shopping"
+msgstr "Jetzt einkaufen"
+
+#: includes/class-flow-builder.php:1315
+msgid "Steps"
+msgstr "Schritte"
+
+#: includes/class-promo-bar.php:613
+msgid "Sticky add-to-cart"
+msgstr "Fixierter Warenkorb-Button"
+
+#: includes/class-header-builder.php:699
+msgid "Sticky header"
+msgstr "Fixierter Header"
+
+#: includes/class-wholesale.php:654
+msgid "Stock"
+msgstr "Bestand"
+
+#: includes/class-admin-hub.php:1571
+msgid "Store Experience"
+msgstr "Shop-Erlebnis"
+
+#: includes/class-header-builder.php:254
+msgid "Store announcement"
+msgstr "Shop-Ankündigung"
+
+#: includes/class-store-credit.php:483
+msgid "Store credit top-up"
+msgstr "Guthaben aufladen"
+
+#: includes/class-header-builder.php:632
+msgid "Store header"
+msgstr "Shop-Header"
+
+#: includes/class-admin-hub.php:954
+msgid "Structured Data & Shopping Feeds"
+msgstr "Strukturierte Daten & Shopping-Feeds"
+
+#: includes/class-seo-feeds.php:874
+msgid "Structured data & feeds"
+msgstr "Strukturierte Daten & Feeds"
+
+#: includes/class-webhook-hub.php:783
+msgid "Test"
+msgstr "Test"
+
+#: includes/class-flow-builder.php:1284
+msgid "Test run"
+msgstr "Testlauf"
+
+#: includes/class-wholesale.php:534
+msgid "Trade account"
+msgstr "Händlerkonto"
+
+#: includes/class-ai-settings.php:401
+msgid "Typing delay (ms)"
+msgstr "Tippverzögerung (ms)"
+
+#: includes/class-ai-settings.php:384
+msgid "Use the AI engine to re-rank results"
+msgstr "KI-Engine zum Umsortieren der Ergebnisse nutzen"
+
+#: includes/widgets/class-promo-bar-widget.php:64
+msgid "Use the global campaign bar"
+msgstr "Globale Kampagnenleiste verwenden"
+
+#: includes/class-wholesale.php:452
+msgid "VAT / tax ID"
+msgstr "USt-IdNr. / Steuernummer"
+
+#: includes/class-ab-testing.php:609 includes/class-ab-testing.php:738
+msgid "Variant"
+msgstr "Variante"
+
+#: includes/class-ab-testing.php:715
+msgid "Variant B badge text"
+msgstr "Abzeichentext Variante B"
+
+#: includes/class-ab-testing.php:701
+msgid "Variant B button label"
+msgstr "Schaltflächenbeschriftung Variante B"
+
+#: includes/class-ab-testing.php:708
+msgid "Variant B free-shipping threshold"
+msgstr "Versandkostengrenze Variante B"
+
+#: includes/class-ab-testing.php:694
+msgid "Variant B price"
+msgstr "Preis Variante B"
+
+#: includes/class-admin-hub.php:1469 includes/class-ai-hub.php:194
+msgid "Veltron AI"
+msgstr "Veltron KI"
+
+#: includes/class-ai-settings.php:260
+msgid "Veltron Support"
+msgstr "Veltron Support"
+
+#: includes/class-header-builder.php:546
+msgid "View all products"
+msgstr "Alle Produkte ansehen"
+
+#: includes/class-ai-settings.php:379
+msgid "Voice search (Web Speech API)"
+msgstr "Sprachsuche (Web Speech API)"
+
+#: includes/class-flow-builder.php:1223
+msgid "Waiting"
+msgstr "Wartet"
+
+#: includes/class-store-credit.php:742
+msgid "Wallets"
+msgstr "Guthabenkonten"
+
+#: includes/class-admin-hub.php:934
+msgid "Wholesale & B2B Suite"
+msgstr "Großhandel & B2B"
+
+#: includes/class-wholesale.php:644
+msgid "Wholesale price list"
+msgstr "Großhandelspreisliste"
+
+#: includes/class-header-builder.php:671
+msgid "Wishlist link"
+msgstr "Wunschlisten-Link"
+
+#: includes/class-flow-builder.php:1297
+msgid "Your automations"
+msgstr "Ihre Automatisierungen"
+
+#: includes/class-wholesale.php:544
+msgid "Your price level"
+msgstr "Ihre Preisstufe"
+
+#: includes/class-wholesale.php:842
+msgid "active accounts"
+msgstr "aktive Konten"
+
+#: includes/class-wholesale.php:843
+msgid "applications"
+msgstr "Anträge"
+
+#: includes/class-wholesale.php:546
+msgid "applied everywhere in the shop"
+msgstr "überall im Shop angewendet"
+
+#: includes/class-flow-builder.php:1225
+msgid "condition not met"
+msgstr "Bedingung nicht erfüllt"
+
+#: includes/class-store-credit.php:751
+msgid "customer@example.com"
+msgstr "kunde@beispiel.de"
+
+#: includes/class-store-credit.php:742
+msgid "customers"
+msgstr "Kunden"
+
+#: includes/class-webhook-hub.php:712
+msgid "events received"
+msgstr "empfangene Ereignisse"
+
+#: includes/class-flow-builder.php:1224
+msgid "finished runs"
+msgstr "beendete Läufe"
+
+#: includes/class-wholesale.php:556
+msgid "free shipping included"
+msgstr "inkl. kostenlosem Versand"
+
+#: includes/class-webhook-hub.php:710
+msgid "last 200 attempts"
+msgstr "letzte 200 Versuche"
+
+#: includes/class-store-credit.php:740
+msgid "lifetime credits"
+msgstr "Guthaben insgesamt"
+
+#: includes/class-ab-testing.php:719
+msgid "no badge"
+msgstr "kein Abzeichen"
+
+#: includes/class-ab-testing.php:698
+msgid "normal price"
+msgstr "Normalpreis"
+
+#: includes/class-webhook-hub.php:709
+msgid "outbound"
+msgstr "ausgehend"
+
+#: includes/class-wholesale.php:844
+msgid "price levels"
+msgstr "Preisstufen"
+
+#: includes/class-preorder-eta.php:571
+msgid "products with a future date"
+msgstr "Produkte mit zukünftigem Datum"
+
+#: includes/class-suite-util.php:724
+msgid "selected"
+msgstr "ausgewählt"
+
+#: includes/class-wholesale.php:556
+msgid "shipping billed at cost"
+msgstr "Versand zum Selbstkostenpreis"
+
+#: includes/class-seo-feeds.php:865
+msgid "simple + variations, with images"
+msgstr "einfach + Varianten, mit Bildern"
+
+#: includes/class-store-credit.php:741
+msgid "still spendable"
+msgstr "weiterhin verwendbar"
+
+#: includes/class-ab-testing.php:712
+msgid "store threshold"
+msgstr "Shop-Grenze"
+
+#: includes/class-ab-testing.php:705
+msgid "theme button label"
+msgstr "Beschriftung der Theme-Schaltfläche"
+
+#: includes/class-flow-builder.php:1222
+msgid "total automations"
+msgstr "Automatisierungen insgesamt"
+
+#: includes/class-wholesale.php:551
+msgid "units per product"
+msgstr "Einheiten pro Produkt"
+
+#: includes/class-preorder-eta.php:572
+msgid "waiting for release"
+msgstr "wartet auf Freigabe"
+
+#: includes/class-store-credit.php:526
+msgid "Wallet top-up — order %s"
+msgstr "Guthabenaufladung — Bestellung %s"
+
+#: includes/class-wholesale.php:463
+msgid "Under €500"
+msgstr "Unter 500 €"
+
+#: includes/class-wholesale.php:465
+msgid "€2,000 – €10,000"
+msgstr "2.000 – 10.000 €"
+
+#: includes/class-wholesale.php:464
+msgid "€500 – €2,000"
+msgstr "500 – 2.000 €"
+
+#: includes/class-wholesale.php:466
+msgid "€10,000+"
+msgstr "ab 10.000 €"
+
+#: includes/class-ai-settings.php:231
+msgid "A shop assistant that never sleeps"
+msgstr "Ein Ladenassistent, der nie schläft"
+
+#: includes/class-flow-builder.php:1386
+msgid ""
+"A trigger starts a run and executes it immediately, up to the first wait."
+msgstr ""
+"Ein Auslöser startet einen Lauf und führt ihn sofort bis zum ersten Warten "
+"aus."
+
+#: includes/class-flow-builder.php:1389
+msgid "Actions send real e-mails, mint real coupons and call your webhooks."
+msgstr ""
+"Aktionen versenden echte E-Mails, erzeugen echte Gutscheine und rufen Ihre "
+"Webhooks auf."
+
+#: includes/class-ab-testing.php:779
+msgid ""
+"Add-to-cart button label — the button text only; the product and price are "
+"unchanged."
+msgstr ""
+"Beschriftung des Warenkorb-Buttons — nur der Buttontext; Produkt und Preis "
+"bleiben unverändert."
+
+#: includes/class-promo-bar.php:447
+msgid ""
+"Appears on product pages only, promoting a bundle. Good for lifting average "
+"order value."
+msgstr ""
+"Erscheint nur auf Produktseiten und bewirbt ein Bundle. Gut, um den "
+"durchschnittlichen Bestellwert zu steigern."
+
+#: includes/class-admin-hub.php:870
+msgid ""
+"BOGO rules, loyalty-tier discounts, cart-threshold discounts and automatic "
+"physical gifts."
+msgstr ""
+"BOGO-Regeln, Rabatte nach Treuestufe, Warenkorb-Schwellenrabatte und "
+"automatische Sachgeschenke."
+
+#: includes/class-promo-bar.php:432
+msgid "Black Friday — 30% off. Ends Monday."
+msgstr "Black Friday — 30 % Rabatt. Endet Montag."
+
+#: includes/class-flow-builder.php:983
+msgid "Blocked: %s"
+msgstr "Blockiert: %s"
+
+#: includes/class-promo-bar.php:449
+msgid "Buy two, save 20% — automatically applied at checkout."
+msgstr "Zwei kaufen, 20 % sparen — automatisch an der Kasse angewendet."
+
+#: includes/class-wholesale.php:506
+msgid ""
+"Buying for a shop? Apply for a trade account to see net pricing and tier "
+"discounts."
+msgstr ""
+"Kaufen Sie für einen Shop ein? Beantragen Sie ein Händlerkonto für "
+"Nettopreise und Stufenrabatte."
+
+#: includes/class-seo-feeds.php:948
+msgid "Cached copy ready: %s"
+msgstr "Cache-Kopie bereit: %s"
+
+#: includes/class-admin-hub.php:905
+msgid "Compare 2–4 products with tick/cross rows in a responsive matrix."
+msgstr ""
+"Vergleichen Sie 2–4 Produkte mit Häkchen/Kreuz-Zeilen in einer responsiven "
+"Matrix."
+
+#: includes/class-admin-hub.php:949
+msgid "Conditional Asset Loader"
+msgstr "Bedingter Asset-Loader"
+
+#: includes/class-store-credit.php:478
+msgid "Could not start the top-up. Please try again."
+msgstr "Die Aufladung konnte nicht gestartet werden. Bitte erneut versuchen."
+
+#: includes/class-flow-builder.php:987
+msgid "Coupon %s created"
+msgstr "Gutschein %s erstellt"
+
+#: includes/class-flow-builder.php:989
+msgid "Credit added: %s"
+msgstr "Guthaben hinzugefügt: %s"
+
+#: includes/class-ai-settings.php:403
+msgid "Custom placeholder (empty = multilingual default)"
+msgstr "Eigener Platzhalter (leer = mehrsprachiger Standard)"
+
+#: includes/class-admin-hub.php:1597
+msgid "Customers & Orders"
+msgstr "Kunden & Bestellungen"
+
+#: includes/class-preorder-eta.php:672
+msgid ""
+"Customers see the release date in cart, checkout, e-mails and order view."
+msgstr ""
+"Kunden sehen das Freigabedatum im Warenkorb, an der Kasse, in E-Mails und in"
+" der Bestellansicht."
+
+#: includes/class-webhook-hub.php:911
+msgid ""
+"Deliveries are queued and sent a few seconds later, so checkout never waits "
+"on your endpoint. F"
+msgstr ""
+"Zustellungen werden eingereiht und Sekunden später gesendet, damit die Kasse"
+" nie auf Ihren Endpunkt wartet."
+
+#: includes/class-admin-hub.php:860
+msgid ""
+"Draw if / wait / condition / action flows with three ready-made commerce "
+"scenarios."
+msgstr ""
+"Zeichnen Sie Wenn-/Warten-/Bedingungs-/Aktions-Abläufe mit drei fertigen "
+"Commerce-Szenarien."
+
+#: includes/class-flow-builder.php:985
+msgid "E-mail sent to %s"
+msgstr "E-Mail an %s gesendet"
+
+#: includes/class-ab-testing.php:771
+msgid "Each relevant page view counts as one impression for that arm."
+msgstr ""
+"Jeder relevante Seitenaufruf zählt als eine Impression für diesen Zweig."
+
+#: includes/widgets/class-promo-bar-widget.php:152
+msgid "Empty uses the campaign bar colours."
+msgstr "Leer verwendet die Farben der Kampagnenleiste."
+
+#: includes/class-admin-hub.php:925
+msgid ""
+"Engraving text, ribbon/package choice and file uploads synced to cart, "
+"order, invoice and email"
+msgstr ""
+"Gravurtext, Schleifen-/Verpackungswahl und Datei-Uploads synchron mit "
+"Warenkorb, Bestellung, Rechnung und E-Mail"
+
+#: includes/class-store-credit.php:461
+msgid "Enter an amount between %1$s and %2$s."
+msgstr "Geben Sie einen Betrag zwischen %1$s und %2$s ein."
+
+#: includes/class-seo-feeds.php:928
+msgid "Fetched %1$d times · last response %2$s · %3$s"
+msgstr "%1$d-mal abgerufen · letzte Antwort %2$s · %3$s"
+
+#: includes/class-ai-settings.php:365
+msgid ""
+"Forgiving of typos, tolerant of long sentences, and able to answer "
+"“something warm under 50 €”."
+msgstr ""
+"Verzeiht Tippfehler, toleriert lange Sätze und beantwortet „etwas Warmes "
+"unter 50 €“."
+
+#: includes/class-admin-hub.php:944
+msgid "Funnel Drop-off & Stock Forecast"
+msgstr "Funnel-Abbrüche & Bestandsprognose"
+
+#: includes/class-seo-feeds.php:900
+msgid ""
+"GTIN is read from the product custom field you name here and only used when "
+"it is 8–14 digits."
+msgstr ""
+"Die GTIN wird aus dem hier genannten Produkt-Feldfeld gelesen und nur bei "
+"8–14 Ziffern verwendet."
+
+#: includes/class-ai-settings.php:282
+msgid "Hide on cart & checkout (avoid distractions)"
+msgstr "Im Warenkorb & an der Kasse ausblenden (weniger Ablenkung)"
+
+#: includes/class-ai-settings.php:380
+msgid "Image search with automatic colour extraction"
+msgstr "Bildsuche mit automatischer Farberkennung"
+
+#: includes/class-admin-hub.php:904
+msgid "Inline Comparison / Spec Matrix"
+msgstr "Inline-Vergleich / Spezifikationsmatrix"
+
+#: includes/class-ai-settings.php:422
+msgid "Inline only (use the shortcode)"
+msgstr "Nur inline (Shortcode verwenden)"
+
+#: includes/class-admin-hub.php:895
+msgid ""
+"Instagram-style stories and image hotspots with “add the whole set to cart”."
+msgstr ""
+"Instagram-artige Stories und Bild-Hotspots mit „das ganze Set in den "
+"Warenkorb“."
+
+#: includes/class-flow-builder.php:1304
+msgid "Install 3 ready scenarios"
+msgstr "3 fertige Szenarien installieren"
+
+#: includes/class-admin-hub.php:900
+msgid "Landing widget + popup mode tied to locked single-use coupons."
+msgstr ""
+"Landing-Widget + Popup-Modus, gekoppelt an gesperrte Einmalgutscheine."
+
+#: includes/class-webhook-hub.php:769
+msgid "Last error %1$s: %2$s"
+msgstr "Letzter Fehler %1$s: %2$s"
+
+#: includes/widgets/class-promo-bar-widget.php:76
+msgid "Launch week — 15% off everything"
+msgstr "Eröffnungswoche — 15 % auf alles"
+
+#: includes/widgets/class-promo-bar-widget.php:89
+msgid "Leave empty to hide the copyable code chip."
+msgstr "Leer lassen, um das kopierbare Code-Chip auszublenden."
+
+#: includes/class-header-builder.php:657
+msgid "Logo attachment ID"
+msgstr "Logo-Anhang-ID"
+
+#: includes/class-admin-hub.php:885
+msgid ""
+"Mini-cart drawer with floating trigger, free-shipping meter, smart pairings,"
+" coupon box and qui"
+msgstr ""
+"Mini-Warenkorb-Schublade mit schwebendem Auslöser, Versandkostenanzeige, "
+"intelligenten Paarungen, Gutscheinbox und"
+
+#: includes/class-header-builder.php:720
+msgid "Mobile utility bar"
+msgstr "Mobile Utility-Leiste"
+
+#: includes/class-promo-bar.php:614
+msgid ""
+"Mobile only. Appears after the main button scrolls away and adds the same "
+"variation the shopper"
+msgstr ""
+"Nur mobil. Erscheint, nachdem die Hauptschaltfläche weggescrollt ist, und "
+"fügt dieselbe Variante hinzu"
+
+#: includes/class-seo-feeds.php:923
+msgid "Never fetched yet — submit this URL to the merchant centre."
+msgstr "Noch nie abgerufen — reichen Sie diese URL im Händlercenter ein."
+
+#: includes/class-store-credit.php:611
+msgid "No credit yet. Refunds, top-ups and loyalty rewards will appear here."
+msgstr ""
+"Noch kein Guthaben. Erstattungen, Aufladungen und Treueprämien erscheinen "
+"hier."
+
+#: includes/class-webhook-hub.php:722
+msgid ""
+"No endpoints yet. Add your Zapier / Make / fulfilment URL on the right."
+msgstr ""
+"Noch keine Endpunkte. Fügen Sie rechts Ihre Zapier-/Make-/Fulfilment-URL "
+"hinzu."
+
+#: includes/class-ab-testing.php:568
+msgid ""
+"No experiments yet. Create one on the right — impressions start counting on "
+"the next product vi"
+msgstr ""
+"Noch keine Experimente. Erstellen Sie rechts eines — Impressionen zählen ab "
+"dem nächsten Produktaufruf."
+
+#: includes/class-flow-builder.php:1300
+msgid ""
+"No flows yet. Install the three ready-made scenarios, then edit them on the "
+"canvas."
+msgstr ""
+"Noch keine Abläufe. Installieren Sie die drei fertigen Szenarien und "
+"bearbeiten Sie sie auf der Leinwand."
+
+#: includes/class-store-credit.php:763
+msgid "No ledger entries for this customer yet."
+msgstr "Noch keine Buchungen für diesen Kunden."
+
+#: includes/class-preorder-eta.php:628
+msgid ""
+"No products have a future release date yet. Set one on the product’s "
+"Inventory tab."
+msgstr ""
+"Noch kein Produkt hat ein zukünftiges Freigabedatum. Setzen Sie es im "
+"Produkt-Tab „Bestand“."
+
+#: includes/class-seo-feeds.php:812
+msgid ""
+"No products qualified. Check that products are published and have a price."
+msgstr ""
+"Keine Produkte qualifiziert. Prüfen Sie, ob Produkte veröffentlicht sind und"
+" einen Preis haben."
+
+#: includes/class-flow-builder.php:1351
+msgid "No runs yet. Activate a flow and it will appear here."
+msgstr ""
+"Noch keine Läufe. Aktivieren Sie einen Ablauf, dann erscheint er hier."
+
+#: includes/class-header-builder.php:661
+msgid "Note above the header"
+msgstr "Hinweis über dem Header"
+
+#: includes/class-preorder-eta.php:614
+msgid "Note shown on the product page"
+msgstr "Hinweis auf der Produktseite"
+
+#: includes/class-ab-testing.php:773
+msgid ""
+"Once both arms have at least 30 orders, the panel reports a confidence "
+"figure and names a leade"
+msgstr ""
+"Sobald beide Zweige mindestens 30 Bestellungen haben, nennt das Panel eine "
+"Konfidenzzahl und einen Führenden"
+
+#: includes/class-header-builder.php:679
+msgid ""
+"One message per line (max 5). Messages rotate; the first one is visible "
+"immediately."
+msgstr ""
+"Eine Nachricht pro Zeile (max. 5). Nachrichten rotieren; die erste ist "
+"sofort sichtbar."
+
+#: includes/class-admin-hub.php:950
+msgid "Only loads the CSS/JS of widgets that actually render on the page."
+msgstr ""
+"Lädt nur CSS/JS von Widgets, die tatsächlich auf der Seite gerendert werden."
+
+#: includes/class-flow-builder.php:1387
+msgid "Only waits sit in the database; WP-Cron resumes them."
+msgstr "Nur Wartezeiten liegen in der Datenbank; WP-Cron setzt sie fort."
+
+#: includes/class-seo-feeds.php:968
+msgid ""
+"Out-of-stock products are exported as “out of stock” rather than dropped, "
+"which keeps their his"
+msgstr ""
+"Nicht vorrätige Produkte werden als „nicht vorrätig“ exportiert statt "
+"entfernt, damit ihre Historie erhalten bleibt."
+
+#: includes/class-ai-settings.php:232
+msgid ""
+"Place the concierge anywhere with the shortcode or the Elementor widget, or "
+"let the floating bu"
+msgstr ""
+"Platzieren Sie den Concierge überall per Shortcode oder Elementor-Widget, "
+"oder lassen Sie die schwebende Blase"
+
+#: includes/class-ai-settings.php:257
+msgid "Play a sound alert for new messages"
+msgstr "Tonhinweis bei neuen Nachrichten abspielen"
+
+#: includes/class-ai-settings.php:434
+msgid "Press / anywhere to open the overlay, Esc to close."
+msgstr "Drücken Sie / , um das Overlay zu öffnen, Esc zum Schließen."
+
+#: includes/class-seo-feeds.php:967
+msgid ""
+"Prices use the regular price, with the sale price in its own column, so "
+"promotions stay valid a"
+msgstr ""
+"Preise nutzen den regulären Preis, der Aktionspreis hat eine eigene Spalte, "
+"damit Aktionen gültig bleiben"
+
+#: includes/class-ai-settings.php:310
+msgid "Product card layout"
+msgstr "Produktkarten-Layout"
+
+#: includes/class-promo-bar.php:446
+msgid "Product page only — bundle offer"
+msgstr "Nur Produktseite — Bundle-Angebot"
+
+#: includes/class-ab-testing.php:778
+msgid ""
+"Product price override — the price shown on the product page and added to "
+"the cart."
+msgstr ""
+"Preisüberschreibung — der auf der Produktseite angezeigte und in den "
+"Warenkorb gelegte Preis."
+
+#: includes/class-seo-feeds.php:865
+msgid "Products in feeds"
+msgstr "Produkte in Feeds"
+
+#: includes/class-preorder-eta.php:626
+msgid "Products on pre-order"
+msgstr "Produkte in Vorbestellung"
+
+#: includes/class-ai-settings.php:287
+msgid "Products per answer"
+msgstr "Produkte pro Antwort"
+
+#: includes/class-ai-settings.php:291
+msgid "Quick replies (one per line)"
+msgstr "Schnellantworten (eine pro Zeile)"
+
+#: includes/class-admin-hub.php:910
+msgid "Real recent-order proof, live visitor count and true stock urgency."
+msgstr ""
+"Echter Proof aus aktuellen Bestellungen, Live-Besucherzahl und echte "
+"Bestandsdringlichkeit."
+
+#: includes/class-admin-hub.php:840
+msgid ""
+"Real-time agent inbox with sound alerts, product picker and AI reply "
+"drafting."
+msgstr ""
+"Echtzeit-Posteingang für Agenten mit Tonhinweisen, Produktauswahl und KI-"
+"Antwortentwürfen."
+
+#: includes/class-flow-builder.php:1348
+msgid "Recent runs"
+msgstr "Letzte Läufe"
+
+#: includes/class-store-credit.php:806
+msgid "Redemption rules"
+msgstr "Einlöseregeln"
+
+#: includes/class-ai-settings.php:402
+msgid "Requests / minute / visitor"
+msgstr "Anfragen / Minute / Besucher"
+
+#: includes/widgets/class-promo-bar-widget.php:130
+msgid "Respect schedule"
+msgstr "Zeitplan beachten"
+
+#: includes/class-flow-builder.php:1369
+msgid "Resumes %s UTC"
+msgstr "Fortsetzung %s UTC"
+
+#: includes/class-admin-hub.php:915
+msgid ""
+"Rotating multilingual messages, one-click coupon copy and page targeting."
+msgstr ""
+"Rotierende mehrsprachige Nachrichten, Ein-Klick-Gutschein kopieren und "
+"Seiten-Targeting."
+
+#: includes/class-flow-builder.php:1402
+msgid "Scheduler: not scheduled — nothing will resume after a wait."
+msgstr ""
+"Scheduler: nicht geplant — nach einer Wartezeit wird nichts fortgesetzt."
+
+#: includes/class-suite-util.php:625
+msgid "Search this category by name or SKU…"
+msgstr "Diese Kategorie nach Name oder SKU durchsuchen…"
+
+#: includes/class-ai-settings.php:428
+msgid "Shop and categories only"
+msgstr "Nur Shop und Kategorien"
+
+#: includes/class-admin-hub.php:894
+msgid "Shoppable Stories & Hotspot Lookbook"
+msgstr "Shoppable Stories & Hotspot-Lookbook"
+
+#: includes/class-admin-hub.php:1579
+msgid "Shoppable Stories & Lookbook"
+msgstr "Shoppable Stories & Lookbook"
+
+#: includes/widgets/class-promo-bar-widget.php:127
+msgid "Show even when the schedule says no"
+msgstr "Auch anzeigen, wenn der Zeitplan nein sagt"
+
+#: includes/class-ai-settings.php:418
+msgid "Show search automatically on the storefront"
+msgstr "Suche automatisch im Shop anzeigen"
+
+#: includes/class-suite-util.php:700
+msgid ""
+"Showing up to %d products per category. Use the search box to reach the rest"
+" — the picker searc"
+msgstr ""
+"Zeigt bis zu %d Produkte pro Kategorie. Nutzen Sie die Suche für den Rest — "
+"die Auswahl sucht"
+
+#: includes/class-ai-settings.php:433
+msgid ""
+"Skipped on cart, checkout and account pages. If the Veltron store header is "
+"on and shows its ow"
+msgstr ""
+"Übersprungen in Warenkorb, Kasse und Konto. Ist der Veltron-Header aktiv und"
+" zeigt eigenen"
+
+#: includes/class-admin-hub.php:884
+msgid "Slide-out Cart Drawer & Free-Shipping Bar"
+msgstr "Herausfahrbarer Warenkorb & Versandkostenleiste"
+
+#: includes/class-store-credit.php:819
+msgid "Smallest amount a customer may add."
+msgstr "Kleinster Betrag, den ein Kunde hinzufügen kann."
+
+#: includes/class-admin-hub.php:1575
+msgid "Smart Header & Mega Menu"
+msgstr "Smarte Header & Mega-Menü"
+
+#: includes/class-admin-hub.php:889
+msgid "Smart Header & Mega Menu Builder"
+msgstr "Smart-Header- & Mega-Menü-Builder"
+
+#: includes/class-admin-hub.php:914
+msgid "Smart Multilingual Promo Bar"
+msgstr "Smarte mehrsprachige Aktionsleiste"
+
+#: includes/class-admin-hub.php:1591
+msgid "Smart Promo Bar"
+msgstr "Smarte Aktionsleiste"
+
+#: includes/class-ai-settings.php:285
+msgid "Sound on new bot replies"
+msgstr "Ton bei neuen Bot-Antworten"
+
+#: includes/class-store-credit.php:568
+msgid "Spend it at checkout, one click, on any order."
+msgstr "Mit einem Klick an der Kasse für jede Bestellung einlösen."
+
+#: includes/class-ab-testing.php:717
+msgid ""
+"Text shown beside the product price. Placeholders {price} and {percent} are "
+"replaced automatica"
+msgstr ""
+"Text neben dem Produktpreis. Die Platzhalter {price} und {percent} werden "
+"automatisch ersetzt"
+
+#: includes/class-admin-hub.php:865
+msgid ""
+"Thank-you page offer with countdown, added to the existing order without re-"
+"entering payment."
+msgstr ""
+"Danke-Seiten-Angebot mit Countdown, das der bestehenden Bestellung ohne "
+"erneute Zahlung hinzugefügt wird."
+
+#: includes/class-seo-feeds.php:792
+msgid ""
+"The XML does not parse. A stray character in a product title or description "
+"is the usual cause."
+msgstr ""
+"Das XML lässt sich nicht parsen. Meist ist ein fehlerhaftes Zeichen in einem"
+" Produkttitel oder einer Beschreibung die Ursache."
+
+#: includes/class-seo-feeds.php:783
+msgid "The XML envelope is missing."
+msgstr "Der XML-Umschlag fehlt."
+
+#: includes/class-wholesale.php:854
+msgid ""
+"The discount applies to the retail price. A product-level wholesale price "
+"always wins."
+msgstr ""
+"Der Rabatt gilt für den Ladenpreis. Ein produktspezifischer Großhandelspreis"
+" hat immer Vorrang."
+
+#: includes/class-seo-feeds.php:800
+msgid "The header row is missing the required id column."
+msgstr "Die Kopfzeile enthält die erforderliche Spalte id nicht."
+
+#: includes/class-seo-feeds.php:807
+msgid "The header row is not tab separated."
+msgstr "Die Kopfzeile ist nicht tabgetrennt."
+
+#: includes/class-wholesale.php:958
+msgid ""
+"The list only renders for approved partners; everyone else sees nothing."
+msgstr ""
+"Die Liste wird nur für freigegebene Partner gerendert; alle anderen sehen "
+"nichts."
+
+#: includes/class-header-builder.php:650
+msgid "Theme location, else product categories"
+msgstr "Theme-Position, sonst Produktkategorien"
+
+#: includes/class-flow-builder.php:1269
+msgid "Toggle the automation, or fire a test run for your own address."
+msgstr ""
+"Schalten Sie die Automatisierung um oder starten Sie einen Testlauf für Ihre"
+" eigene Adresse."
+
+#: includes/class-store-credit.php:579
+msgid ""
+"Top up between %1$s and %2$s. Your balance is added the moment the payment "
+"clears."
+msgstr ""
+"Laden Sie zwischen %1$s und %2$s auf. Das Guthaben wird gutgeschrieben, "
+"sobald die Zahlung eingeht."
+
+#: includes/class-admin-hub.php:920
+msgid "Top-ups, cashback, refund-to-credit and a checkout wallet checkbox."
+msgstr ""
+"Aufladungen, Cashback, Erstattung als Guthaben und Guthaben-Checkbox an der "
+"Kasse."
+
+#: includes/class-ai-settings.php:381
+msgid "Typo tolerance & “did you mean”"
+msgstr "Tippfehler-Toleranz & „meinten Sie“"
+
+#: includes/class-admin-hub.php:845
+msgid ""
+"Typo-tolerant, descriptive, voice and colour/image search with a beautiful "
+"palette UI."
+msgstr ""
+"Tippfehler-tolerante, beschreibende, Sprach- und Farb-/Bildsuche mit schöner"
+" Palette-UI."
+
+#: includes/class-promo-bar.php:430
+msgid "Urgent, dark, with a 48-hour countdown and a hard date."
+msgstr "Dringend, dunkel, mit 48-Stunden-Countdown und festem Datum."
+
+#: includes/class-flow-builder.php:1425
+msgid ""
+"Use “Run now” on a flow to test it against a real address and watch the "
+"outcome appear above."
+msgstr ""
+"Nutzen Sie „Jetzt ausführen“ bei einem Ablauf, um ihn mit einer echten "
+"Adresse zu testen und das Ergebnis oben zu sehen."
+
+#: includes/class-admin-hub.php:855
+msgid ""
+"VIP / second-purchase / churn / COD-cancel scoring with automatic win-back "
+"campaigns."
+msgstr ""
+"VIP-/Zweitkauf-/Churn-/COD-Storno-Scoring mit automatischen "
+"Rückgewinnungskampagnen."
+
+#: includes/class-seo-feeds.php:966
+msgid ""
+"Variations are exported as separate items — required for apparel sizes."
+msgstr ""
+"Variationen werden als separate Artikel exportiert — erforderlich für "
+"Kleidergrößen."
+
+#: includes/class-admin-hub.php:829
+msgid "Veltron AI Hub — Concierge, Smart Search"
+msgstr "Veltron KI-Zentrale — Concierge, Smart Search"
+
+#: includes/widgets/class-promo-bar-widget.php:29
+msgid "Veltron Promo Bar"
+msgstr "Veltron Aktionsleiste"
+
+#: includes/class-admin-hub.php:859
+msgid "Visual Automation Flow Builder"
+msgstr "Visueller Automatisierungs-Builder"
+
+#: includes/class-admin-hub.php:1565
+msgid "Webhook Hub & Telegram Bot"
+msgstr "Webhook-Hub & Telegram-Bot"
+
+#: includes/class-admin-hub.php:879
+msgid "Webhook Hub, Telegram Bot & WhatsApp"
+msgstr "Webhook-Hub, Telegram-Bot & WhatsApp"
+
+#: includes/class-ab-testing.php:776
+msgid "What each test type changes"
+msgstr "Was jede Testart ändert"
+
+#: includes/class-preorder-eta.php:669
+msgid "What happens automatically"
+msgstr "Was automatisch passiert"
+
+#: includes/class-ab-testing.php:729
+msgid "What the visitor sees"
+msgstr "Was der Besucher sieht"
+
+#: includes/class-ai-settings.php:253
+msgid ""
+"When the bot cannot help, or the visitor asks for a human, the conversation "
+"moves to the Live C"
+msgstr ""
+"Wenn der Bot nicht helfen kann oder der Besucher einen Menschen verlangt, "
+"wechselt das Gespräch zum Live-Chat"
+
+#: includes/class-header-builder.php:733
+msgid ""
+"Works alongside Woodmart, Astra, Storefront, Blocksy and Elementor Pro theme"
+" builder headers. I"
+msgstr ""
+"Funktioniert neben Headern von Woodmart, Astra, Storefront, Blocksy und dem "
+"Elementor Pro Theme Builder."
+
+#: includes/widgets/class-promo-bar-widget.php:65
+msgid "Write a separate message for this placement"
+msgstr "Eigene Nachricht für diese Platzierung schreiben"
+
+#: includes/class-promo-bar.php:571
+msgid "a different offer for that one placement."
+msgstr "ein anderes Angebot für genau diese Platzierung."
+
+#: includes/class-ai-settings.php:333
+msgid "drops the full chat panel into any page."
+msgstr "setzt das komplette Chat-Panel in jede Seite ein."
+
+#: includes/class-ai-settings.php:335
+msgid "enabled above; appears site-wide with no extra setup."
+msgstr "oben aktiviert; erscheint ohne weitere Einrichtung site-weit."
+
+#: includes/class-ai-settings.php:444
+msgid "full search panel with suggestions, wherever you paste it."
+msgstr "volles Suchpanel mit Vorschlägen, wo immer Sie es einfügen."
+
+#: includes/class-promo-bar.php:570
+msgid "puts the bar exactly where you paste it, using the settings above."
+msgstr ""
+"setzt die Leiste mit den Einstellungen oben genau dorthin, wo Sie sie "
+"einfügen."
+
+#: includes/class-seo-feeds.php:867
+msgid "regenerated from live stock"
+msgstr "aus Live-Bestand neu erzeugt"
+
+#: includes/class-webhook-hub.php:711
+msgid "retried automatically"
+msgstr "automatisch erneut versucht"
+
+#: includes/class-flow-builder.php:1223
+msgid "scheduled steps"
+msgstr "geplante Schritte"
+
+#: includes/class-ai-settings.php:445
+msgid "slim bar for headers."
+msgstr "schlanke Leiste für Header."
+
+#: includes/class-ab-testing.php:739
+msgid "the value you enter below"
+msgstr "der unten eingegebene Wert"
+
+#: includes/class-ai-settings.php:334
+msgid "widget “Veltron AI Concierge” under “Veltron Commerce”."
+msgstr "Widget „Veltron KI-Concierge“ unter „Veltron Commerce“."
+
+#: includes/widgets/class-promo-bar-widget.php:132
+msgid ""
+"A bar you placed on purpose should normally render. Turn this off to have it"
+" disappear outside the global campaign window."
+msgstr ""
+"Eine Leiste, die Sie bewusst platziert haben, sollte normalerweise "
+"erscheinen. Aktivieren Sie dies, damit sie außerhalb des globalen "
+"Kampagnenzeitraums verschwindet."
+
+#: includes/class-ab-testing.php:703
+msgid ""
+"A keeps the theme’s add-to-cart label; B replaces it with this text. Keep it"
+" short enough for a button."
+msgstr ""
+"A behält die Warenkorb-Beschriftung des Themes; B ersetzt sie durch diesen "
+"Text. Kurz genug für einen Button halten."
+
+#: includes/class-ai-settings.php:412
+msgid ""
+"A shortcode on its own is inert until someone adds it. Turn this on and "
+"search appears by itself on the storefront."
+msgstr ""
+"Ein Shortcode allein ist wirkungslos, bis ihn jemand einfügt. Aktivieren Sie"
+" dies, damit die Suche von selbst im Shop erscheint."
+
+#: includes/class-ab-testing.php:696
+msgid ""
+"A shows the product’s normal price; B shows this number instead. Do not "
+"include the currency symbol."
+msgstr ""
+"A zeigt den Normalpreis; B zeigt stattdessen diese Zahl. Kein Währungssymbol"
+" angeben."
+
+#: includes/class-ab-testing.php:770
+msgid ""
+"A visitor lands on a product page. They are assigned to A or B by the split "
+"you chose, and the cookie keeps them there."
+msgstr ""
+"Ein Besucher landet auf einer Produktseite. Er wird nach Ihrer Aufteilung A "
+"oder B zugewiesen, und das Cookie hält ihn dort."
+
+#: includes/class-header-builder.php:700
+msgid ""
+"Adds a stable class to your theme header so it pins on scroll. The colours "
+"below are only used if your theme has no sticky styling of its own."
+msgstr ""
+"Fügt dem Theme-Header eine stabile Klasse hinzu, damit er beim Scrollen "
+"haftet. Die Farben unten werden nur genutzt, wenn Ihr Theme kein eigenes "
+"Sticky-Styling hat."
+
+#: includes/class-header-builder.php:633
+msgid ""
+"Builds a complete header — logo, mega menu with category thumbnails and live"
+" bestsellers, search, account, wishlist, cart count, language switcher. Off "
+"until you switch it on, because your theme already draws one."
+msgstr ""
+"Erstellt einen kompletten Header — Logo, Mega-Menü mit Kategorie-"
+"Vorschaubildern und Live-Bestsellern, Suche, Konto, Wunschliste, "
+"Warenkorbzähler, Sprachumschalter. Aus, bis Sie ihn einschalten, da Ihr "
+"Theme bereits einen zeichnet."
+
+#: includes/class-seo-feeds.php:974
+msgid ""
+"Builds every enabled channel now, checks the output actually parses as the "
+"format that channel expects, and warms the cache."
+msgstr ""
+"Erstellt jetzt jeden aktivierten Kanal, prüft, ob die Ausgabe wirklich im "
+"erwarteten Format parsed, und wärmt den Cache."
+
+#: includes/class-admin-hub.php:850
+msgid ""
+"Bulk descriptions, highlights, SEO meta and image ALT, plus Polylang-"
+"preserving product translation."
+msgstr ""
+"Massenhaft Beschreibungen, Highlights, SEO-Meta und Bild-ALT, plus Polylang-"
+"erhaltende Produktübersetzung."
+
+#: includes/class-admin-hub.php:890
+msgid ""
+"Category images, bestsellers, live search, cart/wishlist counters, language "
+"switcher and RTL support."
+msgstr ""
+"Kategoriebilder, Bestseller, Live-Suche, Warenkorb-/Wunschlistenzähler, "
+"Sprachumschalter und RTL-Unterstützung."
+
+#: includes/class-wholesale.php:868
+msgid "Columns: key · label · discount % · min qty · min order value."
+msgstr ""
+"Spalten: Schlüssel · Bezeichnung · Rabatt % · Mindestmenge · "
+"Mindestbestellwert."
+
+#: includes/class-webhook-hub.php:911
+msgid ""
+"Deliveries are queued and sent a few seconds later, so checkout never waits "
+"on your endpoint. Failures retry at 1 minute, 5 minutes, then 30 minutes."
+msgstr ""
+"Zustellungen werden eingereiht und Sekunden später gesendet, damit die Kasse"
+" nie auf Ihren Endpunkt wartet. Fehler werden nach 1 Minute, 5 Minuten und "
+"dann 30 Minuten wiederholt."
+
+#: includes/class-flow-builder.php:981
+msgid "Delivery suppressed by filter"
+msgstr "Zustellung durch Filter unterdrückt"
+
+#: includes/class-flow-builder.php:1411
+msgid ""
+"Delivery: disabled by a filter, so e-mails are suppressed while runs still "
+"record."
+msgstr ""
+"Zustellung: durch einen Filter deaktiviert, E-Mails werden unterdrückt, "
+"Läufe werden weiterhin erfasst."
+
+#: includes/class-admin-hub.php:830
+msgid ""
+"Dual-mode AI engine: your own API key or the built-in zero-cost engine "
+"grounded in your live catalog."
+msgstr ""
+"Dual-Modus-KI-Engine: Ihr eigener API-Schlüssel oder die integrierte "
+"kostenlose Engine auf Basis Ihres Live-Katalogs."
+
+#: includes/class-admin-hub.php:1557
+msgid "Dynamic Pricing & Gifts"
+msgstr "Dynamische Preise & Geschenke"
+
+#: includes/class-admin-hub.php:869
+msgid "Dynamic Pricing, BOGO & Free Gifts"
+msgstr "Dynamische Preise, BOGO & Gratisgeschenke"
+
+#: includes/class-ai-settings.php:446
+msgid ""
+"Elementor widget “Veltron AI Smart Search” (same options as widget "
+"controls)."
+msgstr ""
+"Elementor-Widget „Veltron KI Smart Search“ (gleiche Optionen wie Widget-"
+"Steuerelemente)."
+
+#: includes/class-promo-bar.php:572
+msgid ""
+"Elementor → “Veltron Promo Bar” widget, in the Veltron category. Works even "
+"while the automatic bar is switched off."
+msgstr ""
+"Elementor → Widget „Veltron Aktionsleiste“ in der Kategorie Veltron. "
+"Funktioniert auch bei ausgeschalteter automatischer Leiste."
+
+#: includes/class-ai-settings.php:442
+msgid "Embed it yourself"
+msgstr "Selbst einbetten"
+
+#: includes/class-admin-hub.php:925
+msgid ""
+"Engraving text, ribbon/package choice and file uploads synced to cart, "
+"order, invoice and emails."
+msgstr ""
+"Gravurtext, Schleifen-/Verpackungswahl und Datei-Uploads synchron mit "
+"Warenkorb, Bestellung, Rechnung und E-Mails."
+
+#: includes/class-ai-settings.php:382
+msgid "Explain why a product matched"
+msgstr "Erklären, warum ein Produkt passt"
+
+#: includes/class-promo-bar.php:579
+msgid ""
+"Fills every field with a complete campaign — message, code, colours, dates "
+"and placement. You can adjust anything afterwards."
+msgstr ""
+"Füllt jedes Feld mit einer kompletten Kampagne — Nachricht, Code, Farben, "
+"Daten und Platzierung. Alles lässt sich danach anpassen."
+
+#: includes/class-admin-hub.php:835
+msgid ""
+"Floating chat advisor + Elementor widget with real product cards, "
+"stock/price answers and add-to-cart in the chat."
+msgstr ""
+"Schwebender Chat-Berater + Elementor-Widget mit echten Produktkarten, "
+"Bestands-/Preisantworten und In-den-Warenkorb im Chat."
+
+#: includes/class-ai-settings.php:421
+msgid "Floating trigger + full-width overlay"
+msgstr "Schwebender Auslöser + Overlay über volle Breite"
+
+#: includes/class-ai-settings.php:365
+msgid ""
+"Forgiving of typos, tolerant of long sentences, and able to answer "
+"“something warm under 50 €”. Voice and photo search included, no usage "
+"limits."
+msgstr ""
+"Verzeiht Tippfehler, toleriert lange Sätze und beantwortet „etwas Warmes "
+"unter 50 €“. Sprach- und Fotosuche inklusive, ohne Nutzungslimits."
+
+#: includes/class-ab-testing.php:780
+msgid "Free-shipping threshold — the cart total that unlocks free shipping."
+msgstr ""
+"Versandkostengrenze — die Warenkorbsumme, ab der der Versand kostenlos ist."
+
+#: includes/widgets/class-promo-bar-widget.php:67
+msgid ""
+"Global keeps one message everywhere. A separate message lets this placement "
+"say something else — useful on a landing page."
+msgstr ""
+"Global behält eine Nachricht überall. Eine eigene Nachricht lässt diese "
+"Platzierung etwas anderes sagen — nützlich auf einer Landingpage."
+
+#: includes/class-ai-settings.php:252
+msgid "Human handoff & real-time desk"
+msgstr "Übergabe an Menschen & Echtzeit-Desk"
+
+#: includes/class-promo-bar.php:398
+msgid "Launch week — 15% off everything. Code inside."
+msgstr "Eröffnungswoche — 15 % auf alles. Code inklusive."
+
+#: includes/class-ab-testing.php:783
+msgid ""
+"Leave the product field on “Any / all products” to test the whole catalogue,"
+" or pick one product to keep the test narrow and the result quick."
+msgstr ""
+"Lassen Sie das Produktfeld auf „Beliebiges / alle Produkte“, um den ganzen "
+"Katalog zu testen, oder wählen Sie ein Produkt für einen engen Test und "
+"schnelles Ergebnis."
+
+#: includes/class-store-credit.php:816
+msgid ""
+"Lets customers add money in My Account. The amount is charged through the "
+"shop payment gateways as a real order, and credited once that order is paid."
+msgstr ""
+"Kunden können in „Mein Konto“ Guthaben aufladen. Der Betrag wird über die "
+"Shop-Zahlungsarten als echte Bestellung abgebucht und nach Zahlung der "
+"Bestellung gutgeschrieben."
+
+#: includes/class-store-credit.php:748
+msgid "Look up a customer"
+msgstr "Kunden nachschlagen"
+
+#: includes/class-admin-hub.php:885
+msgid ""
+"Mini-cart drawer with floating trigger, free-shipping meter, smart pairings,"
+" coupon box and quick checkout."
+msgstr ""
+"Mini-Warenkorb-Schublade mit schwebendem Auslöser, Versandkostenanzeige, "
+"intelligenten Paarungen, Gutscheinbox und Schnellkasse."
+
+#: includes/class-ai-settings.php:389
+msgid "Minimal underline"
+msgstr "Minimaler Unterstrich"
+
+#: includes/class-promo-bar.php:614
+msgid ""
+"Mobile only. Appears after the main button scrolls away and adds the same "
+"variation the shopper selected."
+msgstr ""
+"Nur mobil. Erscheint, nachdem die Hauptschaltfläche weggescrollt ist, und "
+"fügt dieselbe Variante hinzu, die der Kunde gewählt hat."
+
+#: includes/class-seo-feeds.php:949
+msgid "No cached copy yet — first fetch will build it."
+msgstr "Noch keine Cache-Kopie — der erste Abruf erstellt sie."
+
+#: includes/class-ab-testing.php:568
+msgid ""
+"No experiments yet. Create one on the right — impressions start counting on "
+"the next product view."
+msgstr ""
+"Noch keine Experimente. Erstellen Sie rechts eines — Impressionen zählen ab "
+"dem nächsten Produktaufruf."
+
+#: includes/class-ab-testing.php:773
+msgid ""
+"Once both arms have at least 30 orders, the panel reports a confidence "
+"figure and names a leader."
+msgstr ""
+"Sobald beide Zweige mindestens 30 Bestellungen haben, nennt das Panel eine "
+"Konfidenzzahl und einen Führenden."
+
+#: includes/class-ab-testing.php:718
+msgid "Only {price} today"
+msgstr "Nur heute {price}"
+
+#: includes/class-ai-settings.php:269 includes/class-ai-settings.php:325
+msgid "Open the Live Chat Desk"
+msgstr "Live-Chat-Desk öffnen"
+
+#: includes/class-admin-hub.php:880
+msgid ""
+"Order events to Telegram (with status control), WhatsApp Cloud API and n8n /"
+" Make / Zapier."
+msgstr ""
+"Bestellereignisse an Telegram (mit Statussteuerung), WhatsApp Cloud API und "
+"n8n / Make / Zapier."
+
+#: includes/class-ab-testing.php:772
+msgid ""
+"Orders placed are stamped with the arm the visitor saw, so the revenue is "
+"real money, not an estimate."
+msgstr ""
+"Bestellungen werden mit dem gesehenen Zweig gestempelt, der Umsatz ist also "
+"echtes Geld, keine Schätzung."
+
+#: includes/class-seo-feeds.php:968
+msgid ""
+"Out-of-stock products are exported as “out of stock” rather than dropped, "
+"which keeps their history alive."
+msgstr ""
+"Nicht vorrätige Produkte werden als „nicht vorrätig“ exportiert statt "
+"entfernt, damit ihre Historie erhalten bleibt."
+
+#: includes/class-webhook-hub.php:869
+msgid ""
+"POST JSON here to push events into the store. Accepted: flow.start, "
+"cart.abandoned, credit.add — anything else is still logged."
+msgstr ""
+"POSTen Sie hier JSON, um Ereignisse in den Shop zu drücken. Akzeptiert: "
+"flow.start, cart.abandoned, credit.add — alles andere wird trotzdem "
+"protokolliert."
+
+#: includes/class-seo-feeds.php:909
+msgid "Paste one of these into the merchant centre’s scheduled-fetch field."
+msgstr ""
+"Fügen Sie eine davon in das Feld für geplante Abrufe im Händlercenter ein."
+
+#: includes/class-suite-util.php:707
+msgid ""
+"Pick a category on the left, then tick the products it should apply to. "
+"Ctrl/⌘-click to select several categories at once."
+msgstr ""
+"Wählen Sie links eine Kategorie und haken Sie dann die Produkte an. Mit "
+"Strg/⌘-Klick mehrere Kategorien gleichzeitig wählen."
+
+#: includes/class-ai-settings.php:232
+msgid ""
+"Place the concierge anywhere with the shortcode or the Elementor widget, or "
+"let the floating bubble follow visitors across the store."
+msgstr ""
+"Platzieren Sie den Concierge per Shortcode oder Elementor-Widget überall, "
+"oder lassen Sie die schwebende Blase Besucher durch den Shop begleiten."
+
+#: includes/class-ab-testing.php:774
+msgid ""
+"Press “Apply winner” and the store permanently keeps that variant. Nothing "
+"changes for shoppers until you do."
+msgstr ""
+"Mit „Gewinner anwenden“ behält der Shop dauerhaft diese Variante. Bis dahin "
+"ändert sich für Kunden nichts."
+
+#: includes/class-seo-feeds.php:967
+msgid ""
+"Prices use the regular price, with the sale price in its own column, so "
+"promotions stay valid at Google."
+msgstr ""
+"Preise nutzen den regulären Preis, der Aktionspreis hat eine eigene Spalte, "
+"damit Aktionen bei Google gültig bleiben."
+
+#: includes/class-ab-testing.php:781
+msgid ""
+"Product price headline badge — extra text beside the price, e.g. “Only €39 "
+"today”."
+msgstr ""
+"Produktpreis-Kopfbadge — Zusatztext neben dem Preis, z. B. „Nur heute 39 €“."
+
+#: includes/class-admin-hub.php:945
+msgid ""
+"Product → cart → checkout → payment drop-off plus days-of-stock-left alerts."
+msgstr ""
+"Abbruch Produkt → Warenkorb → Kasse → Zahlung plus Warnungen zu "
+"verbleibenden Bestandstagen."
+
+#: includes/class-seo-feeds.php:866
+msgid "Product, Offer, BreadcrumbList"
+msgstr "Product, Offer, BreadcrumbList"
+
+#: includes/class-admin-hub.php:955
+msgid ""
+"Product/Offer/Review/FAQ JSON-LD plus per-language Google Shopping and Meta "
+"catalog XML."
+msgstr ""
+"Product/Offer/Review/FAQ JSON-LD plus sprachspezifisches Google-Shopping- "
+"und Meta-Katalog-XML."
+
+#: includes/class-admin-hub.php:939
+msgid "Public Order Tracking Timeline"
+msgstr "Öffentliche Bestellverfolgungs-Zeitleiste"
+
+#: includes/class-flow-builder.php:1338
+msgid "Re-install missing templates"
+msgstr "Fehlende Vorlagen erneut installieren"
+
+#: includes/class-suite-util.php:700
+msgid ""
+"Showing up to %d products per category. Use the search box to reach the rest"
+" — the picker searches the whole catalogue, not just what is on screen."
+msgstr ""
+"Zeigt bis zu %d Produkte pro Kategorie. Nutzen Sie die Suche für den Rest — "
+"die Auswahl durchsucht den ganzen Katalog, nicht nur das Sichtbare."
+
+#: includes/class-ai-settings.php:433
+msgid ""
+"Skipped on cart, checkout and account pages. If the Veltron store header is "
+"on and shows its own search, this stays quiet to avoid two search boxes."
+msgstr ""
+"Übersprungen in Warenkorb, Kasse und Konto. Ist der Veltron-Header aktiv und"
+" zeigt eigene Suche, bleibt dies still, um zwei Suchfelder zu vermeiden."
+
+#: includes/class-admin-hub.php:875
+msgid ""
+"Split-test popups, product titles, CTAs and checkout layouts, then roll out "
+"the winner automatically."
+msgstr ""
+"Popups, Produkttitel, CTAs und Kassenlayouts splitten, dann den Gewinner "
+"automatisch ausrollen."
+
+#: includes/class-flow-builder.php:991
+msgid "Tag applied: %s"
+msgstr "Tag angewendet: %s"
+
+#: includes/class-ab-testing.php:717
+msgid ""
+"Text shown beside the product price. Placeholders {price} and {percent} are "
+"replaced automatically."
+msgstr ""
+"Text neben dem Produktpreis. Die Platzhalter {price} und {percent} werden "
+"automatisch ersetzt."
+
+#: includes/class-promo-bar.php:574
+msgid ""
+"The bar uses a paragraph, not a heading, so it never disturbs the page’s "
+"heading outline or search snippets. It is announced to screen readers as a "
+"“Promotion” region."
+msgstr ""
+"Die Leiste nutzt einen Absatz, keine Überschrift, und stört daher nie die "
+"Überschriftenstruktur oder Suchergebnis-Snippets. Sie wird Screenreadern als"
+" „Promotion“-Region angekündigt."
+
+#: includes/class-webhook-hub.php:880
+msgid ""
+"The exact JSON your endpoint receives. Headers: X-WSP-Event, X-WSP-Delivery,"
+" X-WSP-Attempt, and X-WSP-Signature (sha256=HMAC of the raw body, keyed with"
+" the endpoint secret)."
+msgstr ""
+"Das exakte JSON, das Ihr Endpunkt erhält. Header: X-WSP-Event, X-WSP-"
+"Delivery, X-WSP-Attempt und X-WSP-Signature (sha256=HMAC des Rohtexts, mit "
+"dem Endpunkt-Secret verschlüsselt)."
+
+#: includes/class-promo-bar.php:625
+msgid "Use the same deadline anywhere on the site:"
+msgstr "Dieselbe Frist überall im Shop verwenden:"
+
+#: includes/class-ai-settings.php:253
+msgid ""
+"When the bot cannot help, or the visitor asks for a human, the conversation "
+"moves to the Live Chat Desk with a sound alert for your team."
+msgstr ""
+"Wenn der Bot nicht helfen kann oder der Besucher einen Menschen verlangt, "
+"wechselt das Gespräch mit Tonhinweis für Ihr Team an den Live-Chat-Desk."
+
+#: includes/class-header-builder.php:733
+msgid ""
+"Works alongside Woodmart, Astra, Storefront, Blocksy and Elementor Pro theme"
+" builder headers. It never wraps or replaces your header markup — it only "
+"adds classes and sibling bars."
+msgstr ""
+"Funktioniert neben Headern von Woodmart, Astra, Storefront, Blocksy und dem "
+"Elementor Pro Theme Builder. Es umschließt oder ersetzt Ihr Header-Markup "
+"nie — es fügt nur Klassen und Geschwisterleisten hinzu."
