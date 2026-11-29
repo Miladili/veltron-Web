@@ -54,6 +54,12 @@ final class Store_Credit {
 		add_filter( 'woocommerce_account_menu_items', array( __CLASS__, 'account_menu' ), 20 );
 		add_action( 'woocommerce_account_wsp-credit_endpoint', array( __CLASS__, 'account_page' ) );
 		add_action( 'init', array( __CLASS__, 'add_endpoint' ) );
+
+		// Self-service top-up: form → real order → gateway → wallet credited once.
+		add_action( 'admin_post_wsp_credit_topup', array( __CLASS__, 'handle_topup' ) );
+		add_action( 'admin_post_nopriv_wsp_credit_topup', array( __CLASS__, 'handle_topup' ) );
+		add_action( 'woocommerce_order_status_completed', array( __CLASS__, 'fulfil_topup' ), 12, 1 );
+		add_action( 'woocommerce_order_status_processing', array( __CLASS__, 'fulfil_topup' ), 12, 1 );
 	}
 
 	/**
@@ -127,6 +133,11 @@ final class Store_Credit {
 				'max_percent'    => 100,
 				'expiry_days'    => 0,
 				'redeem_label'   => __( 'Use store credit', 'wsp-elementor-product' ),
+				// Self-service top-up.
+				'topup'          => 'yes',
+				'topup_min'      => 10,
+				'topup_max'      => 500,
+				'topup_presets'  => '25,50,100,200',
 			)
 		);
 	}
@@ -392,6 +403,11 @@ final class Store_Credit {
 		if ( $order->get_meta( '_wsp_refund_credited', true ) ) {
 			return;
 		}
+		// A top-up that is cancelled or refunded reverses the payment. Paying it
+		// out as refund credit as well would hand back the money twice.
+		if ( $order->get_meta( '_wsp_topup_amount', true ) ) {
+			return;
+		}
 		$percent = max( 0, min( 100, (float) $cfg['refund_percent'] ) );
 		$amount  = round( (float) $order->get_total() * $percent / 100, wc_get_price_decimals() );
 		if ( $amount <= 0 ) {
@@ -409,6 +425,112 @@ final class Store_Credit {
 	/* ---------------------------------------------------------------------
 	 * Customer-facing wallet
 	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Submit a top-up: create a real order and send the shopper to checkout.
+	 *
+	 * Top-ups must go through the payment gateway, not a bespoke form — that
+	 * way the money actually moves, the shop keeps one set of tax and gateway
+	 * settings, and a failed payment cannot leave a phantom balance behind.
+	 *
+	 * Flow: form → hidden product line in the cart → normal WooCommerce
+	 * checkout → `woocommerce_order_status_completed/processing` credits the
+	 * wallet exactly once (guarded by order meta).
+	 *
+	 * @return void
+	 */
+	public static function handle_topup(): void {
+		if ( ! is_user_logged_in() ) {
+			wp_safe_redirect( wc_get_page_permalink( 'myaccount' ) );
+			exit;
+		}
+		check_admin_referer( 'wsp_credit_topup' );
+
+		$amount = isset( $_POST['wsp_topup_amount'] ) ? (float) wc_format_decimal( wp_unslash( (string) $_POST['wsp_topup_amount'] ) ) : 0.0;
+		$cfg    = self::config();
+		$min    = (float) ( $cfg['topup_min'] ?? 10 );
+		$max    = (float) ( $cfg['topup_max'] ?? 500 );
+
+		// The endpoint is registered as `wsp-credit` in add_endpoint(). Using a
+		// guessed slug here sent the customer to a 404 after a failed top-up.
+		$redirect = wc_get_account_endpoint_url( 'wsp-credit' );
+		if ( $amount < $min || $amount > $max ) {
+			wc_add_notice(
+				sprintf(
+					/* translators: 1: min 2: max */
+					__( 'Enter an amount between %1$s and %2$s.', 'wsp-elementor-product' ),
+					wp_strip_all_tags( wc_price( $min ) ),
+					wp_strip_all_tags( wc_price( $max ) )
+				),
+				'error'
+			);
+			wp_safe_redirect( $redirect );
+			exit;
+		}
+
+		wc_clear_notices();
+
+		// No cart involved: the order is built directly and paid on the order-pay
+		// screen. Emptying the cart here would silently destroy whatever the
+		// shopper was already buying.
+		$order = wc_create_order( array( 'customer_id' => get_current_user_id() ) );
+		if ( is_wp_error( $order ) ) {
+			wc_add_notice( __( 'Could not start the top-up. Please try again.', 'wsp-elementor-product' ), 'error' );
+			wp_safe_redirect( $redirect );
+			exit;
+		}
+		$fee = new \WC_Order_Item_Fee();
+		$fee->set_name( __( 'Store credit top-up', 'wsp-elementor-product' ) );
+		$fee->set_amount( $amount );
+		$fee->set_total( $amount );
+		$order->add_item( $fee );
+		$order->set_created_via( 'veltron-topup' );
+		// The wallet is keyed on email, so the order must always carry one —
+		// a gateway-paid order with a blank billing email would credit nobody.
+		if ( '' === (string) $order->get_billing_email() ) {
+			$order->set_billing_email( (string) wp_get_current_user()->user_email );
+			$order->set_billing_first_name( (string) wp_get_current_user()->first_name );
+			$order->set_billing_last_name( (string) wp_get_current_user()->last_name );
+		}
+		$order->update_meta_data( '_wsp_topup_amount', $amount );
+		$order->calculate_totals();
+		$order->save();
+
+		wp_safe_redirect( $order->get_checkout_payment_url( true ) );
+		exit;
+	}
+
+	/**
+	 * Credit the wallet once the top-up order is paid.
+	 *
+	 * @param int $order_id Order id.
+	 * @return void
+	 */
+	public static function fulfil_topup( $order_id ): void {
+		$order = wc_get_order( $order_id );
+		if ( ! $order ) {
+			return;
+		}
+		$amount = (float) $order->get_meta( '_wsp_topup_amount', true );
+		if ( $amount <= 0 || $order->get_meta( '_wsp_topup_done', true ) ) {
+			return;
+		}
+		$email = (string) $order->get_billing_email();
+		if ( '' === $email ) {
+			return;
+		}
+		self::credit(
+			$email,
+			$amount,
+			sprintf( /* translators: %s: order number */
+				__( 'Wallet top-up — order %s', 'wsp-elementor-product' ),
+				$order->get_order_number()
+			),
+			'topup:' . $order_id
+		);
+		$order->update_meta_data( '_wsp_topup_done', gmdate( 'c' ) );
+		$order->save();
+	}
 
 	/**
 	 * Register the My Account endpoint.
@@ -435,31 +557,96 @@ final class Store_Credit {
 		$email = is_user_logged_in() ? (string) wp_get_current_user()->user_email : '';
 		$bal   = self::balance( $email );
 		$rows  = self::history( $email, 25 );
+		$cfg   = self::config();
+		$presets = array_filter( array_map( 'floatval', explode( ',', (string) ( $cfg['topup_presets'] ?? '' ) ) ) );
+		wp_enqueue_style( 'wsp-store-credit', WSP_PLUGIN_URL . 'assets/css/wsp-store-credit.css', array(), WSP_VERSION . '.1' );
 		?>
-		<h2><?php esc_html_e( 'Store credit', 'wsp-elementor-product' ); ?></h2>
-		<p class="wsp-credit-balance"><strong><?php echo wp_kses_post( wc_price( $bal ) ); ?></strong> <?php esc_html_e( 'available', 'wsp-elementor-product' ); ?></p>
-		<?php if ( empty( $rows ) ) : ?>
-			<p><?php esc_html_e( 'No credit yet. Refunds and loyalty rewards will appear here.', 'wsp-elementor-product' ); ?></p>
-		<?php else : ?>
-			<table class="woocommerce-orders-table wsp-credit-table">
-				<thead><tr>
-					<th><?php esc_html_e( 'Date', 'wsp-elementor-product' ); ?></th>
-					<th><?php esc_html_e( 'Reason', 'wsp-elementor-product' ); ?></th>
-					<th><?php esc_html_e( 'Amount', 'wsp-elementor-product' ); ?></th>
-					<th><?php esc_html_e( 'Balance', 'wsp-elementor-product' ); ?></th>
-				</tr></thead>
-				<tbody>
-					<?php foreach ( $rows as $row ) : ?>
-						<tr>
-							<td><?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( (string) $row['created_at'] . ' UTC' ) ) ); ?></td>
-							<td><?php echo esc_html( (string) $row['reason'] ); ?></td>
-							<td><?php echo wp_kses_post( wc_price( (float) $row['amount'] ) ); ?></td>
-							<td><?php echo wp_kses_post( wc_price( (float) $row['balance_after'] ) ); ?></td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-		<?php endif;
+		<div class="wsp-wallet" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
+			<div class="wsp-wallet-card">
+				<span class="wsp-wallet-label"><?php esc_html_e( 'Available balance', 'wsp-elementor-product' ); ?></span>
+				<strong class="wsp-wallet-amount"><?php echo wp_kses_post( wc_price( $bal ) ); ?></strong>
+				<p class="wsp-wallet-note"><?php esc_html_e( 'Spend it at checkout, one click, on any order.', 'wsp-elementor-product' ); ?></p>
+				<a class="wsp-wallet-shop" href="<?php echo esc_url( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ) ); ?>"><?php esc_html_e( 'Start shopping', 'wsp-elementor-product' ); ?> &rarr;</a>
+			</div>
+
+			<?php if ( 'yes' === (string) ( $cfg['topup'] ?? 'yes' ) ) : ?>
+				<div class="wsp-wallet-topup">
+					<h3><?php esc_html_e( 'Add money', 'wsp-elementor-product' ); ?></h3>
+					<p class="wsp-wallet-hint">
+						<?php
+						printf(
+							/* translators: 1: min 2: max */
+							esc_html__( 'Top up between %1$s and %2$s. Your balance is added the moment the payment clears.', 'wsp-elementor-product' ),
+							wp_kses_post( wc_price( (float) ( $cfg['topup_min'] ?? 10 ) ) ),
+							wp_kses_post( wc_price( (float) ( $cfg['topup_max'] ?? 500 ) ) )
+						);
+						?>
+					</p>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wsp-wallet-form">
+						<input type="hidden" name="action" value="wsp_credit_topup" />
+						<?php wp_nonce_field( 'wsp_credit_topup' ); ?>
+						<?php if ( ! empty( $presets ) ) : ?>
+							<div class="wsp-wallet-presets">
+								<?php foreach ( $presets as $preset ) : ?>
+									<button type="button" class="wsp-wallet-preset" data-amount="<?php echo esc_attr( (string) $preset ); ?>">
+										<?php echo wp_kses_post( wc_price( (float) $preset ) ); ?>
+									</button>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
+						<label class="wsp-wallet-field">
+							<span><?php esc_html_e( 'Amount', 'wsp-elementor-product' ); ?></span>
+							<input type="number" name="wsp_topup_amount" min="<?php echo esc_attr( (string) ( $cfg['topup_min'] ?? 10 ) ); ?>"
+								max="<?php echo esc_attr( (string) ( $cfg['topup_max'] ?? 500 ) ); ?>" step="0.01"
+								value="<?php echo esc_attr( (string) ( $cfg['topup_min'] ?? 10 ) ); ?>" required />
+						</label>
+						<button type="submit" class="wsp-wallet-submit"><?php esc_html_e( 'Continue to payment', 'wsp-elementor-product' ); ?></button>
+					</form>
+				</div>
+			<?php endif; ?>
+
+			<div class="wsp-wallet-history">
+				<h3><?php esc_html_e( 'Activity', 'wsp-elementor-product' ); ?></h3>
+				<?php if ( empty( $rows ) ) : ?>
+					<p class="wsp-wallet-empty"><?php esc_html_e( 'No credit yet. Refunds, top-ups and loyalty rewards will appear here.', 'wsp-elementor-product' ); ?></p>
+				<?php else : ?>
+					<table class="wsp-wallet-table">
+						<thead><tr>
+							<th><?php esc_html_e( 'Date', 'wsp-elementor-product' ); ?></th>
+							<th><?php esc_html_e( 'Reason', 'wsp-elementor-product' ); ?></th>
+							<th><?php esc_html_e( 'Amount', 'wsp-elementor-product' ); ?></th>
+							<th><?php esc_html_e( 'Balance', 'wsp-elementor-product' ); ?></th>
+						</tr></thead>
+						<tbody>
+							<?php foreach ( $rows as $row ) : ?>
+								<tr>
+									<td><?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( (string) $row['created_at'] . ' UTC' ) ) ); ?></td>
+									<td><?php echo esc_html( (string) $row['reason'] ); ?></td>
+									<td class="<?php echo (float) $row['amount'] < 0 ? 'is-out' : 'is-in'; ?>"><?php echo wp_kses_post( wc_price( (float) $row['amount'] ) ); ?></td>
+									<td><?php echo wp_kses_post( wc_price( (float) $row['balance_after'] ) ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				<?php endif; ?>
+			</div>
+		</div>
+		<script>
+		(function () {
+			var presets = document.querySelectorAll('.wsp-wallet-preset');
+			var input = document.querySelector('.wsp-wallet-form input[name="wsp_topup_amount"]');
+			if (!input) { return; }
+			Array.prototype.forEach.call(presets, function (btn) {
+				btn.addEventListener('click', function () {
+					input.value = btn.getAttribute('data-amount');
+					Array.prototype.forEach.call(presets, function (b) { b.classList.remove('is-active'); });
+					btn.classList.add('is-active');
+					input.focus();
+				});
+			});
+		})();
+		</script>
+		<?php
 	}
 
 	/**
@@ -516,6 +703,10 @@ final class Store_Credit {
 		$cfg['redeem_label']   = Suite_Util::post_string( 'redeem_label', (string) $cfg['redeem_label'] );
 		$cfg['enabled']        = empty( $_POST['enabled'] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$cfg['refund_credit']  = empty( $_POST['refund_credit'] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['topup']          = empty( $_POST['topup'] ) ? 'no' : 'yes'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['topup_min']      = max( 1, (float) ( $_POST['topup_min'] ?? 10 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['topup_max']      = max( (float) $cfg['topup_min'] + 1, (float) ( $_POST['topup_max'] ?? 500 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$cfg['topup_presets']  = Suite_Util::post_string( 'topup_presets', (string) ( $cfg['topup_presets'] ?? '25,50,100,200' ) );
 		Suite_Util::store( self::OPTION, $cfg );
 		Suite_Util::redirect( self::MENU_SLUG );
 	}
@@ -621,6 +812,16 @@ final class Store_Credit {
 						Suite_Util::field( __( 'Checkout label', 'wsp-elementor-product' ), 'redeem_label', $cfg['redeem_label'] );
 						?>
 					</div>
+					<h3><?php esc_html_e( 'Self-service top-up', 'wsp-elementor-product' ); ?></h3>
+					<p class="wsp-suite-hint"><?php esc_html_e( 'Lets customers add money in My Account. The amount is charged through the shop payment gateways as a real order, and credited once that order is paid.', 'wsp-elementor-product' ); ?></p>
+					<div class="wsp-suite-fields" style="grid-template-columns:1fr 1fr 1fr">
+						<?php
+						Suite_Util::field( __( 'Minimum', 'wsp-elementor-product' ), 'topup_min', $cfg['topup_min'], array( 'type' => 'number', 'step' => '0.01', 'min' => 1, 'hint' => __( 'Smallest amount a customer may add.', 'wsp-elementor-product' ) ) );
+						Suite_Util::field( __( 'Maximum', 'wsp-elementor-product' ), 'topup_max', $cfg['topup_max'], array( 'type' => 'number', 'step' => '0.01', 'min' => 2, 'hint' => __( 'Caps accidental large top-ups.', 'wsp-elementor-product' ) ) );
+						Suite_Util::field( __( 'Quick amounts', 'wsp-elementor-product' ), 'topup_presets', $cfg['topup_presets'], array( 'hint' => __( 'Comma separated, e.g. 25,50,100,200', 'wsp-elementor-product' ) ) );
+						?>
+					</div>
+					<?php Suite_Util::toggle( 'topup', 'yes' === (string) $cfg['topup'], __( 'Customers can top up their wallet', 'wsp-elementor-product' ) ); ?>
 					<div class="wsp-suite-actions" style="flex-direction:column;align-items:flex-start;gap:10px">
 						<?php
 						Suite_Util::toggle( 'enabled', 'yes' === (string) $cfg['enabled'], __( 'Wallet is spendable', 'wsp-elementor-product' ) );

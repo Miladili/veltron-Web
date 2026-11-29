@@ -62,3 +62,252 @@
 
 .wsp-suite-table .wsp-credit-positive { color: #2f7d54; }
 .wsp-suite-table .wsp-credit-negative { color: #b4453f; }
+
+/* ============================================================================
+ * My Account wallet
+ *
+ * A balance card the customer can actually read, presets for the amount they
+ * top up (nobody wants to type "50" on a phone), and a plain ledger beneath.
+ * ========================================================================= */
+
+.wsp-wallet {
+	--wsp-w-line: rgba(31, 29, 27, .1);
+	--wsp-w-ink: #1f1d1b;
+	--wsp-w-muted: #6f6860;
+	--wsp-w-accent: #ad8348;
+	display: grid;
+	grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+	gap: 18px;
+	align-items: start;
+	margin: 0 0 26px;
+}
+
+.wsp-wallet-card {
+	position: relative;
+	padding: 24px 22px;
+	border-radius: 18px;
+	background:
+		radial-gradient(circle at 84% 8%, rgba(224, 184, 116, .28), transparent 58%),
+		linear-gradient(150deg, #2e2a25, #1f1d1b 62%);
+	color: #f7efe1;
+	overflow: hidden;
+	box-shadow: 0 26px 60px -34px rgba(20, 18, 16, .6);
+}
+
+.wsp-wallet-card::after {
+	content: "";
+	position: absolute;
+	inset-inline-end: -40px;
+	bottom: -60px;
+	width: 190px;
+	height: 190px;
+	border-radius: 50%;
+	border: 1px solid rgba(255, 255, 255, .09);
+}
+
+.wsp-wallet-label {
+	display: block;
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: rgba(247, 239, 225, .62);
+	margin-bottom: 8px;
+}
+
+.wsp-wallet-amount {
+	display: block;
+	font-size: 34px;
+	font-weight: 700;
+	letter-spacing: -.015em;
+	line-height: 1.1;
+	color: #fff;
+	font-variant-numeric: tabular-nums;
+}
+
+.wsp-wallet-amount .woocommerce-Price-currencySymbol { font-size: .62em; opacity: .8; }
+
+.wsp-wallet-note {
+	margin: 10px 0 16px;
+	font-size: 12.5px;
+	line-height: 1.55;
+	color: rgba(247, 239, 225, .66);
+}
+
+.wsp-wallet-shop {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 9px 15px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, .12);
+	color: #f7efe1;
+	font-size: 12.5px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background .15s ease;
+}
+
+.wsp-wallet-shop:hover { background: rgba(255, 255, 255, .2); color: #fff; }
+
+/* ------------------------------------------------------------- top-up form */
+
+.wsp-wallet-topup,
+.wsp-wallet-history {
+	grid-column: 2;
+	padding: 20px;
+	background: #fff;
+	border: 1px solid var(--wsp-w-line);
+	border-radius: 16px;
+}
+
+.wsp-wallet-history { grid-column: 1 / -1; }
+
+.wsp-wallet-topup h3,
+.wsp-wallet-history h3 {
+	margin: 0 0 6px;
+	font-size: 15.5px;
+	font-weight: 700;
+	color: var(--wsp-w-ink);
+}
+
+.wsp-wallet-hint {
+	margin: 0 0 14px;
+	font-size: 12.5px;
+	line-height: 1.55;
+	color: var(--wsp-w-muted);
+}
+
+.wsp-wallet-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 14px;
+}
+
+.wsp-wallet-preset {
+	border: 1px solid var(--wsp-w-line);
+	background: #fbf9f5;
+	border-radius: 10px;
+	padding: 9px 16px;
+	font: inherit;
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--wsp-w-ink);
+	cursor: pointer;
+	transition: border-color .14s ease, background .14s ease, color .14s ease;
+}
+
+.wsp-wallet-preset:hover { border-color: var(--wsp-w-accent); background: #fdf8f0; }
+
+.wsp-wallet-preset.is-active {
+	border-color: var(--wsp-w-accent);
+	background: var(--wsp-w-accent);
+	color: #fff;
+}
+
+.wsp-wallet-form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 12px;
+}
+
+.wsp-wallet-field { display: flex; flex-direction: column; gap: 5px; flex: 1 1 180px; }
+
+.wsp-wallet-field span {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--wsp-w-muted);
+}
+
+.wsp-wallet-field input {
+	padding: 11px 13px;
+	border: 1px solid var(--wsp-w-line);
+	border-radius: 11px;
+	background: #fbf9f5;
+	font: inherit;
+	font-size: 14px;
+	outline: none;
+	transition: border-color .15s ease, background .15s ease;
+}
+
+.wsp-wallet-field input:focus {
+	border-color: var(--wsp-w-accent);
+	background: #fff;
+	box-shadow: 0 0 0 3px rgba(173, 131, 72, .13);
+}
+
+.wsp-wallet-submit {
+	border: 0;
+	border-radius: 11px;
+	padding: 12px 22px;
+	background: linear-gradient(140deg, #35312b, #1f1d1b);
+	color: #f7efe1;
+	font: inherit;
+	font-size: 13.5px;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: transform .15s ease, filter .15s ease;
+}
+
+.wsp-wallet-submit:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+/* ------------------------------------------------------------------ ledger */
+
+.wsp-wallet-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+	margin-top: 10px;
+}
+
+.wsp-wallet-table th {
+	text-align: start;
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--wsp-w-muted);
+	padding: 8px 10px;
+	border-bottom: 1px solid var(--wsp-w-line);
+}
+
+.wsp-wallet-table td {
+	padding: 11px 10px;
+	border-bottom: 1px solid rgba(31, 29, 27, .055);
+	color: var(--wsp-w-ink);
+	vertical-align: middle;
+}
+
+.wsp-wallet-table tr:last-child td { border-bottom: 0; }
+.wsp-wallet-table .is-in { color: #2f6b4f; font-weight: 600; }
+.wsp-wallet-table .is-out { color: #b0453c; font-weight: 600; }
+
+.wsp-wallet-empty {
+	margin: 10px 0 0;
+	padding: 22px;
+	text-align: center;
+	font-size: 13px;
+	color: var(--wsp-w-muted);
+	background: #fbf9f5;
+	border-radius: 12px;
+}
+
+/* ------------------------------------------------------------------ mobile */
+
+@media (max-width: 820px) {
+	.wsp-wallet { grid-template-columns: 1fr; }
+	.wsp-wallet-topup,
+	.wsp-wallet-history { grid-column: 1; }
+	.wsp-wallet-amount { font-size: 29px; }
+	.wsp-wallet-form { flex-direction: column; align-items: stretch; }
+	.wsp-wallet-submit { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wsp-wallet-shop,
+	.wsp-wallet-preset,
+	.wsp-wallet-submit { transition: none; }
+}
