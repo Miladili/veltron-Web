@@ -44,3 +44,56 @@
 .wsp-seo-crumbs a { color: #6f6860; text-decoration: none; }
 .wsp-seo-crumbs a:hover { color: #ad8348; text-decoration: underline; text-underline-offset: 3px; }
 .wsp-seo-crumbs span[aria-current] { color: #1f1d1b; font-weight: 600; }
+
+/* ============================================================================
+ * Feed execution proof
+ *
+ * The screen used to show a settings form and a product count. Neither is
+ * evidence that a merchant centre ever fetched anything. These styles cover the
+ * per-channel fetch record and the build-and-validate report.
+ * ========================================================================= */
+
+.wsp-seo-feed-proof {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin-block-start: 6px;
+}
+
+.wsp-seo-feed-proof em {
+	font-style: normal;
+	font-size: 11px;
+	line-height: 1.5;
+	color: #6f6860;
+}
+
+.wsp-seo-feed-proof em.is-ok {
+	color: #2f6b4f;
+	font-weight: 500;
+}
+
+.wsp-seo-feed-proof em.is-wait {
+	color: #8a6d3b;
+	font-weight: 500;
+}
+
+.wsp-seo-feed-proof em.is-cache {
+	color: #6f6860;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Validation report */
+.wsp-seo-test {
+	margin-block: 10px 4px;
+}
+
+.wsp-seo-test td { vertical-align: top; }
+
+.wsp-seo-test .wsp-suite-hint {
+	display: block;
+	margin-block-start: 3px;
+	color: #8a4238;
+	line-height: 1.5;
+}
+
+.wsp-seo-test .is-num { font-variant-numeric: tabular-nums; white-space: nowrap; }

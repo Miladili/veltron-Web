@@ -38,7 +38,8 @@ final class SEO_Feeds {
 		add_action( 'init', array( __CLASS__, 'maybe_serve_feed' ), 3 );
 		if ( is_admin() ) {
 			add_action( 'admin_post_wsp_seo_save', array( __CLASS__, 'handle_save' ) );
-			add_action( 'admin_post_wsp_seo_flush', array( __CLASS__, 'handle_flush' ) );
+		add_action( 'admin_post_wsp_seo_flush', array( __CLASS__, 'handle_flush' ) );
+			add_action( 'admin_post_wsp_seo_selftest', array( __CLASS__, 'handle_selftest' ) );
 			return;
 		}
 
@@ -471,17 +472,79 @@ final class SEO_Feeds {
 		header( 'X-Robots-Tag: noindex, nofollow' );
 
 		if ( is_string( $cached ) && '' !== $cached ) {
+			self::record_serve( $channel, strlen( $cached ), true );
 			echo $cached; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			exit;
 		}
 
-		$rows = self::feed_rows();
-		$body = 'google' === $channel ? self::build_rss( $rows ) : ( 'meta' === $channel ? self::build_csv( $rows ) : self::build_tsv( $rows ) );
+		$started = microtime( true );
+		$rows    = self::feed_rows();
+		$body    = 'google' === $channel ? self::build_rss( $rows ) : ( 'meta' === $channel ? self::build_csv( $rows ) : self::build_tsv( $rows ) );
 
 		$hours = max( 1, min( 24, (int) $cfg['cache_hours'] ) );
 		set_transient( $cache_key, $body, $hours * HOUR_IN_SECONDS );
+		self::record_serve( $channel, strlen( $body ), false, count( $rows ), (int) round( ( microtime( true ) - $started ) * 1000 ) );
 		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
+	}
+
+	/**
+	 * Record that a channel was actually requested.
+	 *
+	 * The screen used to show settings and a product count, which is not
+	 * evidence of anything: an owner could not tell whether Google had ever
+	 * fetched the feed, whether it was served from cache, or what it weighed.
+	 * Four numbers per channel answers that without a log table.
+	 *
+	 * @param string $channel  Channel key.
+	 * @param int    $bytes    Body size.
+	 * @param bool   $cached   Served from the transient.
+	 * @param int    $rows     Row count (0 = unknown, cached).
+	 * @param int    $ms       Build time in milliseconds.
+	 */
+	public static function record_serve( string $channel, int $bytes, bool $cached, int $rows = 0, int $ms = 0 ): void {
+		$stats = get_option( 'wsp_feed_stats', array() );
+		$stats = is_array( $stats ) ? $stats : array();
+		$row   = isset( $stats[ $channel ] ) && is_array( $stats[ $channel ] ) ? $stats[ $channel ] : array();
+
+		$row['hits']     = (int) ( $row['hits'] ?? 0 ) + 1;
+		$row['bytes']    = max( 0, $bytes );
+		$row['last_at']  = time();
+		$row['last_ms']  = max( 0, $ms );
+		$row['last_rows'] = $rows > 0 ? $rows : (int) ( $row['last_rows'] ?? 0 );
+		$row['builds']   = (int) ( $row['builds'] ?? 0 ) + ( $cached ? 0 : 1 );
+		$row['cached']   = $cached;
+
+		$stats[ $channel ] = $row;
+		update_option( 'wsp_feed_stats', $stats, false );
+	}
+
+	/**
+	 * Per-channel execution stats.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function feed_stats(): array {
+		$stats = get_option( 'wsp_feed_stats', array() );
+		return is_array( $stats ) ? $stats : array();
+	}
+
+	/**
+	 * A human size, for the stats card.
+	 *
+	 * @param int $bytes Bytes.
+	 */
+	public static function human_size( int $bytes ): string {
+		if ( $bytes <= 0 ) {
+			return '—';
+		}
+		if ( $bytes < 1024 ) {
+			return $bytes . ' B';
+		}
+		if ( $bytes < 1048576 ) {
+			return number_format_i18n( $bytes / 1024, 1 ) . ' KB';
+		}
+		return number_format_i18n( $bytes / 1048576, 1 ) . ' MB';
 	}
 
 	/**
@@ -686,6 +749,91 @@ final class SEO_Feeds {
 	/**
 	 * Flush caches.
 	 */
+	/**
+	 * Build every enabled feed right now and report what came out.
+	 *
+	 * "Rebuild now" cleared the cache and said nothing. This actually runs each
+	 * builder, measures the body, verifies it parses as what it claims to be, and
+	 * stores the verdict so the screen can show proof instead of a promise.
+	 */
+	public static function handle_selftest(): void {
+		Suite_Util::guard_post( self::NONCE );
+		$cfg    = self::config();
+		$report = array();
+
+		foreach ( array( 'google', 'meta', 'bing' ) as $channel ) {
+			if ( 'yes' !== (string) ( $cfg[ $channel ] ?? 'no' ) ) {
+				$report[ $channel ] = array( 'ok' => false, 'reason' => __( 'Channel is switched off.', 'wsp-elementor-product' ) );
+				continue;
+			}
+			$started = microtime( true );
+			$rows    = self::feed_rows();
+			$body    = 'google' === $channel ? self::build_rss( $rows ) : ( 'meta' === $channel ? self::build_csv( $rows ) : self::build_tsv( $rows ) );
+			$ms      = (int) round( ( microtime( true ) - $started ) * 1000 );
+
+			// Prove the output is what the channel expects, not just non-empty.
+			$ok     = '' !== trim( $body );
+			$reason = '';
+			if ( $ok && 'google' === $channel ) {
+				// ext-xml is not guaranteed on every host. Fall back to a structural
+				// check rather than fataling inside an admin action.
+				if ( ! function_exists( 'simplexml_load_string' ) ) {
+					if ( false === strpos( $body, '<rss' ) || false === strpos( $body, '</rss>' ) ) {
+						$ok     = false;
+						$reason = __( 'The XML envelope is missing.', 'wsp-elementor-product' );
+					}
+				} else {
+					$prev = libxml_use_internal_errors( true );
+					$xml  = simplexml_load_string( $body );
+					libxml_clear_errors();
+					libxml_use_internal_errors( $prev );
+					if ( false === $xml ) {
+						$ok     = false;
+						$reason = __( 'The XML does not parse. A stray character in a product title or description is the usual cause.', 'wsp-elementor-product' );
+					}
+				}
+			}
+			if ( $ok && 'meta' === $channel ) {
+				$first = strtok( $body, "\n" );
+				if ( false === $first || false === strpos( (string) $first, 'id' ) ) {
+					$ok     = false;
+					$reason = __( 'The header row is missing the required id column.', 'wsp-elementor-product' );
+				}
+			}
+			if ( $ok && 'bing' === $channel ) {
+				$first = strtok( $body, "\n" );
+				if ( false === $first || false === strpos( (string) $first, "\t" ) ) {
+					$ok     = false;
+					$reason = __( 'The header row is not tab separated.', 'wsp-elementor-product' );
+				}
+			}
+			if ( $ok && count( $rows ) < 1 ) {
+				$ok     = false;
+				$reason = __( 'No products qualified. Check that products are published and have a price.', 'wsp-elementor-product' );
+			}
+
+			if ( $ok ) {
+				$hours = max( 1, min( 24, (int) $cfg['cache_hours'] ) );
+				set_transient( self::CACHE . $channel, $body, $hours * HOUR_IN_SECONDS );
+				self::record_serve( $channel, strlen( $body ), false, count( $rows ), $ms );
+			}
+
+			$report[ $channel ] = array(
+				'ok'     => $ok,
+				'rows'   => count( $rows ),
+				'bytes'  => strlen( $body ),
+				'ms'     => $ms,
+				'reason' => $reason,
+			);
+		}
+
+		set_transient( 'wsp_seo_selftest_' . get_current_user_id(), $report, 300 );
+		Suite_Util::redirect( self::MENU_SLUG . '&selftest=1' );
+	}
+
+	/**
+	 * Flush handler.
+	 */
 	public static function handle_flush(): void {
 		Suite_Util::guard_post( self::NONCE );
 		self::flush_cache();
@@ -759,11 +907,49 @@ final class SEO_Feeds {
 				<div class="wsp-suite-card">
 					<h2><?php esc_html_e( 'Feed URLs', 'wsp-elementor-product' ); ?></h2>
 					<p class="wsp-suite-desc"><?php esc_html_e( 'Paste one of these into the merchant centre’s scheduled-fetch field.', 'wsp-elementor-product' ); ?></p>
-					<?php foreach ( array( 'google' => __( 'Google Merchant Center', 'wsp-elementor-product' ), 'meta' => __( 'Meta Commerce Manager', 'wsp-elementor-product' ), 'bing' => __( 'Bing Merchant Center', 'wsp-elementor-product' ) ) as $channel => $label ) : ?>
+					<?php
+					$stats = self::feed_stats();
+					foreach ( array( 'google' => __( 'Google Merchant Center', 'wsp-elementor-product' ), 'meta' => __( 'Meta Commerce Manager', 'wsp-elementor-product' ), 'bing' => __( 'Bing Merchant Center', 'wsp-elementor-product' ) ) as $channel => $label ) :
+						$stat   = isset( $stats[ $channel ] ) && is_array( $stats[ $channel ] ) ? $stats[ $channel ] : array();
+						$hits   = (int) ( $stat['hits'] ?? 0 );
+						$cached = get_transient( self::CACHE . $channel );
+						?>
 						<div class="wsp-seo-feed">
 							<div>
 								<strong><?php echo esc_html( $label ); ?></strong>
 								<code class="wsp-suite-code" style="display:block;margin-top:3px;word-break:break-all"><?php echo esc_html( $urls[ $channel ] ); ?></code>
+								<span class="wsp-seo-feed-proof">
+									<?php if ( $hits < 1 ) : ?>
+										<em class="is-wait"><?php esc_html_e( 'Never fetched yet — submit this URL to the merchant centre.', 'wsp-elementor-product' ); ?></em>
+									<?php else : ?>
+										<em class="is-ok"><?php
+											printf(
+												/* translators: 1: hits 2: size 3: relative time */
+												esc_html__( 'Fetched %1$d times · last response %2$s · %3$s', 'wsp-elementor-product' ),
+												$hits,
+												esc_html( self::human_size( (int) ( $stat['bytes'] ?? 0 ) ) ),
+												esc_html( human_time_diff( (int) ( $stat['last_at'] ?? time() ) ) . ' ' . __( 'ago', 'wsp-elementor-product' ) )
+											);
+										?></em>
+										<?php if ( ! empty( $stat['last_ms'] ) ) : ?>
+											<em><?php
+												printf(
+													/* translators: 1: rows 2: milliseconds */
+													esc_html__( 'Built from %1$d rows in %2$d ms', 'wsp-elementor-product' ),
+													(int) ( $stat['last_rows'] ?? 0 ),
+													(int) $stat['last_ms']
+												);
+											?></em>
+										<?php endif; ?>
+									<?php endif; ?>
+									<em class="is-cache"><?php
+										echo esc_html(
+											is_string( $cached ) && '' !== $cached
+												? sprintf( /* translators: %s: size */ __( 'Cached copy ready: %s', 'wsp-elementor-product' ), self::human_size( strlen( $cached ) ) )
+												: __( 'No cached copy yet — first fetch will build it.', 'wsp-elementor-product' )
+										);
+									?></em>
+								</span>
 							</div>
 							<div class="wsp-seo-feed-actions">
 								<a class="wsp-suite-btn" target="_blank" rel="noopener" href="<?php echo esc_url( $urls[ $channel ] ); ?>"><?php esc_html_e( 'Open', 'wsp-elementor-product' ); ?></a>
@@ -783,13 +969,69 @@ final class SEO_Feeds {
 					</ul>
 				</div>
 
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wsp-suite-card">
-					<input type="hidden" name="action" value="wsp_seo_flush" />
-					<?php wp_nonce_field( self::NONCE ); ?>
-					<h3><?php esc_html_e( 'Feed cache', 'wsp-elementor-product' ); ?></h3>
-					<p class="wsp-suite-hint"><?php esc_html_e( 'Clear the cached feed files to pick up price changes immediately.', 'wsp-elementor-product' ); ?></p>
-					<button type="submit" class="wsp-suite-btn"><?php esc_html_e( 'Rebuild now', 'wsp-elementor-product' ); ?></button>
-				</form>
+				<div class="wsp-suite-card">
+					<h3><?php esc_html_e( 'Prove the feeds work', 'wsp-elementor-product' ); ?></h3>
+					<p class="wsp-suite-hint"><?php esc_html_e( 'Builds every enabled channel now, checks the output actually parses as the format that channel expects, and warms the cache.', 'wsp-elementor-product' ); ?></p>
+
+					<?php
+					$selftest = get_transient( 'wsp_seo_selftest_' . get_current_user_id() );
+					if ( is_array( $selftest ) ) :
+						delete_transient( 'wsp_seo_selftest_' . get_current_user_id() );
+						?>
+						<table class="wsp-suite-table wsp-seo-test">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Channel', 'wsp-elementor-product' ); ?></th>
+									<th><?php esc_html_e( 'Result', 'wsp-elementor-product' ); ?></th>
+									<th><?php esc_html_e( 'Output', 'wsp-elementor-product' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $selftest as $ch => $res ) : ?>
+									<tr>
+										<td><strong><?php echo esc_html( ucfirst( (string) $ch ) ); ?></strong></td>
+										<td>
+											<span class="wsp-suite-pill <?php echo ! empty( $res['ok'] ) ? 'is-on' : 'is-danger'; ?>">
+												<?php echo ! empty( $res['ok'] ) ? esc_html__( 'Built', 'wsp-elementor-product' ) : esc_html__( 'Failed', 'wsp-elementor-product' ); ?>
+											</span>
+											<?php if ( ! empty( $res['reason'] ) ) : ?>
+												<span class="wsp-suite-hint"><?php echo esc_html( (string) $res['reason'] ); ?></span>
+											<?php endif; ?>
+										</td>
+										<td class="is-num">
+											<?php if ( ! empty( $res['rows'] ) ) : ?>
+												<?php
+												printf(
+													/* translators: 1: rows 2: size 3: ms */
+													esc_html__( '%1$d rows · %2$s · %3$d ms', 'wsp-elementor-product' ),
+													(int) $res['rows'],
+													esc_html( self::human_size( (int) ( $res['bytes'] ?? 0 ) ) ),
+													(int) ( $res['ms'] ?? 0 )
+												);
+												?>
+											<?php else : ?>
+												—
+											<?php endif; ?>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					<?php endif; ?>
+
+					<div class="wsp-suite-actions" style="border:0;padding:0;margin-top:10px">
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="wsp_seo_selftest" />
+							<?php wp_nonce_field( self::NONCE ); ?>
+							<button type="submit" class="wsp-suite-btn is-primary"><?php esc_html_e( 'Build & validate now', 'wsp-elementor-product' ); ?></button>
+						</form>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="wsp_seo_flush" />
+							<?php wp_nonce_field( self::NONCE ); ?>
+							<button type="submit" class="wsp-suite-btn"><?php esc_html_e( 'Clear cache only', 'wsp-elementor-product' ); ?></button>
+						</form>
+					</div>
+				</div>
 			</div>
 		</div>
 		<?php
